@@ -1,4 +1,8 @@
 @import "tailwindcss";
+/* Live demos have their own stylesheet: don't generate their classes into the portfolio's CSS */
+@source not "../components/demos";
+@source not "../lib/demos";
+@source not "./(demos)";
 
 /* ---------- Design tokens ---------- */
 @theme {

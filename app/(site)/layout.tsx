@@ -7,7 +7,7 @@ import { SmoothScroll } from "@/components/providers/SmoothScroll";
 import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
 import { site } from "@/data/site";
 import { siteUrl } from "@/lib/siteUrl";
-import "./globals.css";
+import "../globals.css";
 
 // next/font: fonts are self-hosted at build time (no request to Google, no layout shift)
 const anton = Anton({ weight: "400", subsets: ["latin"], variable: "--font-anton", display: "swap" });

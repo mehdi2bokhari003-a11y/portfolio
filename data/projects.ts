@@ -11,7 +11,7 @@
  * image:    static fallback when there is no preview: file in public/projects/ + alt text, or TODO.
  * features: optional short list of key features, shown on the card.
  */
-import { TODO, type Todo } from "@/lib/todo";
+import type { Todo } from "@/lib/todo";
 
 export type VideoSource = { mp4: string; webm: string; poster: string };
 
@@ -71,21 +71,23 @@ export const projects: Project[] = [
   {
     slug: "car-rental",
     type: "concept",
-    title: TODO, // fictitious name: check that no real agency in Tangier uses it
+    // Fictitious agency (no real "StraitDrive" / "Strait Drive" rental agency found in Tangier)
+    title: "StraitDrive",
     category: "Car rental platform · Concept project",
     description:
-      "A booking platform for a car rental agency: browse the fleet, check availability, book online, and manage everything from an admin dashboard.",
+      "A booking site for a fictional car rental agency in Tangier where the parking lot is the menu: hover a car, filter the fleet, then book it with a live price and a pre-filled WhatsApp message.",
     features: [
-      "Fleet catalog with filters (category, transmission, fuel, price/day)",
-      "Availability calendar",
-      "Booking flow with pickup point (airport, port, train station) and automatic price calculation",
-      "Admin dashboard (fleet, bookings, statuses)",
-      "WhatsApp confirmation",
+      "Interactive night parking: 12 cars, live status, filters",
+      "Live price calculator: dates, places, options, long-rental discount",
+      "Booking on WhatsApp with a pre-filled message",
+      "Shareable car links and full keyboard navigation",
+      "French / English",
     ],
-    tags: ["Next.js", "NestJS", "PostgreSQL", "Prisma"],
-    image: TODO,
-    liveUrl: TODO, // demo URL
-    // Once the demo is online: preview: { kind: "live", url: "<demo URL>?attract=1" },
+    tags: ["Next.js", "TypeScript", "TailwindCSS", "SVG"],
+    image: { src: "/projects/straitdrive.webp", alt: "StraitDrive website: a night parking lot on the Tangier harbour, each car clickable", width: 1600, height: 1000 },
+    // A route of this portfolio: app/(demos)/demos/straitdrive
+    liveUrl: "/demos/straitdrive",
+    preview: { kind: "live", url: "/demos/straitdrive?attract=1&lang=en", poster: "/projects/straitdrive.webp" },
   },
   {
     slug: "real-estate",
