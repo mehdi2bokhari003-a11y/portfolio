@@ -68,16 +68,15 @@ export function Contact({ hasCv }: { hasCv: boolean }) {
             <div className="mt-3 flex flex-wrap items-center gap-4">
               <a
                 href={`mailto:${site.email}`}
-                className="text-[6.2vw] leading-tight font-medium tracking-tight underline decoration-1 underline-offset-[0.2em] hover:decoration-2 md:text-[2.6vw]"
+                className="inline-flex min-h-11 items-center text-[6.2vw] leading-tight font-medium tracking-tight underline decoration-1 underline-offset-[0.2em] hover:decoration-2 md:text-[2.6vw]"
               >
                 {site.email}
               </a>
-              <button
-                type="button"
-                onClick={copy}
-                className="rounded-full border border-ink/30 px-4 py-2 font-mono text-xs tracking-[0.12em] uppercase transition-colors hover:bg-ink hover:text-cream"
-              >
-                {copied ? "Copied ✓" : "Copy"}
+              {/* 44 px tap area around the same-looking pill */}
+              <button type="button" onClick={copy} className="group/copy inline-flex min-h-11 items-center">
+                <span className="rounded-full border border-ink/30 px-4 py-2 font-mono text-xs tracking-[0.12em] uppercase transition-colors group-hover/copy:bg-ink group-hover/copy:text-cream">
+                  {copied ? "Copied ✓" : "Copy"}
+                </span>
               </button>
               {/* Announces "copied" to screen-reader users */}
               <span role="status" className="sr-only">
@@ -91,8 +90,8 @@ export function Contact({ hasCv }: { hasCv: boolean }) {
               <ul className="flex flex-wrap gap-6 font-mono text-sm tracking-[0.12em] uppercase">
                 {socials.map((s) => (
                   <li key={s.label}>
-                    <a href={s.href} target="_blank" rel="noopener noreferrer" className="border-b border-ink/40 pb-1 hover:border-ink">
-                      {s.label} ↗
+                    <a href={s.href} target="_blank" rel="noopener noreferrer" className="group/s inline-flex min-h-11 items-center">
+                      <span className="border-b border-ink/40 pb-1 group-hover/s:border-ink">{s.label} ↗</span>
                     </a>
                   </li>
                 ))}

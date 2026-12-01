@@ -38,12 +38,12 @@ type Props = {
 
 export function ProjectPreview({ project, address, action = false, playing, live, frameRef }: Props) {
   const { preview } = project;
-  const tall = preview?.kind === "video" && !!preview.mobile; // portrait recording on phones
 
   return (
     <div
       ref={frameRef}
-      className={`relative flex flex-col overflow-hidden rounded-2xl border border-cream/10 bg-[#161616] md:aspect-auto md:h-full ${tall ? "aspect-[4/5]" : "aspect-[16/10]"}`}
+      // Phone: fixed 16:10 frame (keeps the section short), content anchored top-left. Tablet / desktop: fills the card.
+      className="relative flex aspect-[16/10] flex-col overflow-hidden rounded-2xl border border-cream/10 bg-[#161616] md:aspect-auto md:h-full"
     >
       <BrowserBar address={address} action={action} />
       {/* Grayscale by default, color when the card is hovered (always color on touch screens) */}
@@ -75,11 +75,12 @@ export function ProjectPreview({ project, address, action = false, playing, live
 
 function BrowserBar({ address, action }: { address: string; action: boolean }) {
   return (
-    <div className={`flex h-8 shrink-0 items-center gap-1.5 border-b border-cream/10 bg-[#1b1b1b] ps-3 ${action ? "pe-[150px] md:pe-[180px]" : "pe-12 md:pe-16"}`}>
+    // Right padding (tablet / desktop): room for the "Try it live" button and the corner badge
+    <div className={`flex h-8 shrink-0 items-center gap-1.5 border-b border-cream/10 bg-[#1b1b1b] ps-3 pe-3 ${action ? "md:pe-[170px]" : "md:pe-16"}`}>
       <span aria-hidden="true" className="size-2.5 rounded-full bg-cream/20" />
       <span aria-hidden="true" className="size-2.5 rounded-full bg-cream/20" />
       <span aria-hidden="true" className="size-2.5 rounded-full bg-cream/20" />
-      <span className="mx-auto min-w-0 truncate rounded-md bg-ink/60 px-3 py-0.5 font-mono text-[11px] tracking-wide text-cream/60">
+      <span className="mx-auto min-w-0 truncate rounded-md bg-ink/60 px-3 py-0.5 font-mono text-xs tracking-wide text-cream/65">
         {address}
       </span>
     </div>
@@ -155,6 +156,7 @@ function VideoPreview({ preview, playing }: { preview: Extract<NonNullable<Proje
 
 function LivePreview({ url, poster, live }: { url: string; poster?: string; live: boolean }) {
   const reduced = useReducedMotion();
+  const phone = useMediaQuery("(max-width: 767px)"); // phones get the poster only, never the live iframe
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
 
@@ -174,7 +176,7 @@ function LivePreview({ url, poster, live }: { url: string; poster?: string; live
         <Placeholder label="Live preview" />
       )}
       {/* Unmounted when not live: the page is unloaded and its ready state starts over */}
-      {live && !reduced && size.w > 0 && <ScaledFrame url={url} width={size.w} height={size.h} />}
+      {live && !reduced && !phone && size.w > 0 && <ScaledFrame url={url} width={size.w} height={size.h} />}
     </div>
   );
 }

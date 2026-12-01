@@ -11,11 +11,16 @@ import { whatsappLink } from "@/lib/whatsapp";
 
 export function Hero() {
   return (
-    <section id="top" aria-labelledby="hero-title" className="relative flex min-h-[100svh] flex-col justify-end overflow-hidden px-5 pt-28 pb-10 md:px-10 md:pb-14">
+    // Phone: content from the top, ~85 % of the screen (title, text, buttons and email all in the first screen).
+    // Tablet / desktop: full screen, content at the bottom.
+    <section
+      id="top"
+      aria-labelledby="hero-title"
+      className="relative flex min-h-[85svh] flex-col justify-start overflow-hidden px-5 pt-24 pb-10 md:min-h-[100svh] md:justify-end md:px-10 md:pt-28 md:pb-14">
       {/* Giant outlined word in the background (decorative) */}
       <span
         aria-hidden="true"
-        className="text-outline pointer-events-none absolute top-[14%] -right-[3vw] font-display text-[26vw] leading-none uppercase select-none md:top-[8%]"
+        className="text-outline pointer-events-none absolute top-[8%] -right-[3vw] hidden font-display text-[26vw] leading-none uppercase select-none md:block"
       >
         Dev
       </span>
@@ -60,7 +65,10 @@ export function Hero() {
                 </a>
               </MagneticButton>
             </div>
-            <a href={`mailto:${site.email}`} className="font-mono text-sm text-cream/75 underline-offset-4 hover:text-cream hover:underline">
+            <a
+              href={`mailto:${site.email}`}
+              className="inline-flex min-h-11 items-center font-mono text-sm text-cream/75 underline-offset-4 hover:text-cream hover:underline"
+            >
               {site.email}
             </a>
           </div>

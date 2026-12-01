@@ -125,7 +125,7 @@ export function ProjectDialog({ project, title, url, address, getOrigin, onClose
                 <h2 id="project-dialog-title" className="truncate font-display text-xl leading-none uppercase">
                   {title}
                 </h2>
-                <span className="hidden min-w-0 truncate rounded-md bg-ink/60 px-3 py-1 font-mono text-[11px] tracking-wide text-cream/60 lg:block">
+                <span className="hidden min-w-0 truncate rounded-md bg-ink/60 px-3 py-1 font-mono text-xs tracking-wide text-cream/65 lg:block">
                   {address}
                 </span>
                 <div className="ms-auto flex shrink-0 gap-2">

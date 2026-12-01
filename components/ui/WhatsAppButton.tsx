@@ -1,4 +1,9 @@
-/** Floating WhatsApp button, always visible (main way for clients to get in touch). */
+"use client";
+/**
+ * Floating WhatsApp button (main way for clients to get in touch).
+ * It fades out while a section that already has a WhatsApp button is on screen.
+ */
+import { useEffect, useState } from "react";
 import { whatsappLink } from "@/lib/whatsapp";
 
 export function WhatsAppIcon({ className = "size-6" }: { className?: string }) {
@@ -9,14 +14,44 @@ export function WhatsAppIcon({ className = "size-6" }: { className?: string }) {
   );
 }
 
+/** Sections that already show their own WhatsApp button: the floating one steps aside there. */
+const SECTIONS_WITH_WHATSAPP = ["top", "services", "contact"];
+
 export function WhatsAppButton() {
+  const [hidden, setHidden] = useState(true); // hidden until we know (the page opens on the hero)
+
+  useEffect(() => {
+    const visible = new Set<string>();
+    const targets = SECTIONS_WITH_WHATSAPP.map((id) => document.getElementById(id)).filter((el): el is HTMLElement => !!el);
+    if (!targets.length) {
+      // No such section on this page (e.g. legal pages): always shown
+      const id = requestAnimationFrame(() => setHidden(false));
+      return () => cancelAnimationFrame(id);
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) visible.add(e.target.id);
+          else visible.delete(e.target.id);
+        }
+        setHidden(visible.size > 0);
+      },
+      { threshold: 0.12 },
+    );
+    targets.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+
   return (
     <a
       href={whatsappLink("Hello Mehdi, I'd like to talk about a website.")}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat on WhatsApp (opens in a new tab)"
-      className="fixed right-4 bottom-4 z-40 grid size-14 place-items-center rounded-full bg-[#25D366] text-ink shadow-[0_10px_30px_rgba(0,0,0,.35)] transition-transform hover:scale-105 md:right-6 md:bottom-6"
+      aria-hidden={hidden || undefined}
+      tabIndex={hidden ? -1 : undefined}
+      // Bottom / right respect the phone's safe areas (home indicator, rounded corners)
+      className={`fixed right-[calc(1rem+env(safe-area-inset-right))] bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 grid size-14 place-items-center rounded-full bg-[#25D366] text-ink shadow-[0_10px_30px_rgba(0,0,0,.35)] transition-[opacity,transform] duration-300 hover:scale-105 md:right-[calc(1.5rem+env(safe-area-inset-right))] md:bottom-[calc(1.5rem+env(safe-area-inset-bottom))] ${hidden ? "pointer-events-none translate-y-3 opacity-0" : "opacity-100"}`}
     >
       <WhatsAppIcon className="size-7" />
     </a>

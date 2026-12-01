@@ -6,7 +6,7 @@ export function LegalPage({ title, updated, children }: { title: string; updated
   return (
     <main id="main" className="bg-cream px-5 pt-32 pb-24 text-ink md:px-10 md:pt-40">
       <div className="mx-auto max-w-3xl">
-        <Link href="/" className="font-mono text-xs tracking-[0.15em] uppercase underline-offset-4 hover:underline">
+        <Link href="/" className="inline-flex min-h-11 items-center font-mono text-xs tracking-[0.15em] uppercase underline-offset-4 hover:underline">
           ← Back to home
         </Link>
         <h1 className="mt-6 font-display text-6xl leading-[0.9] uppercase md:text-8xl">{title}</h1>

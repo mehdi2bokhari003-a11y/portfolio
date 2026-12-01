@@ -9,10 +9,10 @@ export function Footer() {
           © {new Date().getFullYear()} {site.name} — {site.location}
         </p>
         <nav aria-label="Legal" className="flex gap-6">
-          <Link href="/legal" className="underline-offset-4 hover:underline">
+          <Link href="/legal" className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">
             Legal notice
           </Link>
-          <Link href="/privacy" className="underline-offset-4 hover:underline">
+          <Link href="/privacy" className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">
             Privacy policy
           </Link>
         </nav>

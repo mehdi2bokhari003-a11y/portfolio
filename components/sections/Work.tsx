@@ -137,7 +137,7 @@ export function Work({ embeddable }: { embeddable: Record<string, boolean> }) {
   const currentLink = current ? projectLink(current) : null;
 
   return (
-    <section ref={ref} id="work" aria-labelledby="work-title" className="relative px-5 pt-24 md:px-10 md:pt-40">
+    <section ref={ref} id="work" aria-labelledby="work-title" className="relative px-5 pt-16 md:px-10 md:pt-40">
       <div className="relative mx-auto max-w-[1800px]">
         <span aria-hidden="true" className="text-outline pointer-events-none absolute -top-[4vw] left-0 font-display text-[18vw] leading-none uppercase select-none">
           Selected
@@ -148,7 +148,7 @@ export function Work({ embeddable }: { embeddable: Record<string, boolean> }) {
         </h2>
       </div>
 
-      <div ref={list} className="mx-auto mt-12 flex max-w-[1800px] flex-col gap-8 pb-24 md:mt-20 md:gap-0 md:pb-[10svh]">
+      <div ref={list} className="mx-auto mt-10 flex max-w-[1800px] flex-col gap-6 pb-24 md:mt-20 md:gap-0 md:pb-[10svh]">
         {projects.map((project, i) => (
           <div key={project.slug} className="card-wrap md:sticky md:top-[var(--stick)] md:flex md:h-[100svh] md:items-center" style={{ "--stick": `${i * STEP}px` } as React.CSSProperties}>
             <ProjectCard

@@ -6,6 +6,7 @@
     "dev": "next dev",
     "check-todo": "node scripts/check-todo.mjs",
     "record-previews": "node --experimental-strip-types --no-warnings=ExperimentalWarning scripts/record-previews.ts",
+    "a11y:mobile": "node --experimental-strip-types --no-warnings=ExperimentalWarning scripts/a11y-mobile.ts",
     "prebuild": "node scripts/check-todo.mjs",
     "build": "next build",
     "build:preview": "next build",
