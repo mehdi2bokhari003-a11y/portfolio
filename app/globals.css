@@ -1,26 +1,153 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ---------- Design tokens ---------- */
+@theme {
+  --color-ink: #0a0a0a; /* black */
+  --color-cream: #f2efe9;
+  --color-accent: #ff3b1f; /* red: big titles, details, active states only */
 }
 
+/* Fonts come from next/font (CSS variables set on <html>) */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-anton), Impact, sans-serif;
+  --font-sans: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+html {
+  background: var(--color-ink);
+  color: var(--color-cream);
+  /* Space for the scrollbar is always reserved: locking the scroll (interactive window)
+     does not change the page width, so nothing shifts and ScrollTrigger has nothing to recompute. */
+  scrollbar-gutter: stable;
+}
+/* Project interactive window open: the page behind does not scroll */
+html.dialog-open {
+  overflow: hidden;
+}
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+::selection {
+  background: var(--color-accent);
+  color: var(--color-ink);
+}
+
+/* Visible keyboard focus everywhere */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+/* Lenis (smooth scroll) recommended styles */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+
+/* Outlined giant words behind titles (decorative, aria-hidden in markup) */
+.text-outline {
+  color: transparent;
+  -webkit-text-stroke: 1px rgb(242 239 233 / 0.18);
+}
+.text-outline-dark {
+  color: transparent;
+  -webkit-text-stroke: 1px rgb(10 10 10 / 0.14);
+}
+
+/* =========================================================
+   PRELOADER — pure CSS, so it never waits for JavaScript.
+   An inline script in <head> sets html[data-preloader="on"]
+   only on the first visit of the session (sessionStorage).
+   Timeline (total 1.2 s): counter 0→100 in 0.9 s, curtain up 0.9 → 1.2 s.
+   ========================================================= */
+@property --count {
+  syntax: "<integer>";
+  initial-value: 0;
+  inherits: false;
+}
+.preloader {
+  display: none;
+}
+html[data-preloader="on"] .preloader {
+  display: flex;
+  animation: curtain-up 0.3s cubic-bezier(0.76, 0, 0.24, 1) 0.9s forwards;
+}
+.preloader-count {
+  counter-reset: count var(--count);
+  animation: count-up 0.9s cubic-bezier(0.33, 1, 0.68, 1) forwards;
+}
+.preloader-count::after {
+  content: counter(count);
+}
+@keyframes count-up {
+  to {
+    --count: 100;
+  }
+}
+@keyframes curtain-up {
+  to {
+    transform: translateY(-100%);
+    visibility: hidden;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* =========================================================
+   HERO REVEAL — each line slides up from behind a mask.
+   Pure CSS too (the title is the LCP element: no JS wait).
+   --i = line index, set inline. Starts after the preloader if shown.
+   ========================================================= */
+.reveal-line > span {
+  display: inline-block;
+  transform: translateY(105%);
+  animation: line-up 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: calc(0.1s + var(--i, 0) * 0.09s);
+}
+html[data-preloader="on"] .reveal-line > span {
+  animation-delay: calc(1.05s + var(--i, 0) * 0.09s);
+}
+.fade-in-late {
+  opacity: 0;
+  animation: fade-up 0.8s ease forwards;
+  animation-delay: 0.5s;
+}
+html[data-preloader="on"] .fade-in-late {
+  animation-delay: 1.45s;
+}
+@keyframes line-up {
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* =========================================================
+   Reduced motion: everything visible immediately, no preloader.
+   ========================================================= */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .preloader {
+    display: none !important;
+  }
+  .reveal-line > span,
+  .fade-in-late {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
 }

@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Compiled Les Voiles demo copied from the les-voiles project (npm run export:portfolio there)
+    "public/demos/**",
   ]),
 ]);
 
