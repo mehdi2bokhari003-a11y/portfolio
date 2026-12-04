@@ -7,12 +7,13 @@
     "check-todo": "node scripts/check-todo.mjs",
     "record-previews": "node --experimental-strip-types --no-warnings=ExperimentalWarning scripts/record-previews.ts",
     "a11y:mobile": "node --experimental-strip-types --no-warnings=ExperimentalWarning scripts/a11y-mobile.ts",
-    "prebuild": "node scripts/check-todo.mjs",
+    "prebuild": "node scripts/check-todo.mjs && node scripts/brume-photos.mjs",
     "build": "next build",
-    "build:preview": "next build",
+    "build:preview": "node scripts/brume-photos.mjs && next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "vitest run"
+    "test": "vitest run",
+    "predev": "node scripts/brume-photos.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

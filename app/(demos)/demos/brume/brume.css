@@ -1,0 +1,212 @@
+/* BRUME demo only (loaded by its layout, never by the portfolio).
+   Off-white, black text, kraft labels, editorial type, lots of air, soft shadows under the garments. */
+@import "tailwindcss" source(none);
+@source "../../../../components/demos/brume";
+@source "../../../../lib/demos/brume";
+@source "./";
+
+@theme {
+  --color-br-bg: #fafaf8;
+  --color-br-bg-mobile: #f6f4ef;
+  --color-br-bg-looks: #f3f3f1;
+  --color-br-ink: #111111;
+  --color-br-mute: #6b6b6b;
+  --color-br-line: #e4e4e1;
+  --color-br-card: #f0f0ed;
+  --color-br-kraft: #d8c3a0;
+  --color-br-kraft-ink: #3a2e1f;
+}
+@theme inline {
+  --font-br-logo: var(--font-archivo-black), "Arial Black", sans-serif;
+  --font-br-serif: var(--font-instrument-serif), Georgia, serif;
+  --font-br-sans: var(--font-inter-br), system-ui, sans-serif;
+}
+
+/* Cross-document view transition: rack → product page (Chrome / Edge / Safari 18.2+) */
+@view-transition {
+  navigation: auto;
+}
+::view-transition-old(br-garment),
+::view-transition-new(br-garment) {
+  animation-duration: 0.5s;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* In the base layer so Tailwind utilities (text-br-bg on black pills, banner link…) win over it */
+@layer base {
+  html {
+    background: var(--color-br-bg);
+  }
+  body {
+    margin: 0;
+    background: var(--color-br-bg);
+    color: var(--color-br-ink);
+    font: 14px/1.5 var(--font-br-sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+  a {
+    color: var(--color-br-ink);
+  }
+  a:hover {
+    color: #555;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-br-ink);
+    outline-offset: 2px;
+  }
+}
+
+/* Rack: idle sway (offset per piece), swing once when picked */
+@keyframes br-sway {
+  0%,
+  100% {
+    transform: rotate(-1.2deg);
+  }
+  50% {
+    transform: rotate(1.2deg);
+  }
+}
+.br-sway {
+  animation: br-sway 5.5s ease-in-out infinite;
+  transform-origin: 50% 3%;
+}
+@keyframes br-swing {
+  0% {
+    transform: rotate(0);
+  }
+  30% {
+    transform: rotate(7deg);
+  }
+  60% {
+    transform: rotate(-4deg);
+  }
+  85% {
+    transform: rotate(1.5deg);
+  }
+  100% {
+    transform: rotate(0);
+  }
+}
+.br-swing {
+  animation: br-swing 520ms ease-out both;
+  transform-origin: 50% 3%;
+}
+.br-piece {
+  transform-origin: 50% 3%;
+  transition:
+    transform 380ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 380ms,
+    filter 380ms;
+}
+
+/* Product page: the garment drops onto the rail; the new colour rises from the bottom */
+@keyframes br-drop {
+  0% {
+    transform: translateY(-40px) rotate(4deg);
+    opacity: 0;
+  }
+  60% {
+    transform: translateY(4px) rotate(-2deg);
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+  }
+}
+.br-drop {
+  animation: br-drop 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  transform-origin: 50% 2%;
+}
+@keyframes br-reveal {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+.br-reveal {
+  animation: br-reveal 600ms cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+@keyframes br-fill {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}
+.br-fill {
+  animation: br-fill 900ms ease-in-out both;
+}
+/* Front ↔ back: the garment narrows to a sliver, the view swaps at mid-turn, then it widens again */
+@keyframes br-turning {
+  0%,
+  100% {
+    transform: scaleX(1);
+  }
+  50% {
+    transform: scaleX(0.04);
+  }
+}
+.br-turning {
+  animation: br-turning 450ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* Collection silhouettes, lookbook cards */
+.br-look,
+.br-card3d {
+  transition:
+    transform 600ms cubic-bezier(0.65, 0, 0.35, 1),
+    opacity 600ms,
+    filter 600ms,
+    margin 600ms;
+}
+
+@keyframes br-pop {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.25);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.br-pop {
+  animation: br-pop 700ms ease-out;
+}
+
+.br-scroll {
+  scrollbar-width: none;
+}
+.br-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* Attract mode (portfolio card preview): no banner, forms inactive, no scrollbar */
+html.demo-attract {
+  scrollbar-width: none;
+}
+html.demo-attract::-webkit-scrollbar {
+  display: none;
+}
+html.demo-attract .br-banner,
+html.demo-attract .br-attract-hide {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  @view-transition {
+    navigation: none;
+  }
+}

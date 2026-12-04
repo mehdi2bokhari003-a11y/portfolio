@@ -12,7 +12,7 @@
 import { chromium, type Page } from "playwright";
 
 const BASE = (process.argv[2] || "http://localhost:3000").replace(/\/$/, "");
-const PAGES = ["/", "/legal", "/privacy", "/demos/straitdrive"];
+const PAGES = ["/", "/legal", "/privacy", "/demos/straitdrive", "/demos/brume", "/demos/brume/produit/hoodie", "/demos/brume/collection"];
 const MIN_TARGET = 44;
 const MIN_TEXT = 12;
 

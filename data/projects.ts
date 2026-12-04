@@ -111,4 +111,25 @@ export const projects: Project[] = [
     // English preview (the portfolio is in English); the demo itself stays French by default
     preview: { kind: "live", url: "/demos/les-voiles?attract=1&lang=en", poster: "/projects/les-voiles.webp" },
   },
+  {
+    slug: "fashion",
+    type: "concept",
+    // Fictional streetwear brand (no "BRUME" streetwear brand found in Tangier)
+    title: "BRUME",
+    category: "Fashion e-commerce · Concept project",
+    description:
+      "An online shop for a fictional streetwear brand from Tangier where the clothing rack is the menu: hover a piece, take it off the rack, switch its colour live, pick a size and order with cash on delivery.",
+    features: [
+      "Interactive clothing rack: 8 pieces that sway, grow and swing when picked",
+      "Live colour switching and front / back view on every piece",
+      "Size & fit selector with measurements and stock",
+      "Cash-on-delivery checkout sent on WhatsApp, with delivery fees by city",
+      "French / English",
+    ],
+    tags: ["Next.js", "TypeScript", "TailwindCSS", "SVG"],
+    image: { src: "/projects/brume.webp", alt: "BRUME website: a clothing rack of hoodies and jackets, each piece clickable", width: 1600, height: 1000 },
+    // A route of this portfolio: app/(demos)/demos/brume
+    liveUrl: "/demos/brume",
+    preview: { kind: "live", url: "/demos/brume?attract=1&lang=en", poster: "/projects/brume.webp" },
+  },
 ];

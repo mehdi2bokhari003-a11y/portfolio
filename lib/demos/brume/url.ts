@@ -1,0 +1,15 @@
+/** Shareable product links: /demos/brume/produit/<slug>?couleur=<colour id>. */
+import { type ColorId, type Product } from "./catalog";
+
+export const BASE = "/demos/brume";
+
+export const productHref = (slug: string, color?: ColorId) =>
+  `${BASE}/produit/${encodeURIComponent(slug)}${color ? `?couleur=${encodeURIComponent(color)}` : ""}`;
+
+/** Colour from the ?couleur= value; unknown or missing → the product's first colour. */
+export function colorFromParam(p: Pick<Product, "colors">, value: string | string[] | null | undefined): ColorId {
+  const v = Array.isArray(value) ? value[0] : value;
+  return v && (p.colors as string[]).includes(v) ? (v as ColorId) : p.colors[0];
+}
+
+export const formatDH = (v: number, locale = "fr-FR") => `${v.toLocaleString(locale)} DH`;
