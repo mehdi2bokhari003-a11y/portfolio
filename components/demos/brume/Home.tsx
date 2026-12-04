@@ -18,7 +18,8 @@ import { useShop } from "./Shop";
 export function Home() {
   const { t, attract, clear } = useShop();
   const [hover, setHover] = useState(-1);
-  const [inline, setInline] = useState<{ slug: string; color: ColorId } | null>(null);
+  // `round` keys the inline product: every loop starts from a fresh view (first colour, no leftover layer)
+  const [inline, setInline] = useState<{ slug: string; color: ColorId; round: number } | null>(null);
   const product = useRef<ProductHandle>(null);
 
   useEffect(() => {
@@ -37,9 +38,13 @@ export function Home() {
         };
         timers.push(window.setTimeout(tick, 100));
       });
+    // Colour changes wait for the previous reveal (600 ms + fallback 650 ms) to be over
+    const COLOR_GAP = 1100;
+    let round = 0;
     const run = async () => {
       await wait(900);
       while (!stopped) {
+        round += 1;
         clear();
         for (const i of [1, 2, 6]) {
           setHover(i);
@@ -47,14 +52,14 @@ export function Home() {
           if (stopped) return;
         }
         setHover(-1);
-        setInline({ slug: "hoodie", color: "brume" });
+        setInline({ slug: "hoodie", color: "brume", round });
         await wait(1500);
         if (stopped) return;
         product.current?.setColor("atlantique");
-        await wait(1100);
+        await wait(COLOR_GAP);
         if (stopped) return;
         product.current?.setColor("orange-brule");
-        await wait(1100);
+        await wait(COLOR_GAP);
         if (stopped) return;
         product.current?.setSize("L");
         await wait(800);
@@ -87,8 +92,8 @@ export function Home() {
       <p className="m-0 hidden text-center text-xs tracking-[0.16em] text-br-mute uppercase md:block">{t.home.kicker}</p>
 
       <section aria-label={t.home.rackLabel} className="mx-auto max-w-[1360px] md:px-10 md:pt-11">
-        <DesktopRack hover={hover} setHover={setHover} onOpenInline={attract ? () => setInline({ slug: "hoodie", color: "brume" }) : undefined} />
-        <MobileRack onOpenInline={attract ? () => setInline({ slug: "hoodie", color: "brume" }) : undefined} />
+        <DesktopRack hover={hover} setHover={setHover} onOpenInline={attract ? () => setInline({ slug: "hoodie", color: "brume", round: -1 }) : undefined} />
+        <MobileRack onOpenInline={attract ? () => setInline({ slug: "hoodie", color: "brume", round: -1 }) : undefined} />
         <div className="mt-14 hidden items-end justify-between gap-6 border-b border-br-line pb-7 md:flex">
           <div className="max-w-[280px]">
             <div className="relative mb-3 h-0.5 bg-br-line">
@@ -130,7 +135,7 @@ export function Home() {
               <Logo />
             </div>
           </header>
-          <ProductView ref={product} product={inlineProduct} initialColor={inline.color} inline />
+          <ProductView key={inline.round} ref={product} product={inlineProduct} initialColor={inline.color} inline />
         </div>
       )}
     </div>

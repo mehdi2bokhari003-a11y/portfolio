@@ -41,7 +41,7 @@ export function Garment({ kind, color, hanger = true, label, view = "front", zip
   /** Body path drawn three times: colour + side shading + top light. */
   const body = (d: string) => (
     <>
-      <path d={d} fill={color} stroke="rgba(0,0,0,.14)" strokeWidth="1" style={{ transition: "fill .3s" }} />
+      <path d={d} fill={color} stroke="rgba(0,0,0,.14)" strokeWidth="1" />
       <path d={d} fill={`url(#${side})`} />
       <path d={d} fill={`url(#${light})`} />
     </>
@@ -69,8 +69,10 @@ export function Garment({ kind, color, hanger = true, label, view = "front", zip
       {kind === "hoodie" && (
         <>
           <path d="M100 32 V20 a7 7 0 1 0 -7 -7" fill="none" stroke="#9C9C9C" strokeWidth="2.4" strokeLinecap="round" opacity={hangerOp} />
-          <path d="M66 50 Q100 16 134 50 L128 66 Q100 52 72 66 Z" fill={color} />
-          <path d="M66 50 Q100 16 134 50 L128 66 Q100 52 72 66 Z" fill="#000" opacity=".18" />
+          {/* Hood: same colour and shading as the body, only a light shadow (not a separate darker piece) */}
+          <path d="M66 50 Q100 16 134 50 L128 66 Q100 52 72 66 Z" fill={color} stroke="rgba(0,0,0,.12)" strokeWidth="1" />
+          <path d="M66 50 Q100 16 134 50 L128 66 Q100 52 72 66 Z" fill={`url(#${side})`} />
+          <path d="M66 50 Q100 16 134 50 L128 66 Q100 52 72 66 Z" fill="#000" opacity=".06" />
           {body(HOODIE_BODY)}
           <g filter={`url(#${soft})`} fill="none" strokeLinecap="round">
             <path d="M70 112 Q78 152 72 200" stroke="#000" strokeOpacity=".14" strokeWidth="6" />
@@ -83,14 +85,14 @@ export function Garment({ kind, color, hanger = true, label, view = "front", zip
             <>
               {/* Hood seen from behind: a closed rounded shape over the shoulders, centre seam */}
               <path d="M68 52 Q100 26 132 52 Q136 86 100 100 Q64 86 68 52 Z" fill={color} />
-              <path d="M68 52 Q100 26 132 52 Q136 86 100 100 Q64 86 68 52 Z" fill="#000" opacity=".1" />
+              <path d="M68 52 Q100 26 132 52 Q136 86 100 100 Q64 86 68 52 Z" fill="#000" opacity=".05" />
               <path d="M68 52 Q100 26 132 52 Q136 86 100 100 Q64 86 68 52" fill="none" stroke="#000" strokeOpacity=".18" strokeWidth="2" />
               <path d="M100 32 Q102 66 100 98" fill="none" stroke="#000" strokeOpacity=".2" strokeWidth="1.6" />
             </>
           ) : (
             <>
               <path d="M74 54 Q100 76 126 54 Q119 90 100 93 Q81 90 74 54 Z" fill={color} />
-              <path d="M74 54 Q100 76 126 54 Q119 90 100 93 Q81 90 74 54 Z" fill="#000" opacity=".32" />
+              <path d="M74 54 Q100 76 126 54 Q119 90 100 93 Q81 90 74 54 Z" fill="#000" opacity=".24" />
               <path d="M74 54 Q81 90 100 93 Q119 90 126 54" fill="none" stroke="#000" strokeOpacity=".22" strokeWidth="2.5" />
               <path d="M92 90 Q90 106 93 124 M108 90 Q110 106 107 122" fill="none" stroke={stringColor(color)} strokeWidth="2.2" strokeLinecap="round" />
               <path d="M92 122 v7 M107 120 v7" stroke="#7A7A7A" strokeWidth="3" strokeLinecap="round" />

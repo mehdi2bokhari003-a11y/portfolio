@@ -13,6 +13,7 @@
 import { forwardRef, useImperativeHandle, useRef, useState } from "react";
 import { COLORS, type ColorId, displayName, PRODUCTS, type Product, type Size } from "@/lib/demos/brume/catalog";
 import { defaultSize, inStock, stockOf } from "@/lib/demos/brume/cart";
+import { useColorTransition } from "@/lib/demos/brume/colorTransition";
 import { formatDH, productHref } from "@/lib/demos/brume/url";
 import { BagIcon, Rail } from "./Chrome";
 import { GarmentVisual } from "./Garment";
@@ -25,9 +26,8 @@ type Props = { product: Product; initialColor: ColorId; inline?: boolean };
 
 export const ProductView = forwardRef<ProductHandle, Props>(function ProductView({ product: p, initialColor, inline = false }, ref) {
   const { t, lang, add, lines, attract } = useShop();
-  const [color, setColorState] = useState<ColorId>(initialColor);
-  const [prev, setPrev] = useState<ColorId>(initialColor);
-  const [reveal, setReveal] = useState(0); // key: replays the rising-colour animation
+  // Base layer + (only while it rises) the new colour on top: see lib/demos/brume/colorTransition.ts
+  const { layers, color, pick, end } = useColorTransition(initialColor);
   const [size, setSizeState] = useState<Size | null>(defaultSize(p));
   const [view, setView] = useState<"front" | "back">("front");
   const [turning, setTurning] = useState(false);
@@ -44,9 +44,7 @@ export const ProductView = forwardRef<ProductHandle, Props>(function ProductView
 
   const pickColor = (c: ColorId) => {
     if (c === color) return;
-    setPrev(color);
-    setColorState(c);
-    setReveal((r) => r + 1);
+    pick(c);
     if (!inline && !attract) {
       const url = new URL(window.location.href);
       url.searchParams.set("couleur", c);
@@ -168,11 +166,21 @@ export const ProductView = forwardRef<ProductHandle, Props>(function ProductView
             className="br-drop relative w-[min(78vw,470px)] cursor-grab touch-pan-y active:cursor-grabbing"
             style={{ viewTransitionName: inline ? undefined : "br-garment" }}
           >
-            <div className={turning ? "br-turning" : undefined}>
-              <GarmentVisual slug={p.slug} colorId={prev} kind={p.kind} zip={p.zip} color={COLORS[prev].hex} label={name} view={view} sizes="(min-width: 768px) 470px, 78vw" priority />
-              <div key={reveal} className={`absolute inset-0 ${reveal ? "br-reveal" : ""}`}>
-                <GarmentVisual slug={p.slug} colorId={color} kind={p.kind} zip={p.zip} color={COLORS[color].hex} label={name} view={view} sizes="(min-width: 768px) 470px, 78vw" priority />
-              </div>
+            {/* One container moves (drop, turn) for both layers; the layers themselves never move */}
+            <div className={`relative ${turning ? "br-turning" : ""}`}>
+              <GarmentVisual slug={p.slug} colorId={layers.base} kind={p.kind} zip={p.zip} color={COLORS[layers.base].hex} label={name} view={view} sizes="(min-width: 768px) 470px, 78vw" priority />
+              {layers.top && (
+                <div
+                  key={layers.key} // new key = the reveal restarts from the bottom
+                  aria-hidden="true"
+                  className="br-reveal absolute inset-0"
+                  onAnimationEnd={(e) => {
+                    if (e.target === e.currentTarget) end(layers.key);
+                  }}
+                >
+                  <GarmentVisual slug={p.slug} colorId={layers.top} kind={p.kind} zip={p.zip} color={COLORS[layers.top].hex} label={name} view={view} sizes="(min-width: 768px) 470px, 78vw" />
+                </div>
+              )}
             </div>
           </button>
         </div>
