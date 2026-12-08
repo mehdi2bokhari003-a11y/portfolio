@@ -10,6 +10,7 @@ export type Lang = "fr" | "en";
 const fr = {
   locale: "fr-FR",
   meta: { title: "StraitDrive — Location de voitures à Tanger" },
+  banner: { text: "Concept project · StraitDrive est une agence fictive, données d'exemple", back: "← Portfolio" },
   nav: { how: "Comment ça marche", conditions: "Conditions", contact: "Contact", switchTo: "EN", switchLabel: "Switch to English" },
   hero: {
     kicker: "Location de voitures · Tanger",
@@ -54,12 +55,6 @@ const fr = {
     minAge: "Âge minimum",
     years: (n: number) => `${n} ans`,
     deposit: "Caution",
-    engine: "Moteur",
-    consumption: "Consommation",
-    perHundred: (v: string) => `${v} L/100 km`,
-    trunk: "Coffre",
-    liters: (n: number) => `${n} L`,
-    photoNote: "Photo indicative — modèle similaire",
     maintenance: "Cette voiture est en entretien : choisissez-en une autre ou réservez pour plus tard.",
     rented: "Louée en ce moment : les jours grisés sont déjà pris.",
   },
@@ -92,7 +87,7 @@ const fr = {
       `Bonjour StraitDrive, je souhaite réserver la ${p.model}.\nDu ${p.from} au ${p.to}.\nPrise en charge : ${p.pickup}. Retour : ${p.dropoff}.\nOptions : ${p.options}.\nTotal estimé : ${p.total}.`,
     none: "aucune",
   },
-  location: { airport: "Aéroport Tanger Ibn Battouta", port: "Port Tanger Ville", station: "Gare Tanger Ville (Al Boraq)", center: "Centre-ville (place de France)" } satisfies Record<Location, string>,
+  location: { airport: "Aéroport Tanger Ibn Battouta", port: "Port Tanger Ville", station: "Gare Tanger Ville", center: "Centre-ville" } satisfies Record<Location, string>,
   how: {
     kick: "Comment ça marche",
     title: "Trois étapes, zéro paperasse inutile.",
@@ -122,7 +117,7 @@ const fr = {
     whatsapp: "Écrire sur WhatsApp",
     hello: "Bonjour StraitDrive, j'ai une question sur une location.",
   },
-  footer: { rights: "© StraitDrive — agence fictive", credit: "Site de démonstration réalisé par", portfolio: "BKR", credits: "Crédits photos" },
+  footer: { rights: "© StraitDrive — agence fictive", credit: "Site de démonstration réalisé par", portfolio: "BKR" },
 };
 
 export type Dict = typeof fr;
@@ -130,6 +125,7 @@ export type Dict = typeof fr;
 const en: Dict = {
   locale: "en-US",
   meta: { title: "StraitDrive — Car rental in Tangier" },
+  banner: { text: "Concept project · StraitDrive is a fictional company, sample data", back: "← Portfolio" },
   nav: { how: "How it works", conditions: "Conditions", contact: "Contact", switchTo: "FR", switchLabel: "Passer en français" },
   hero: {
     kicker: "Car rental · Tangier",
@@ -174,12 +170,6 @@ const en: Dict = {
     minAge: "Minimum age",
     years: (n: number) => `${n} years`,
     deposit: "Deposit",
-    engine: "Engine",
-    consumption: "Fuel use",
-    perHundred: (v: string) => `${v} L/100 km`,
-    trunk: "Boot",
-    liters: (n: number) => `${n} L`,
-    photoNote: "Indicative photo — similar model",
     maintenance: "This car is in maintenance: pick another one or book for later.",
     rented: "Rented right now: greyed days are already taken.",
   },
@@ -212,7 +202,7 @@ const en: Dict = {
       `Hello StraitDrive, I'd like to book the ${p.model}.\nFrom ${p.from} to ${p.to}.\nPick-up: ${p.pickup}. Return: ${p.dropoff}.\nOptions: ${p.options}.\nEstimated total: ${p.total}.`,
     none: "none",
   },
-  location: { airport: "Tangier Ibn Battouta Airport", port: "Tanger Ville Port", station: "Tanger Ville Station (Al Boraq)", center: "City centre (place de France)" },
+  location: { airport: "Tangier Ibn Battouta Airport", port: "Tanger Ville Port", station: "Tanger Ville Station", center: "City centre" },
   how: {
     kick: "How it works",
     title: "Three steps, no useless paperwork.",
@@ -242,7 +232,7 @@ const en: Dict = {
     whatsapp: "Message on WhatsApp",
     hello: "Hello StraitDrive, I have a question about a rental.",
   },
-  footer: { rights: "© StraitDrive — fictional agency", credit: "Demo website made by", portfolio: "BKR", credits: "Photo credits" },
+  footer: { rights: "© StraitDrive — fictional agency", credit: "Demo website made by", portfolio: "BKR" },
 };
 
 export const DICTS: Record<Lang, Dict> = { fr, en };

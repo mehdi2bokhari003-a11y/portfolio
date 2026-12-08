@@ -5,12 +5,11 @@
  * Gradient / filter ids are unique per instance (many garments on one page).
  *
  * GarmentVisual: same props + a product/colour; shows the real cut-out photo
- * public/demos/brume/products/<slug>-<colour>.webp|png when every colour of the product has
- * one (see photoSet), the SVG otherwise.
+ * public/demos/brume/products/<slug>-<colour>.webp|png when it exists, the SVG otherwise.
  */
 import Image from "next/image";
 import { useId } from "react";
-import { type ColorId, type Kind, productBySlug } from "@/lib/demos/brume/catalog";
+import type { ColorId, Kind } from "@/lib/demos/brume/catalog";
 import { PHOTOS } from "@/lib/demos/brume/photos.generated";
 
 type Props = { kind: Kind; color: string; hanger?: boolean; label: string; view?: "front" | "back"; zip?: boolean; className?: string };
@@ -193,29 +192,12 @@ export function Garment({ kind, color, hanger = true, label, view = "front", zip
 }
 
 /** Real photo when public/demos/brume/products/<slug>-<colour>.(webp|png) exists, SVG garment otherwise. */
-const photoFile = (slug: string, colorId: string) => PHOTOS.find((f) => f === `${slug}-${colorId}.webp`) ?? PHOTOS.find((f) => f === `${slug}-${colorId}.png`);
-
-/**
- * A product shows photos only if every one of its colours has one: otherwise switching
- * colour would jump between a photo and a drawing. Front view only (the back stays SVG).
- */
-export function photoSet(slug: string) {
-  const p = productBySlug(slug);
-  return !!p && p.colors.every((c) => photoFile(slug, c));
-}
-
 export function GarmentVisual(props: Props & { slug: string; colorId: ColorId; sizes?: string; priority?: boolean }) {
   const { slug, colorId, sizes = "(min-width: 768px) 30vw, 60vw", priority, ...svg } = props;
-  const file = svg.view !== "back" && photoSet(slug) ? photoFile(slug, colorId) : undefined;
-  if (file)
+  const file = PHOTOS.find((f) => f === `${slug}-${colorId}.webp`) ?? PHOTOS.find((f) => f === `${slug}-${colorId}.png`);
+  if (file && svg.view !== "back")
     return (
       <span className={`relative block aspect-[200/240] w-full ${svg.className ?? ""}`}>
-        {/* Same metal hook as the drawings, behind the photo (its end disappears in the collar) */}
-        {(svg.hanger ?? true) && (
-          <svg viewBox="0 0 200 240" className="absolute inset-0 h-full w-full" aria-hidden="true">
-            <path d="M100 56 V24 a7 7 0 1 0 -7 -7" fill="none" stroke="#9C9C9C" strokeWidth="2.4" strokeLinecap="round" />
-          </svg>
-        )}
         <Image src={`/demos/brume/products/${file}`} alt={svg.label} fill sizes={sizes} priority={priority} className="object-contain" />
       </span>
     );

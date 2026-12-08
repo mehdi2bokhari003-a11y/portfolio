@@ -2,15 +2,6 @@
  * BRUME — FICTITIOUS streetwear brand from Tangier. Single source of truth (sample data):
  * colours, products (kind, price in DH, colours, sizes, stock, material, measurements),
  * the rack, the lookbook, the 7 looks, delivery fees and the free-delivery threshold.
- *
- * Prices: BRUME is placed as a premium local label, above mass-market streetwear sold in
- * Morocco (hoodies 179–299 DH, tees 74–140 DH, a few labels around 600 DH for a hoodie),
- * checked in December 2026:
- * - https://www.marjanemall.ma/p/hoodie-dima-maroc-bounou-rouge-unisexe-manches-longues-aaaan65885-0001-group
- * - https://www.jumia.ma/slp/sweat-carte-maroc-design
- * - https://telquel.ma/2024/08/09/streetwear-marocain-le-fil-dariane-de-la-mode-locale%e2%80%89_1888277
- * Weights and compositions are the usual ones for premium streetwear basics (heavy cotton
- * fleece ≈ 400–450 g/m², tees 200–260 g/m², canvas 12 oz).
  */
 
 export type Kind = "hoodie" | "tshirt" | "veste" | "pantalon" | "bonnet";
@@ -69,76 +60,76 @@ export const PRODUCTS: Product[] = [
     slug: "hoodie", kind: "hoodie", name: { fr: "Hoodie", en: "Hoodie" }, colorInName: true, price: 590,
     colors: ["brume", "atlantique", "orange-brule", "fuchsia", "encre", "sauge", "cacao"], sizes: TOPS,
     stock: { S: 4, M: 9, L: 6, XL: 0 }, measures: chest(57, 70),
-    material: { fr: "Molleton 100 % coton 420 g/m², gratté à l'intérieur. Épaules tombantes, poignets et bas côtelés.", en: "100% cotton 420 gsm fleece, brushed inside. Dropped shoulders, ribbed cuffs and hem." },
+    material: { fr: "Molleton épais 480 g/m², brossé à l'intérieur. Épaules tombantes, poignets et bas côtelés.", en: "Heavy 480 gsm fleece, brushed inside. Dropped shoulders, ribbed cuffs and hem." },
   },
   {
     slug: "hoodie-zippe", kind: "hoodie", zip: true, name: { fr: "Hoodie zippé", en: "Zip hoodie" }, colorInName: true, price: 650,
     colors: ["encre", "gris-chine", "kaki"], sizes: TOPS,
     stock: { S: 0, M: 5, L: 7, XL: 3 }, measures: chest(58, 70),
-    material: { fr: "Molleton 100 % coton 420 g/m², zip métal double curseur, poches kangourou.", en: "100% cotton 420 gsm fleece, two-way metal zip, kangaroo pockets." },
+    material: { fr: "Molleton 480 g/m², zip métal double curseur, poches kangourou.", en: "480 gsm fleece, two-way metal zip, kangaroo pockets." },
   },
   {
     slug: "t-shirt", kind: "tshirt", name: { fr: "T-shirt", en: "T-shirt" }, colorInName: true, price: 240,
     colors: ["ecume", "cacao", "encre", "sauge"], sizes: TOPS,
     stock: { S: 12, M: 15, L: 10, XL: 6 }, measures: chest(53, 71),
-    material: { fr: "Jersey 100 % coton peigné 220 g/m², col côtelé, coupe droite.", en: "100% combed cotton 220 gsm jersey, ribbed collar, straight fit." },
+    material: { fr: "Jersey de coton 240 g/m², col côtelé, coupe droite.", en: "240 gsm cotton jersey, ribbed collar, straight fit." },
   },
   {
     slug: "t-shirt-oversize", kind: "tshirt", name: { fr: "T-shirt oversize", en: "Oversized T-shirt" }, colorInName: false, price: 290,
     colors: ["encre", "ecru", "atlantique"], sizes: TOPS,
     stock: { S: 3, M: 0, L: 8, XL: 5 }, measures: chest(59, 73),
-    material: { fr: "Jersey lourd 100 % coton 260 g/m², épaules tombantes, coupe ample.", en: "Heavy 100% cotton 260 gsm jersey, dropped shoulders, boxy fit." },
+    material: { fr: "Jersey lourd 280 g/m², épaules tombantes, coupe ample.", en: "Heavy 280 gsm jersey, dropped shoulders, boxy fit." },
   },
   {
     slug: "veste-coach", kind: "veste", name: { fr: "Veste Coach", en: "Coach Jacket" }, colorInName: false, price: 790,
     colors: ["nuit", "kaki", "sable"], sizes: TOPS,
     stock: { S: 2, M: 4, L: 0, XL: 2 }, measures: chest(60, 69),
-    material: { fr: "100 % polyamide déperlant, doublure maille polyester, pressions métal, cordon de serrage.", en: "Water-repellent 100% polyamide, polyester mesh lining, metal snaps, drawcord hem." },
+    material: { fr: "Nylon déperlant, doublure maille, pressions métal, cordon de serrage.", en: "Water-repellent nylon, mesh lining, metal snaps, drawcord hem." },
   },
   {
     slug: "veste-travail", kind: "veste", name: { fr: "Veste de travail", en: "Work Jacket" }, colorInName: false, price: 850,
     colors: ["sable", "encre"], sizes: TOPS,
     stock: { S: 1, M: 3, L: 3, XL: 0 }, measures: chest(61, 70),
-    material: { fr: "Toile 100 % coton 12 oz (≈ 400 g/m²), coutures triples, poches poitrine.", en: "100% cotton 12 oz canvas (≈ 400 gsm), triple stitching, chest pockets." },
+    material: { fr: "Toile de coton 10 oz, coutures triples, poches poitrine.", en: "10 oz cotton canvas, triple stitching, chest pockets." },
   },
   {
     slug: "jogging-lourd", kind: "pantalon", name: { fr: "Jogging Lourd", en: "Heavy Joggers" }, colorInName: false, price: 490,
     colors: ["gris-chine", "encre", "ardoise", "brume-bleue", "sable", "ecru"], sizes: TOPS,
     stock: { S: 6, M: 8, L: 0, XL: 4 },
     measures: { S: { a: 72, b: 76 }, M: { a: 76, b: 78 }, L: { a: 80, b: 80 }, XL: { a: 84, b: 82 } },
-    material: { fr: "Molleton 100 % coton 420 g/m², taille élastiquée, cordon, bas droits.", en: "100% cotton 420 gsm fleece, elastic waist, drawcord, straight legs." },
+    material: { fr: "Molleton 480 g/m², taille élastiquée, cordon, bas droits.", en: "480 gsm fleece, elastic waist, drawcord, straight legs." },
   },
   {
     slug: "pantalon-large", kind: "pantalon", name: { fr: "Pantalon large", en: "Wide Trousers" }, colorInName: false, price: 520,
     colors: ["encre", "sable", "kaki"], sizes: TOPS,
     stock: { S: 3, M: 6, L: 5, XL: 2 },
     measures: { S: { a: 74, b: 78 }, M: { a: 78, b: 80 }, L: { a: 82, b: 82 }, XL: { a: 86, b: 84 } },
-    material: { fr: "Sergé 100 % coton 300 g/m², coupe large, taille réglable.", en: "100% cotton 300 gsm twill, wide fit, adjustable waist." },
+    material: { fr: "Sergé de coton, coupe large, taille réglable.", en: "Cotton twill, wide fit, adjustable waist." },
   },
   {
     slug: "jogging-leger", kind: "pantalon", name: { fr: "Jogging léger", en: "Light Joggers" }, colorInName: false, price: 390,
     colors: ["ardoise", "gris-chine"], sizes: TOPS,
     stock: { S: 5, M: 5, L: 4, XL: 0 },
     measures: { S: { a: 72, b: 76 }, M: { a: 76, b: 78 }, L: { a: 80, b: 80 }, XL: { a: 84, b: 82 } },
-    material: { fr: "Molleton léger 100 % coton 300 g/m², chevilles côtelées.", en: "Light 100% cotton 300 gsm fleece, ribbed ankles." },
+    material: { fr: "Molleton léger 320 g/m², chevilles côtelées.", en: "Light 320 gsm fleece, ribbed ankles." },
   },
   {
     slug: "bonnet", kind: "bonnet", name: { fr: "Bonnet côtelé", en: "Ribbed Beanie" }, colorInName: false, price: 190,
     colors: ["encre", "orange-brule", "ecru", "sauge"], sizes: ["TU"],
     stock: { TU: 20 }, measures: {},
-    material: { fr: "Maille côtelée 50 % laine mérinos, 50 % acrylique, revers large.", en: "50% merino wool, 50% acrylic rib knit, wide cuff." },
+    material: { fr: "Maille côtelée 100 % laine mérinos, revers large.", en: "100% merino rib knit, wide cuff." },
   },
   {
     slug: "bonnet-pecheur", kind: "bonnet", name: { fr: "Bonnet pêcheur", en: "Fisherman Beanie" }, colorInName: false, price: 170,
     colors: ["atlantique", "cacao", "gris-chine"], sizes: ["TU"],
     stock: { TU: 0 }, measures: {},
-    material: { fr: "Maille 70 % acrylique, 30 % laine, portée courte.", en: "70% acrylic, 30% wool knit, worn short." },
+    material: { fr: "Maille acrylique et laine, porté court.", en: "Acrylic and wool knit, worn short." },
   },
   {
     slug: "t-shirt-manches-longues", kind: "tshirt", name: { fr: "T-shirt manches longues", en: "Long-sleeve T-shirt" }, colorInName: false, price: 320,
     colors: ["ecume", "encre"], sizes: TOPS,
     stock: { S: 4, M: 6, L: 6, XL: 2 }, measures: chest(54, 72),
-    material: { fr: "Jersey 100 % coton 220 g/m², poignets côtelés.", en: "100% cotton 220 gsm jersey, ribbed cuffs." },
+    material: { fr: "Jersey 240 g/m², poignets côtelés.", en: "240 gsm jersey, ribbed cuffs." },
   },
 ];
 

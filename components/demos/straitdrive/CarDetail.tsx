@@ -1,14 +1,12 @@
 "use client";
 /**
- * Car detail: indicative photo of the model (when there is one; otherwise the big side view),
- * colour picker repainting the side view, specifications, and booking with a live price:
+ * Car detail: big side view + colour picker, specifications, and booking with a live price:
  * pick-up / return places (one-way fee), dates (calendar, booked days greyed) and times,
  * options, animated summary (days × price, −10 % from 7 days, options, total in DH),
  * "Book on WhatsApp" with a pre-filled message. Nothing is stored.
  *
  * The attract mode drives it through the same functions (ref: setColor, setRange).
  */
-import Image from "next/image";
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import { useI18n } from "@/components/demos/straitdrive/I18n";
 import { type Car, STATUS_COLOR } from "@/lib/demos/straitdrive/fleet";
@@ -118,33 +116,12 @@ export const CarDetail = forwardRef<CarDetailHandle, Props>(function CarDetail({
   return (
     <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-12">
       <div>
-        {car.photo ? (
-          <figure className="m-0">
-            <div className="relative aspect-[16/10] overflow-hidden rounded-3xl bg-sd-panel">
-              <Image
-                src={`/demos/straitdrive/photos/${car.slug}.webp`}
-                alt={`${car.model} — ${t.category[car.category]}`}
-                fill
-                sizes="(min-width: 1152px) 560px, (min-width: 1024px) 50vw, 100vw"
-                className="object-cover"
-              />
-            </div>
-            <figcaption className="mt-2 text-xs text-white/65">{t.detail.photoNote}</figcaption>
-          </figure>
-        ) : (
-          <div className="rounded-3xl bg-[radial-gradient(80%_70%_at_50%_70%,#1a3a44_0%,#0b2630_60%,#071a21_100%)] px-4 pt-6 pb-4 md:px-8">
-            <CarProfile category={car.category} color={car.colors[color]} spin={spin} label={`${car.model} — ${t.category[car.category]}`} />
-          </div>
-        )}
+        <div className="rounded-3xl bg-[radial-gradient(80%_70%_at_50%_70%,#1a3a44_0%,#0b2630_60%,#071a21_100%)] px-4 pt-6 pb-4 md:px-8">
+          <CarProfile category={car.category} color={car.colors[color]} spin={spin} label={`${car.model} — ${t.category[car.category]}`} />
+        </div>
         <fieldset className="mt-5" disabled={attract}>
           <legend className="text-sm text-white/75">{t.detail.color}</legend>
-          {/* With a photo, the chosen colour is shown on the small side view next to the swatches */}
-          <div className="mt-2 flex flex-wrap items-center gap-2">
-            {car.photo && (
-              <div className="mr-1 w-28 shrink-0 sm:mr-2 sm:w-44" aria-hidden="true">
-                <CarProfile category={car.category} color={car.colors[color]} spin={spin} label="" />
-              </div>
-            )}
+          <div className="mt-2 flex flex-wrap gap-2">
             {car.colors.map((c, i) => (
               <button
                 key={c}
@@ -169,9 +146,6 @@ export const CarDetail = forwardRef<CarDetailHandle, Props>(function CarDetail({
             [t.detail.fuel, t.fuel[car.fuel]],
             [t.detail.ac, t.detail.yes],
             [t.detail.minAge, t.detail.years(car.minAge)],
-            [t.detail.engine, car.engine],
-            [t.detail.consumption, t.detail.perHundred(car.consumption.toLocaleString(t.locale))],
-            [t.detail.trunk, t.detail.liters(car.trunk)],
             [t.detail.deposit, money(car.deposit)],
           ].map(([k, v]) => (
             <div key={k} className="bg-sd-panel px-4 py-3 last:col-span-full">

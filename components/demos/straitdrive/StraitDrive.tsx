@@ -94,15 +94,10 @@ function Sections() {
 
       <footer className="flex flex-wrap justify-between gap-3 bg-sd-night px-4 py-6 text-sm text-white/75 md:px-8">
         <span>{t.footer.rights}</span>
-        <span className="flex flex-wrap items-center gap-x-5">
-          <span>
-            {t.footer.credit}{" "}
-            <Link href="/" className="inline-flex min-h-11 min-w-11 items-center justify-center text-white underline underline-offset-4">
-              {t.footer.portfolio}
-            </Link>
-          </span>
-          <Link href="/demos/straitdrive/credits" className="inline-flex min-h-11 items-center text-white underline underline-offset-4">
-            {t.footer.credits}
+        <span>
+          {t.footer.credit}{" "}
+          <Link href="/" className="inline-flex min-h-11 min-w-11 items-center justify-center text-white underline underline-offset-4">
+            {t.footer.portfolio}
           </Link>
         </span>
       </footer>

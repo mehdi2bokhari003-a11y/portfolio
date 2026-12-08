@@ -18,6 +18,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { carBySlug, FLEET, STATUS_COLOR } from "@/lib/demos/straitdrive/fleet";
 import { type Filters, isFiltered, matches, NO_FILTERS, PRICE_STEPS } from "@/lib/demos/straitdrive/filters";
 import { formatDH } from "@/lib/demos/straitdrive/pricing";
+import { PORTFOLIO_URL } from "@/lib/demos/straitdrive/site";
 import { CarDetail, type CarDetailHandle } from "./CarDetail";
 import { useI18n } from "./I18n";
 import { ParkingScene } from "./ParkingScene";
@@ -303,6 +304,12 @@ export function ParkingExplorer() {
       >
         {/* Top bars */}
         <div className="sd-fade relative z-10 md:absolute md:inset-x-0 md:top-0">
+          <div className="sd-banner flex min-h-9 items-center justify-between gap-3 bg-black/60 px-4 text-xs text-white/80 md:px-8">
+            <p className="m-0 py-1.5">{t.banner.text}</p>
+            <a href={PORTFOLIO_URL} className="inline-flex min-h-11 shrink-0 items-center font-bold text-sd-go">
+              {t.banner.back}
+            </a>
+          </div>
           <nav aria-label="StraitDrive" className="flex items-center gap-2 px-4 py-2 md:px-8">
             <a href="#top" className="mr-auto inline-flex min-h-11 items-center gap-2 font-sd-display text-xl font-bold tracking-tight">
               <span aria-hidden="true" className="grid size-7 place-items-center rounded-md bg-sd-go text-sm text-sd-ink">

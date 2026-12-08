@@ -1,7 +1,8 @@
 "use client";
-/** BRUME shared chrome: announcement bar, header (bag + FR/EN), rail, kraft price tag, footer. */
+/** BRUME shared chrome: concept banner, header (bag + FR/EN), rail, kraft price tag, footer. */
 import Link from "next/link";
 import { BASE } from "@/lib/demos/brume/url";
+import { PORTFOLIO_URL } from "@/lib/demos/brume/site";
 import { useShop } from "./Shop";
 
 export function BagIcon({ size = 19 }: { size?: number }) {
@@ -42,12 +43,16 @@ function LangButton() {
   );
 }
 
-/** Shop announcement bar (delivery, cash on delivery). The demo credit is in the footer. */
 export function Banner() {
   const { t } = useShop();
   return (
-    <div className="br-banner flex min-h-9 items-center justify-center bg-br-ink px-4 text-center text-xs tracking-[0.04em] text-br-bg">
-      <span className="py-2">{t.banner.text}</span>
+    <div className="br-banner flex flex-wrap items-center justify-center gap-x-3 bg-br-ink px-4 text-center text-xs tracking-[0.04em] text-br-bg">
+      <span className="py-2">
+        {t.banner.text} · <span className="text-[#B5B5B5]">{t.banner.concept}</span>
+      </span>
+      <a href={PORTFOLIO_URL} className="inline-flex min-h-11 items-center px-1 font-semibold text-br-bg underline-offset-4 hover:text-br-bg hover:underline">
+        {t.banner.back}
+      </a>
     </div>
   );
 }
@@ -158,15 +163,10 @@ export function Footer() {
       </div>
       <div className="mt-6 flex flex-wrap justify-between gap-4 text-xs text-br-mute">
         <span>{t.footer.rights}</span>
-        <span className="flex flex-wrap items-center gap-x-5">
-          <span>
-            {t.footer.credit}{" "}
-            <Link href="/" className="inline-flex min-h-11 min-w-11 items-center justify-center text-br-ink underline underline-offset-2">
-              {t.footer.portfolio}
-            </Link>
-          </span>
-          <Link href={`${BASE}/credits`} className="inline-flex min-h-11 items-center text-br-ink underline underline-offset-2">
-            {t.footer.credits}
+        <span>
+          {t.footer.credit}{" "}
+          <Link href="/" className="inline-flex min-h-11 min-w-11 items-center justify-center text-br-ink underline underline-offset-2">
+            {t.footer.portfolio}
           </Link>
         </span>
       </div>

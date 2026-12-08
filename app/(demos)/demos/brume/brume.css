@@ -3,7 +3,6 @@
 @import "tailwindcss" source(none);
 @source "../../../../components/demos/brume";
 @source "../../../../lib/demos/brume";
-@source "../../../../components/demos/PhotoCredits.tsx"; /* shared credits page */
 @source "./";
 
 @theme {

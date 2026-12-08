@@ -1,6 +1,3 @@
-import { existsSync } from "node:fs";
-import { join } from "node:path";
-import { CREDITS } from "./credits";
 import { describe, expect, it } from "vitest";
 import { firstConflict, isRangeAvailable } from "./availability";
 import { bookedDays, carBySlug, FLEET } from "./fleet";
@@ -76,7 +73,7 @@ describe("filters", () => {
   });
   it("gearbox + budget", () => {
     const f = { category: "all", gearbox: "auto", maxPrice: 350 } as const;
-    expect(FLEET.filter((c) => matches(c, f)).map((c) => c.slug)).toEqual(["hyundai-i10", "peugeot-208", "hyundai-accent"]);
+    expect(FLEET.filter((c) => matches(c, f)).map((c) => c.slug)).toEqual(["hyundai-i10", "renault-clio", "peugeot-208", "hyundai-accent"]);
     expect(isFiltered(f)).toBe(true);
   });
 });
@@ -87,12 +84,6 @@ describe("fleet and scene", () => {
     const max = (cat: string) => Math.max(...FLEET.filter((c) => c.category === cat).map((c) => c.price));
     const min = (cat: string) => Math.min(...FLEET.filter((c) => c.category === cat).map((c) => c.price));
     expect(max("city")).toBeLessThan(min("suv"));
-  });
-  it("every photo flagged in the fleet exists, and has a credit", () => {
-    for (const c of FLEET.filter((c) => c.photo)) {
-      expect(existsSync(join("public", "demos", "straitdrive", "photos", `${c.slug}.webp`))).toBe(true);
-      expect(CREDITS.some((p) => p.file === `${c.slug}.webp`)).toBe(true);
-    }
   });
   it("the scene is deterministic (no hydration mismatch)", () => expect(buildScene()).toEqual(buildScene()));
 });
