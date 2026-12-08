@@ -1,4 +1,4 @@
-:HL["/demos/les-voiles/_next/static/chunks/1_asq_om21l42.css","style"]
+:HL["/demos/les-voiles/_next/static/chunks/1e6ob5mda4gsc.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"JGoEkwebyytMm7AxDB32F","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"_DJsCh6qvi-iGfo98tNH4","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

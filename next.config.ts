@@ -13,6 +13,7 @@ const nextConfig: NextConfig = {
     return [
       { source: "/demos/les-voiles", destination: "/demos/les-voiles/index.html" },
       { source: "/demos/les-voiles/", destination: "/demos/les-voiles/index.html" },
+      { source: "/demos/les-voiles/credits", destination: "/demos/les-voiles/credits.html" },
     ];
   },
   turbopack: {

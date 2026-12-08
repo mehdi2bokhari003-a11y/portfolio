@@ -3,6 +3,7 @@
 @import "tailwindcss" source(none);
 @source "../../../../components/demos/straitdrive";
 @source "../../../../lib/demos/straitdrive";
+@source "../../../../components/demos/PhotoCredits.tsx"; /* shared credits page */
 @source "./";
 
 @theme {
@@ -99,14 +100,13 @@ body {
   transform-origin: center;
 }
 
-/* Attract mode (portfolio card preview): no banner, no WhatsApp buttons, no scrollbar */
+/* Attract mode (portfolio card preview): no WhatsApp buttons, no scrollbar */
 html.demo-attract {
   scrollbar-width: none;
 }
 html.demo-attract::-webkit-scrollbar {
   display: none;
 }
-html.demo-attract .sd-banner,
 html.demo-attract .sd-whatsapp {
   display: none;
 }

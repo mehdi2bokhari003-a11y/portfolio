@@ -6,7 +6,7 @@ export type Lang = "fr" | "en";
 const fr = {
   locale: "fr-FR",
   meta: { title: "BRUME — Streetwear, Tanger", product: (name: string) => `${name} — BRUME`, collection: "Nouvelle collection — BRUME" },
-  banner: { text: "Livraison partout au Maroc · Paiement à la livraison", concept: "Concept project · BRUME est une marque fictive", back: "← Portfolio" },
+  banner: { text: "Livraison partout au Maroc · Paiement à la livraison" },
   nav: { shop: "Boutique", collection: "Collection", about: "À propos", switchTo: "EN", switchLabel: "Switch to English", home: "BRUME, accueil" },
   cart: {
     open: (n: number) => `Panier, ${n} article${n > 1 ? "s" : ""}`,
@@ -54,7 +54,7 @@ const fr = {
     hintTouch: "Glissez pour parcourir, touchez une pièce pour la centrer.",
     count: (n: number) => `${String(n).padStart(2, "0")} pièces`,
     counter: (i: number, n: number) => `${String(i).padStart(2, "0")} / ${String(n).padStart(2, "0")}`,
-    pitch: "Molleton 480 g/m², épaules tombantes, coupé et cousu au Maroc.",
+    pitch: "Molleton 420 g/m², épaules tombantes, coupé et cousu au Maroc.",
     seeCollection: "Voir la collection →",
     seePiece: "Voir la pièce",
     lookbook: "Lookbook",
@@ -101,7 +101,7 @@ const fr = {
     hint: "Cliquez sur une silhouette (ou flèches ← →) pour la voir de près",
   },
   size: { S: "S", M: "M", L: "L", XL: "XL", TU: "TU" } satisfies Record<Size, string>,
-  footer: { rights: "© BRUME — marque fictive", credit: "Site de démonstration réalisé par", portfolio: "BKR" },
+  footer: { rights: "© BRUME — marque fictive", credit: "Site de démonstration réalisé par", portfolio: "BKR", credits: "Crédits photos" },
 };
 
 export type Dict = typeof fr;
@@ -109,7 +109,7 @@ export type Dict = typeof fr;
 const en: Dict = {
   locale: "en-US",
   meta: { title: "BRUME — Streetwear, Tangier", product: (name: string) => `${name} — BRUME`, collection: "New collection — BRUME" },
-  banner: { text: "Delivery across Morocco · Cash on delivery", concept: "Concept project · BRUME is a fictional brand", back: "← Portfolio" },
+  banner: { text: "Delivery across Morocco · Cash on delivery" },
   nav: { shop: "Shop", collection: "Collection", about: "About", switchTo: "FR", switchLabel: "Passer en français", home: "BRUME, home" },
   cart: {
     open: (n: number) => `Bag, ${n} item${n > 1 ? "s" : ""}`,
@@ -157,7 +157,7 @@ const en: Dict = {
     hintTouch: "Swipe to browse, tap a piece to centre it.",
     count: (n: number) => `${String(n).padStart(2, "0")} pieces`,
     counter: (i: number, n: number) => `${String(i).padStart(2, "0")} / ${String(n).padStart(2, "0")}`,
-    pitch: "480 gsm fleece, dropped shoulders, cut and sewn in Morocco.",
+    pitch: "420 gsm fleece, dropped shoulders, cut and sewn in Morocco.",
     seeCollection: "See the collection →",
     seePiece: "See the piece",
     lookbook: "Lookbook",
@@ -204,7 +204,7 @@ const en: Dict = {
     hint: "Click a silhouette (or ← → keys) to see it up close",
   },
   size: { S: "S", M: "M", L: "L", XL: "XL", TU: "One size" },
-  footer: { rights: "© BRUME — fictional brand", credit: "Demo website made by", portfolio: "BKR" },
+  footer: { rights: "© BRUME — fictional brand", credit: "Demo website made by", portfolio: "BKR", credits: "Photo credits" },
 };
 
 export const DICTS: Record<Lang, Dict> = { fr, en };
