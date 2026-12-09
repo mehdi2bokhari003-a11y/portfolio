@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { firstConflict, isRangeAvailable } from "./availability";
-import { bookedDays, carBySlug, FLEET } from "./fleet";
-import { isFiltered, matches, NO_FILTERS } from "./filters";
+import { bodyOf, bookedDays, carBySlug, FLEET, MIN_PRICE } from "./fleet";
 import { LONG_RENTAL_DAYS, ONE_WAY_FEE, quote, rentalDays } from "./pricing";
-import { buildScene } from "./scene";
+import { STOPS, stopCar, tripPrice } from "./roadtrips";
+import { HOUR_PRESETS, SKIES, skyForHour, THEMES } from "./themes";
 
 const picanto = carBySlug("kia-picanto")!;
 const d = (day: number, hour = 10) => new Date(2026, 11, day, hour, 0);
@@ -55,7 +55,7 @@ describe("availability", () => {
     expect(firstConflict({ start: 10, end: 13 }, booked)).toBe(12);
   });
   it("days in the past are not available", () => expect(isRangeAvailable(picanto, { start: 3, end: 5 }, booked, 4)).toBe(false));
-  it("a car in maintenance is never available", () => expect(isRangeAvailable(carBySlug("renault-clio")!, { start: 20, end: 21 }, new Set())).toBe(false));
+  it("a car in maintenance is never available", () => expect(isRangeAvailable(carBySlug("dacia-sandero")!, { start: 20, end: 21 }, new Set())).toBe(false));
   it("booked days are seeded (always the same) and a rented car is out from today", () => {
     const tucson = carBySlug("hyundai-tucson")!;
     expect([...bookedDays(tucson, 31, 10)]).toEqual([...bookedDays(tucson, 31, 10)]);
@@ -63,27 +63,74 @@ describe("availability", () => {
   });
 });
 
-describe("filters", () => {
-  it("no filter → the whole fleet", () => {
-    expect(FLEET.filter((c) => matches(c, NO_FILTERS))).toHaveLength(12);
-    expect(isFiltered(NO_FILTERS)).toBe(false);
-  });
-  it("category", () => {
-    expect(FLEET.filter((c) => matches(c, { ...NO_FILTERS, category: "suv" })).map((c) => c.slug)).toEqual(["dacia-duster", "kia-sportage", "hyundai-tucson", "peugeot-3008"]);
-  });
-  it("gearbox + budget", () => {
-    const f = { category: "all", gearbox: "auto", maxPrice: 350 } as const;
-    expect(FLEET.filter((c) => matches(c, f)).map((c) => c.slug)).toEqual(["hyundai-i10", "renault-clio", "peugeot-208", "hyundai-accent"]);
-    expect(isFiltered(f)).toBe(true);
-  });
-});
-
-describe("fleet and scene", () => {
-  it("12 cars, city cars cheaper than SUVs", () => {
-    expect(FLEET).toHaveLength(12);
+describe("fleet", () => {
+  it("15 cars, city cars cheaper than SUVs, prestige the dearest", () => {
+    expect(FLEET).toHaveLength(15);
     const max = (cat: string) => Math.max(...FLEET.filter((c) => c.category === cat).map((c) => c.price));
     const min = (cat: string) => Math.min(...FLEET.filter((c) => c.category === cat).map((c) => c.price));
     expect(max("city")).toBeLessThan(min("suv"));
+    expect(Math.max(...FLEET.filter((c) => c.category !== "prestige").map((c) => c.price))).toBeLessThan(min("prestige"));
   });
-  it("the scene is deterministic (no hydration mismatch)", () => expect(buildScene()).toEqual(buildScene()));
+  it("the starting price is the cheapest car", () => expect(MIN_PRICE).toBe(Math.min(...FLEET.map((c) => c.price))));
+  it("slugs are unique", () => expect(new Set(FLEET.map((c) => c.slug)).size).toBe(FLEET.length));
+  it("every car has a side-view silhouette", () => {
+    for (const c of FLEET) expect(["city", "sedan", "suv", "coupe"]).toContain(bodyOf(c));
+  });
+  it("3D models: the Porsche, the Urus and the A45, each credited", () => {
+    const with3d = FLEET.filter((c) => c.model3d);
+    expect(with3d.map((c) => c.slug).sort()).toEqual(["lamborghini-urus", "mercedes-a45", "porsche-911"]);
+    for (const c of with3d) {
+      expect(c.model3d!.src).toBe(`/demos/straitdrive/models/${c.slug}.glb`);
+      expect(c.model3d!.author && c.model3d!.sourceUrl && c.model3d!.license).toBeTruthy();
+    }
+    expect(carBySlug("mercedes-a45")!.model3d!.paint).toBeUndefined();
+  });
+});
+
+describe("sky", () => {
+  it("4 moods by hour", () => {
+    expect(skyForHour(8)).toBe("morning");
+    expect(skyForHour(12)).toBe("afternoon");
+    expect(skyForHour(16)).toBe("afternoon");
+    expect(skyForHour(17)).toBe("sunset");
+    expect(skyForHour(19)).toBe("sunset");
+    expect(skyForHour(20)).toBe("night");
+    expect(skyForHour(2)).toBe("night");
+  });
+  it("each hour preset gives its own mood", () => {
+    for (const p of HOUR_PRESETS) expect(skyForHour(Number.parseInt(p.time, 10))).toBe(p.sky);
+  });
+});
+
+describe("hero text contrast (WCAG AA, 4.5:1)", () => {
+  const rgb = (c: string): number[] => (c.startsWith("#") ? [1, 3, 5].map((i) => Number.parseInt(c.slice(i, i + 2), 16)) : c.match(/[\d.]+/g)!.slice(0, 3).map(Number));
+  const alpha = (c: string) => Number(c.match(/\/\s*([\d.]+)/)?.[1] ?? 1);
+  const mix = (a: number[], b: number[], k: number) => a.map((v, i) => v + (b[i] - v) * k);
+  const lum = (c: number[]) => {
+    const [r, g, b] = c.map((v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const ratio = (a: number[], b: number[]) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+  it.each(SKIES)("%s: text on the sky, the hill and the houses, through the veil", (sky) => {
+    const t = THEMES[sky];
+    const veil = (c: number[]) => mix(c, rgb(t.scrim), alpha(t.scrim));
+    // The text spans y 150 → 430 of the 560 px sky gradient (s1 → s2 at 55 % → s3)
+    const at = (y: number) => (y / 560 < 0.55 ? mix(rgb(t.s1), rgb(t.s2), y / 560 / 0.55) : mix(rgb(t.s2), rgb(t.s3), (y / 560 - 0.55) / 0.45));
+    const behind = [...Array.from({ length: 29 }, (_, i) => at(150 + i * 10)), rgb(t.hill), mix(rgb(t.hill), rgb("#F4EEE4"), t.houses)];
+    for (const bg of behind) expect(ratio(rgb(t.text), veil(bg))).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe("road trips", () => {
+  it("5 stops from Tangier to Chefchaouen, further and further", () => {
+    expect(STOPS.map((s) => s.id)).toEqual(["tanger", "spartel", "hercule", "asilah", "chefchaouen"]);
+    for (let i = 1; i < STOPS.length; i++) expect(STOPS[i].km).toBeGreaterThanOrEqual(STOPS[i - 1].km);
+  });
+  it("recommended cars exist and can be booked; 3 days = 3 × the price", () => {
+    for (const s of STOPS) {
+      const car = stopCar(s);
+      expect(car.status).not.toBe("maintenance");
+      expect(tripPrice(s)).toBe(3 * car.price);
+    }
+  });
 });

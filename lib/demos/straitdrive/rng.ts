@@ -1,5 +1,5 @@
 /**
- * Seeded pseudo-random generator (Park–Miller). The parking scene and the booked days come
+ * Seeded pseudo-random generator (Park–Miller). The booked days come
  * from it: same seed → same result on the server and in the browser (no hydration mismatch).
  */
 export type Rng = () => number;

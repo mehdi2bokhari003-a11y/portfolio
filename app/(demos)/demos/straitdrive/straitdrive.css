@@ -1,92 +1,162 @@
 /* StraitDrive demo only (loaded by its layout, never by the portfolio).
-   Night harbour: very dark petrol blue, asphalt, amber street lights, one accent: "green light". */
+   The Tangier corniche: warm cream page, plum ink, one accent (bougainvillea pink).
+   The sky colours (--sd-s1, --sd-sea1…) come from lib/demos/straitdrive/themes.ts. */
 @import "tailwindcss" source(none);
 @source "../../../../components/demos/straitdrive";
 @source "../../../../lib/demos/straitdrive";
 @source "./";
 
 @theme {
-  --color-sd-night: #061218;
-  --color-sd-petrol: #0b2630;
-  --color-sd-panel: #0f2029;
-  --color-sd-asphalt: #1b2228;
-  --color-sd-amber: #ffc46b;
-  --color-sd-go: #3ddc84; /* on dark backgrounds, or as a background behind dark text */
-  --color-sd-go-ink: #0b7a42; /* green text on light backgrounds (AA on #f3f6f5) */
-  --color-sd-paper: #f3f6f5;
-  --color-sd-ink: #0d1a1f;
-  --color-sd-mute: #4c5d66;
+  --color-sd-cream: #fff8f0;
+  --color-sd-ink: #1f1a24;
+  --color-sd-mute: #57505e; /* 7.7:1 on cream */
+  --color-sd-line: #e5ded6;
+  --color-sd-sand: #f3e6d8;
+  --color-sd-sea: #bfd9e6;
+  --color-sd-accent: #c2507a; /* mock-up accent: fills, borders, large prices (4.2:1 on cream) */
+  --color-sd-accent-ink: #a8416b; /* the accent for small text: 5.5:1 on cream, 4.7:1 on sand */
+  --color-sd-soft: #cfc6d6; /* secondary text on ink */
 }
 @theme inline {
   --font-sd-display: var(--font-space-grotesk), system-ui, sans-serif;
   --font-sd-sans: var(--font-inter), system-ui, sans-serif;
 }
 
-html {
-  background: var(--color-sd-night);
-  scroll-behavior: smooth;
-}
-body {
-  margin: 0;
-  background: var(--color-sd-paper);
-  color: var(--color-sd-ink);
-  font-family: var(--font-sd-sans);
-  -webkit-font-smoothing: antialiased;
-  overflow-x: clip;
-}
-:focus-visible {
-  outline: 2px solid var(--color-sd-go);
-  outline-offset: 2px;
-}
-.sd-car:focus-visible {
-  outline: none; /* the car's own outline + headlights show the focus */
+@layer base {
+  html {
+    background: var(--color-sd-cream);
+    scroll-behavior: smooth;
+  }
+  body {
+    margin: 0;
+    background: var(--color-sd-cream);
+    color: var(--color-sd-ink);
+    font-family: var(--font-sd-sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-sd-accent);
+    outline-offset: 2px;
+  }
 }
 
-/* Zoom into the parking towards a car */
-.sd-scene {
+/* ---------- Sky: every colour eases to the new mood ---------- */
+.sd-sky * {
   transition:
-    transform 0.9s cubic-bezier(0.65, 0, 0.2, 1),
-    opacity 0.8s ease,
-    filter 0.8s;
+    fill 600ms ease,
+    stop-color 600ms ease,
+    opacity 600ms ease,
+    transform 600ms ease;
 }
-.sd-zoom .sd-scene {
-  transform: scale(2.6);
-  opacity: 0;
-  filter: blur(6px);
+.sd-hero-text {
+  color: var(--sd-text);
+  transition: color 600ms ease;
 }
-.sd-fade {
-  transition: opacity 0.35s;
+/* Veil behind the hero copy (AA in every mood, see themes.ts "scrim") */
+.sd-hero-copy {
+  position: relative;
+  isolation: isolate;
 }
-.sd-zoom .sd-fade {
-  opacity: 0;
+.sd-hero-copy::before {
+  content: "";
+  position: absolute;
+  inset: -36px -56px -36px -72px;
+  z-index: -1;
+  border-radius: 48px;
+  background: var(--sd-scrim);
+  filter: blur(28px);
+  transition: background-color 600ms ease;
   pointer-events: none;
 }
-.sd-car-g {
-  transition: opacity 0.35s;
+.sd-beam {
+  opacity: var(--sd-beam);
+  transition: opacity 600ms ease;
 }
-.sd-tip {
+
+/* ---------- Road: lane marking + traffic ---------- */
+@keyframes sd-lane {
+  to {
+    stroke-dashoffset: -120;
+  }
+}
+.sd-lane {
+  animation: sd-lane 0.9s linear infinite;
+}
+/* Each car crosses its lane's loop (--sd-loop wide) in --sd-dur; the delay spaces them out */
+@keyframes sd-drive {
+  from {
+    transform: translateX(calc(-1 * var(--sd-car-w)));
+  }
+  to {
+    transform: translateX(calc(var(--sd-loop) - var(--sd-car-w)));
+  }
+}
+@keyframes sd-drive-back {
+  from {
+    transform: translateX(calc(var(--sd-loop) - var(--sd-car-w)));
+  }
+  to {
+    transform: translateX(calc(-1 * var(--sd-car-w)));
+  }
+}
+.sd-car {
+  animation: sd-drive var(--sd-dur) linear infinite;
+  animation-delay: var(--sd-delay);
+  transition: opacity 400ms ease;
+}
+.sd-car[data-back] {
+  animation-name: sd-drive-back;
+}
+.sd-traffic[data-paused] .sd-car,
+.sd-traffic[data-paused] .sd-lane,
+.sd-traffic:focus-within .sd-car,
+.sd-traffic:has(.sd-car:hover) .sd-car {
+  animation-play-state: paused;
+}
+@keyframes sd-stop-in {
+  from {
+    transform: translateX(-160px) scale(0.9);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.sd-stop-in {
+  animation: sd-stop-in 650ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* ---------- Road trip car ---------- */
+.sd-trip-car {
   transition:
-    opacity 0.18s,
-    top 0.15s ease,
-    left 0.15s ease;
+    left 700ms cubic-bezier(0.65, 0, 0.35, 1),
+    top 700ms cubic-bezier(0.65, 0, 0.35, 1);
 }
-.sd-detail {
+
+/* ---------- Dialogs (booking, 3D) ---------- */
+.sd-dialog {
   opacity: 0;
-  visibility: hidden;
-  transform: translateY(12px);
+  transform: translateY(16px);
   transition:
-    opacity 0.45s ease 0.3s,
-    transform 0.5s ease 0.3s,
-    visibility 0s linear 0.9s;
+    opacity 300ms ease,
+    transform 300ms ease,
+    overlay 300ms allow-discrete,
+    display 300ms allow-discrete;
 }
-.sd-detail[data-on="true"] {
+.sd-dialog[open] {
   opacity: 1;
-  visibility: visible;
   transform: none;
-  transition:
-    opacity 0.45s ease 0.3s,
-    transform 0.5s ease 0.3s,
-    visibility 0s;
+}
+@starting-style {
+  .sd-dialog[open] {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+.sd-dialog::backdrop {
+  background: rgb(31 26 36 / 0.55);
 }
 @keyframes sd-spin {
   to {
@@ -107,14 +177,12 @@ html.demo-attract::-webkit-scrollbar {
   display: none;
 }
 html.demo-attract .sd-banner,
-html.demo-attract .sd-whatsapp {
+html.demo-attract .sd-whatsapp,
+html.demo-attract .sd-pause {
   display: none;
 }
 
-.sd-instant,
-.sd-instant * {
-  transition: none !important;
-}
+/* Reduced motion: cars parked along the kerb (scroll sideways), nothing moves */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -123,4 +191,14 @@ html.demo-attract .sd-whatsapp {
     animation: none !important;
     scroll-behavior: auto !important;
   }
+  .sd-lanes {
+    overflow-x: auto;
+  }
+  .sd-car {
+    transform: translateX(var(--sd-park-x)) !important;
+  }
+  .sd-pause {
+    display: none;
+  }
 }
+

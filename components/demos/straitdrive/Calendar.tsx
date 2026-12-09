@@ -42,17 +42,17 @@ export function Calendar({ car, month, onMonth, start, end, onPick, today, local
   return (
     <div>
       <div className="flex items-center justify-between">
-        <button type="button" onClick={() => onMonth(-1)} disabled={disabled || minMonth} aria-label={labels.prev} className="grid size-11 place-items-center rounded-full text-lg hover:bg-white/10 disabled:opacity-30">
+        <button type="button" onClick={() => onMonth(-1)} disabled={disabled || minMonth} aria-label={labels.prev} className="grid size-11 place-items-center rounded-full text-lg hover:bg-sd-cream disabled:opacity-30">
           ←
         </button>
-        <p className="font-sd-display font-bold capitalize" aria-live="polite">
+        <p className="m-0 font-sd-display font-bold capitalize" aria-live="polite">
           {title}
         </p>
-        <button type="button" onClick={() => onMonth(1)} disabled={disabled} aria-label={labels.next} className="grid size-11 place-items-center rounded-full text-lg hover:bg-white/10 disabled:opacity-30">
+        <button type="button" onClick={() => onMonth(1)} disabled={disabled} aria-label={labels.next} className="grid size-11 place-items-center rounded-full text-lg hover:bg-sd-cream disabled:opacity-30">
           →
         </button>
       </div>
-      <div className="mt-2 grid grid-cols-7 text-center text-xs text-white/65 sm:gap-1" aria-hidden="true">
+      <div className="mt-2 grid grid-cols-7 text-center text-xs text-sd-mute sm:gap-1" aria-hidden="true">
         {weekdays.map((w, i) => (
           <span key={i}>{w}</span>
         ))}
@@ -76,7 +76,7 @@ export function Calendar({ car, month, onMonth, start, end, onPick, today, local
               aria-pressed={!!edge}
               aria-label={`${date.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" })}${booked ? ` — ${labels.booked}` : ""}`}
               className={`grid h-11 place-items-center rounded-lg text-sm tabular-nums transition-colors ${
-                edge ? "bg-sd-go font-bold text-sd-ink" : inRange ? "bg-sd-go/25 text-white" : booked ? "text-white/30 line-through" : past ? "text-white/25" : "text-white hover:bg-white/10"
+                edge ? "bg-sd-accent font-bold text-white" : inRange ? "bg-sd-accent/15 text-sd-ink" : booked ? "text-sd-mute/60 line-through" : past ? "text-sd-mute/50" : "text-sd-ink hover:bg-sd-cream"
               }`}
             >
               {i + 1}

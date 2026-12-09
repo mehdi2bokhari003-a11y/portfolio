@@ -1,0 +1,14 @@
+porsche-911.glb (allégé : 21,1 Mo -> 4,3 Mo, 653k -> 196k triangles)
+"(FREE) Porsche 911 Carrera 4S" par Karol Miklas
+https://sketchfab.com/3d-models/free-porsche-911-carrera-4s-d01b254483794de3819786d93e0e1ebf
+Licence : CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/) — modifié (simplification, compression des textures)
+
+lamborghini-urus.glb (allégé : 24,0 Mo -> 4,2 Mo, 318k -> 116k triangles)
+"2023_lamborghini_urus_performante" par 007 (tangwang920)
+https://sketchfab.com/3d-models/2023-lamborghini-urus-performante-ca3ee28b4f76432691dfe1c93e4c7ad6
+Licence : CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) — modifié (simplification, compression des textures)
+
+mercedes-a45.glb (allégé : 27,3 Mo -> 5,7 Mo, 540k -> 177k triangles)
+"2023 Mercedes-Benz A45 S AMG 4Matic" par Ddiaz Design
+https://sketchfab.com/3d-models/2023-mercedes-benz-a45-s-amg-4matic-7dcef373c52c44ffb0bfbd85a1da1ed2
+Licence : CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/) — usage non commercial uniquement — modifié (simplification, compression des textures)
