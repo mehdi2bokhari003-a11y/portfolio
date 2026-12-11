@@ -142,9 +142,14 @@ export function Footer() {
   const name = shopName();
   return (
     <footer className="mx-auto max-w-[1360px] px-5 pb-16 md:px-10">
-      <div aria-hidden="true" className="text-center font-br-logo text-[clamp(44px,11vw,170px)] leading-[0.85] tracking-[-0.05em] break-words text-br-ink uppercase select-none">
-        {name}
-      </div>
+      {isSet(SHOP_LOGO) ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={SHOP_LOGO} alt="" aria-hidden="true" className="mx-auto block w-[min(86vw,760px)] select-none" />
+      ) : (
+        <div aria-hidden="true" className="text-center font-br-logo text-[clamp(44px,11vw,170px)] leading-[0.85] tracking-[-0.05em] break-words text-br-ink uppercase select-none">
+          {name}
+        </div>
+      )}
       <div className="mt-6 flex flex-wrap justify-between gap-4 text-xs text-br-mute">
         <span>{t.footer.rights}</span>
         {isSet(INSTAGRAM_URL) && (

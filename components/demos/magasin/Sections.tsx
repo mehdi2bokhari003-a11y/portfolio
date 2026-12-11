@@ -2,8 +2,9 @@
 /** Home sections after the rack: weekly arrivals, catalogue with filters (category, brand, size), fitting room teaser, Instagram. */
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ALL_SIZES, BRANDS, CATEGORIES, CATEGORY_LABEL, type Category, COLORS, displayName, priceOf, type Product, PRODUCTS, type Size } from "@/lib/demos/magasin/catalog";
-import { INSTAGRAM_HANDLE, INSTAGRAM_URL, isSet } from "@/lib/demos/magasin/shop";
+import { ALL_SIZES, BRANDS, CATEGORIES, CATEGORY_LABEL, type Category, COLORS, displayName, priceOf, type Product, PRODUCTS, productBySlug, type Size } from "@/lib/demos/magasin/catalog";
+import { INSTA_POSTS, type InstaPost } from "@/lib/demos/magasin/instagram";
+import { INSTAGRAM_HANDLE, INSTAGRAM_URL, isSet, SHOP_LOGO, shopName } from "@/lib/demos/magasin/shop";
 import { BASE, formatPrice, productHref } from "@/lib/demos/magasin/url";
 import { ProductImage } from "./ProductImage";
 import { useShop } from "./Shop";
@@ -180,29 +181,24 @@ export function FittingTeaser() {
 /** Instagram: square tiles from the product photos, link to the account (TODO in shop.ts: disabled until filled). */
 export function Instagram() {
   const { t } = useShop();
-  const tiles = [
-    ["hoodie-reverie", "noir"],
-    ["t-shirt-delave-twenty-four", "kaki"],
-    ["sneakers-new-balance", "gris"],
-    ["hoodie-reverie", "vert"],
-    ["t-shirt-route-222", "bleu-ciel"],
-    ["sneakers-asics", "noir"],
-  ] as const;
   const url = isSet(INSTAGRAM_URL) ? INSTAGRAM_URL : null;
   const handle = isSet(INSTAGRAM_HANDLE) ? INSTAGRAM_HANDLE : "";
-  const Tile = url ? "a" : "div";
+  const account = handle || shopName();
   return (
-    <section id="instagram" className="mx-auto max-w-[1360px] px-5 pt-16 pb-14 md:px-10 md:pt-24" aria-labelledby="mg-insta">
-      <div className="flex flex-wrap items-end justify-between gap-5">
-        <div>
-          <p className="m-0 mb-2 text-xs tracking-[0.12em] text-br-mute uppercase">{t.home.instaKick}</p>
-          <h2 id="mg-insta" className="m-0 font-br-serif text-3xl font-normal md:text-4xl">
-            {t.home.instaTitle}
-          </h2>
-          <p className="m-0 mt-2 max-w-[420px] text-[13px] text-br-mute">{t.home.instaText}</p>
+    <section id="instagram" className="mx-auto max-w-[1360px] pt-16 pb-14 md:px-10 md:pt-24" aria-labelledby="mg-insta">
+      <div className="flex flex-wrap items-end justify-between gap-5 px-5 md:px-0">
+        <div className="flex items-center gap-4">
+          <Avatar size="lg" />
+          <div>
+            <p className="m-0 mb-1 text-xs tracking-[0.12em] text-br-mute uppercase">{t.home.instaKick}</p>
+            <h2 id="mg-insta" className="m-0 font-br-serif text-3xl font-normal md:text-4xl">
+              {t.home.instaTitle}
+            </h2>
+            <p className="m-0 mt-1.5 max-w-[420px] text-[13px] text-br-mute">{t.home.instaText}</p>
+          </div>
         </div>
         {url ? (
-          <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center gap-2 rounded-full border border-br-ink px-5 text-[13px] font-medium no-underline">
+          <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-br-ink px-5 text-[13px] font-medium text-br-bg no-underline">
             <InstaIcon /> {t.home.instaCta(handle)}
           </a>
         ) : (
@@ -211,18 +207,101 @@ export function Instagram() {
           </span>
         )}
       </div>
-      <div className="mt-6 grid grid-cols-3 gap-1.5 md:grid-cols-6">
-        {tiles.map(([slug, color]) => (
-          <Tile
-            key={`${slug}-${color}`}
-            {...(url ? { href: url, target: "_blank", rel: "noopener noreferrer" } : {})}
-            className="group relative block overflow-hidden rounded-[3px] bg-br-card p-[12%]"
-          >
-            <ProductImage slug={slug} color={color} label="" aspect="aspect-square" sizes="(min-width: 768px) 16vw, 33vw" className="transition-transform duration-500 group-hover:scale-105" />
-          </Tile>
+      <ul className="br-scroll m-0 mt-8 flex snap-x snap-mandatory list-none gap-4 overflow-x-auto px-5 pb-3 md:grid md:snap-none md:grid-cols-4 md:gap-6 md:overflow-visible md:px-0 md:pb-0">
+        {INSTA_POSTS.map((post, i) => (
+          <li key={post.image} className="w-[80vw] max-w-[340px] shrink-0 snap-center md:w-auto md:max-w-none">
+            <InstaPostCard post={post} account={account} eager={i < 4} />
+          </li>
         ))}
-      </div>
+      </ul>
     </section>
+  );
+}
+
+/** Round avatar with the story ring, BMH logo inside. */
+function Avatar({ size = "sm" }: { size?: "sm" | "lg" }) {
+  const box = size === "lg" ? "size-16 md:size-[72px] p-[3px]" : "size-9 p-[2px]";
+  return (
+    <span aria-hidden="true" className={`inline-grid shrink-0 rounded-full bg-[conic-gradient(from_200deg,#FEDA75,#FA7E1E,#D62976,#962FBF,#4F5BD5,#FEDA75)] ${box}`}>
+      <span className="grid place-items-center overflow-hidden rounded-full border-2 border-white bg-white">
+        {isSet(SHOP_LOGO) ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={SHOP_LOGO} alt="" className="w-[78%]" />
+        ) : (
+          <span className="font-br-logo text-[10px]">{shopName().slice(0, 3)}</span>
+        )}
+      </span>
+    </span>
+  );
+}
+
+function InstaPostCard({ post, account, eager }: { post: InstaPost; account: string; eager: boolean }) {
+  const [liked, setLiked] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const product = productBySlug(post.slug);
+  const name = product ? displayName(product, post.color) : "";
+  const href = productHref(post.slug, post.color);
+  const icon = "inline-grid size-10 place-items-center rounded-full text-br-ink transition-transform active:scale-90";
+  return (
+    <article className="overflow-hidden rounded-lg border border-[#DBDBDB] bg-white text-[#0A0A0A]">
+      {/* Header */}
+      <div className="flex items-center gap-2.5 px-3 py-2.5">
+        <Avatar />
+        <div className="min-w-0 flex-1 leading-tight">
+          <p className="m-0 truncate text-[13px] font-semibold">{account}</p>
+          <p className="m-0 truncate text-[11px] text-[#737373]">Tanger, Maroc</p>
+        </div>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <circle cx="5" cy="12" r="1.6" />
+          <circle cx="12" cy="12" r="1.6" />
+          <circle cx="19" cy="12" r="1.6" />
+        </svg>
+      </div>
+      {/* Photo / reel */}
+      <Link href={href} aria-label={name ? `Voir ${name}` : undefined} className="group relative block aspect-[4/5] overflow-hidden bg-[#EFEFEF]">
+        {post.video ? (
+          <video src={post.video} poster={post.image} muted loop playsInline autoPlay preload="none" className="absolute inset-0 size-full object-cover" />
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={post.image} alt={name} loading={eager ? "eager" : "lazy"} decoding="async" className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
+        )}
+        {post.video && (
+          <svg className="absolute top-3 right-3 drop-shadow" width="20" height="20" viewBox="0 0 24 24" fill="#fff" aria-hidden="true">
+            <path d="M8 5v14l11-7z" />
+          </svg>
+        )}
+        <span className="absolute bottom-3 left-3 rounded-full bg-black/60 px-2.5 py-1 text-[11px] text-white opacity-0 backdrop-blur transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+          Voir la pièce →
+        </span>
+      </Link>
+      {/* Actions */}
+      <div className="flex items-center px-1.5 pt-1">
+        <button type="button" aria-pressed={liked} aria-label="J'aime" onClick={() => setLiked((v) => !v)} className={icon}>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill={liked ? "#FF3040" : "none"} stroke={liked ? "#FF3040" : "currentColor"} strokeWidth="1.9" aria-hidden="true">
+            <path d="M12 20.5s-7.5-4.6-9.3-9.4C1.6 8 3.6 4.5 7.1 4.5c2 0 3.5 1.1 4.9 2.9 1.4-1.8 2.9-2.9 4.9-2.9 3.5 0 5.5 3.5 4.4 6.6-1.8 4.8-9.3 9.4-9.3 9.4z" strokeLinejoin="round" />
+          </svg>
+        </button>
+        <Link href={href} aria-label="Commenter, voir la pièce" className={icon}>
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
+            <path d="M20.7 16.6A9.5 9.5 0 1 0 17 20.3L21.5 21.5z" strokeLinejoin="round" />
+          </svg>
+        </Link>
+        <span className={icon} aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
+            <path d="M22 3 9.2 10.1M22 3l-7 18-3.4-8.6L3 9z" strokeLinejoin="round" />
+          </svg>
+        </span>
+        <button type="button" aria-pressed={saved} aria-label="Enregistrer" onClick={() => setSaved((v) => !v)} className={`${icon} ml-auto`}>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill={saved ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
+            <path d="M19 21 12 15.8 5 21V3h14z" strokeLinejoin="round" />
+          </svg>
+        </button>
+      </div>
+      {/* Caption */}
+      <p className="m-0 px-3 pt-0.5 pb-3.5 text-[13px] leading-snug">
+        <span className="font-semibold">{account}</span> {post.caption}
+      </p>
+    </article>
   );
 }
 
