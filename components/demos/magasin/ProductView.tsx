@@ -78,7 +78,7 @@ export function ProductView({ product: p, initialColor }: { product: Product; in
               {t.product.index(index + 1, PRODUCTS.length)}
               {p.brand && <span className="ml-2 tracking-[0.12em] text-br-ink uppercase">· {p.brand}</span>}
             </p>
-            <h1 className="m-0 font-br-serif text-[44px] leading-none font-normal md:text-[56px]">{name}</h1>
+            <h1 className="m-0 font-br-logo text-[34px] leading-[0.95] font-normal tracking-[-0.025em] uppercase md:text-[48px]">{name}</h1>
             <p className="m-0 mt-2.5 text-base">{formatPrice(priceOf(p))}</p>
           </div>
           {hasBack && (

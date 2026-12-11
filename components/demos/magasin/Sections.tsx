@@ -6,6 +6,7 @@ import { ALL_SIZES, BRANDS, CATEGORIES, CATEGORY_LABEL, type Category, type Colo
 import { INSTA_POSTS, type InstaPost } from "@/lib/demos/magasin/instagram";
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL, isSet, SHOP_LOGO, shopName } from "@/lib/demos/magasin/shop";
 import { BASE, formatPrice, productHref } from "@/lib/demos/magasin/url";
+import { CATEGORY_EVENT } from "./Editorial";
 import { ProductImage } from "./ProductImage";
 import { useShop } from "./Shop";
 
@@ -114,13 +115,13 @@ export function Arrivals() {
   const { t } = useShop();
   const items = PRODUCTS.filter((p) => p.isNew);
   return (
-    <section id="arrivages" className="mx-auto max-w-[1360px] scroll-mt-4 px-5 pt-16 md:px-10 md:pt-20" aria-labelledby="mg-new">
-      <div className="flex items-baseline justify-between">
-        <h2 id="mg-new" className="m-0 font-br-serif text-4xl font-normal md:text-[44px]">
+    <section id="arrivages" className="mx-auto max-w-[1360px] scroll-mt-28 px-5 pt-14 md:scroll-mt-4 md:px-10 md:pt-20" aria-labelledby="mg-new">
+      <div className="flex items-end justify-between gap-4">
+        <h2 id="mg-new" className="m-0 font-br-logo text-[30px] leading-[0.95] font-normal tracking-[-0.02em] uppercase md:text-[44px]">
           {t.home.arrivals}
         </h2>
-        <a href="#catalogue" className="inline-flex min-h-11 items-center text-xs tracking-[0.08em] uppercase">
-          {t.home.catalog}
+        <a href="#catalogue" className="inline-flex min-h-11 shrink-0 items-center text-[11px] tracking-[0.2em] uppercase underline underline-offset-4">
+          {t.home.viewAll}
         </a>
       </div>
       <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
@@ -157,6 +158,15 @@ export function Catalog() {
   const [size, setSize] = useState<Size | null>(null);
   const [sort, setSort] = useState<Sort>("new");
   const [more, setMore] = useState(false);
+  useEffect(() => {
+    const on = (e: Event) => {
+      setCat((e as CustomEvent<Category>).detail);
+      setBrand(null);
+      setSize(null);
+    };
+    window.addEventListener(CATEGORY_EVENT, on);
+    return () => window.removeEventListener(CATEGORY_EVENT, on);
+  }, []);
   const match = (p: Product, c = cat, b = brand, sz = size) => (!c || p.category === c) && (!b || p.brand === b) && (!sz || p.sizes.includes(sz));
   // Sizes offered by the products of the chosen category
   const sizes = ALL_SIZES.filter((sz) => PRODUCTS.some((p) => (!cat || p.category === cat) && p.sizes.includes(sz)));
@@ -179,7 +189,7 @@ export function Catalog() {
     <section id="catalogue" className="mx-auto max-w-[1360px] scroll-mt-28 px-5 pt-16 md:scroll-mt-4 md:px-10 md:pt-24" aria-labelledby="mg-cat">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 id="mg-cat" className="m-0 font-br-serif text-4xl font-normal md:text-[44px]">
+          <h2 id="mg-cat" className="m-0 font-br-logo text-[30px] leading-[0.95] font-normal tracking-[-0.02em] uppercase md:text-[44px]">
             {t.home.catalog}
           </h2>
           <p className="m-0 mt-1 text-xs text-br-mute" aria-live="polite">
@@ -300,14 +310,14 @@ export function Catalog() {
 export function FittingTeaser() {
   const { t } = useShop();
   return (
-    <section className="mx-auto max-w-[1360px] px-5 pt-16 md:px-10 md:pt-24">
-      <div className="flex flex-wrap items-center justify-between gap-6 rounded-md bg-br-bg-looks px-6 py-8 md:px-10">
+    <section className="mt-16 bg-br-ink text-white md:mt-24">
+      <div className="mx-auto flex max-w-[1360px] flex-wrap items-end justify-between gap-6 px-5 py-12 md:px-10 md:py-16">
         <div>
-          <p className="m-0 mb-2 text-xs tracking-[0.12em] text-br-mute uppercase">{t.home.fittingKick}</p>
-          <h2 className="m-0 font-br-serif text-3xl font-normal italic md:text-4xl">{t.home.fittingTitle}</h2>
+          <p className="m-0 mb-3 text-[10px] tracking-[0.24em] text-white/60 uppercase md:text-[11px]">{t.home.fittingKick}</p>
+          <h2 className="m-0 max-w-[820px] font-br-logo text-[clamp(30px,5vw,64px)] leading-[0.95] font-normal tracking-[-0.03em] uppercase">{t.home.fittingTitle}</h2>
         </div>
-        <Link href={`${BASE}/cabine`} className="inline-flex min-h-12 items-center rounded-full bg-br-ink px-6 text-[13px] font-medium text-br-bg no-underline hover:text-br-bg">
-          {t.home.fittingCta}
+        <Link href={`${BASE}/cabine`} className="inline-flex min-h-12 items-center bg-white px-6 text-[11px] font-medium tracking-[0.2em] text-br-ink uppercase no-underline hover:bg-[#ddd] hover:text-br-ink">
+          {t.home.fittingCta} <span aria-hidden="true" className="ml-2">→</span>
         </Link>
       </div>
     </section>
@@ -327,14 +337,14 @@ export function Instagram() {
           <Avatar size="lg" />
           <div>
             <p className="m-0 mb-1 text-xs tracking-[0.12em] text-br-mute uppercase">{t.home.instaKick}</p>
-            <h2 id="mg-insta" className="m-0 font-br-serif text-3xl font-normal md:text-4xl">
+            <h2 id="mg-insta" className="m-0 font-br-logo text-[30px] leading-[0.95] font-normal tracking-[-0.02em] uppercase md:text-[44px]">
               {t.home.instaTitle}
             </h2>
             <p className="m-0 mt-1.5 max-w-[420px] text-[13px] text-br-mute">{t.home.instaText}</p>
           </div>
         </div>
         {url ? (
-          <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-br-ink px-5 text-[13px] font-medium text-br-bg no-underline">
+          <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center gap-2 bg-br-ink px-5 text-[11px] font-medium tracking-[0.16em] text-br-bg uppercase no-underline hover:bg-[#333] hover:text-br-bg">
             <InstaIcon /> {t.home.instaCta(handle)}
           </a>
         ) : (

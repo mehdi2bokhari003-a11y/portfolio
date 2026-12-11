@@ -201,7 +201,7 @@ export function Fitting() {
     <div className="min-h-svh bg-br-bg-looks">
       <SubHeader back={{ href: BASE, label: t.product.back }} />
       <div className="mt-2 px-5 text-center">
-        <h1 className="m-0 font-br-serif text-[44px] leading-none font-normal italic md:text-[54px]">{t.fitting.title}</h1>
+        <h1 className="m-0 font-br-logo text-[38px] leading-[0.92] font-normal tracking-[-0.03em] uppercase md:text-[60px]">{t.fitting.title}</h1>
         <p className="m-0 mx-auto mt-2 max-w-[460px] text-xs leading-relaxed text-br-mute">{t.fitting.sub}</p>
       </div>
 
@@ -314,7 +314,7 @@ export function Fitting() {
         {/* ── The outfit ── */}
         <aside className="flex flex-col gap-4">
           <div className="flex items-center justify-between">
-            <p className="m-0 font-br-serif text-2xl">{t.fitting.look}</p>
+            <p className="m-0 font-br-logo text-xl tracking-[-0.01em] uppercase">{t.fitting.look}</p>
             <button type="button" onClick={random} className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-[#D6D6D2] bg-white px-3.5 text-xs hover:border-br-ink">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
                 <path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5" />

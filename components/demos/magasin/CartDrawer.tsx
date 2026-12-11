@@ -86,7 +86,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
     >
       <div className="flex h-full flex-col">
         <div className="flex items-center justify-between border-b border-br-line px-5 py-2">
-          <h2 id="br-cart-title" className="m-0 font-br-serif text-3xl font-normal">
+          <h2 id="br-cart-title" className="m-0 font-br-logo text-2xl font-normal tracking-[-0.02em] uppercase">
             {step === "checkout" ? t.checkout.title : step === "done" ? t.checkout.doneTitle : t.cart.title}
           </h2>
           <button type="button" onClick={close} aria-label={t.cart.close} className="grid size-11 place-items-center rounded-full hover:bg-br-card">
