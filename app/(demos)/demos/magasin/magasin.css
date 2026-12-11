@@ -198,6 +198,61 @@ html.demo-attract .br-attract-hide {
   display: none;
 }
 
+/* Fitting room: warm light from above, floor, curtains that open on arrival and stay as the frame */
+.mg-cabin {
+  background:
+    radial-gradient(60% 55% at 50% 0%, rgba(255, 248, 232, 0.95), rgba(255, 248, 232, 0) 70%),
+    linear-gradient(180deg, #f1eee8 0%, #ebe7df 74%, #ddd8ce 74.2%, #e4e0d7 100%);
+}
+.mg-curtain {
+  background:
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.16) 0 2px, rgba(255, 255, 255, 0.07) 9px, rgba(0, 0, 0, 0.1) 22px, rgba(0, 0, 0, 0.16) 26px),
+    linear-gradient(180deg, #8b7767, #6f5d50);
+  box-shadow: 0 0 18px rgba(0, 0, 0, 0.18);
+}
+.mg-curtain-l {
+  transform-origin: left top;
+  animation: mg-open-l 1.15s cubic-bezier(0.65, 0, 0.25, 1) 0.25s both;
+}
+.mg-curtain-r {
+  transform-origin: right top;
+  animation: mg-open-r 1.15s cubic-bezier(0.65, 0, 0.25, 1) 0.25s both;
+}
+@keyframes mg-open-l {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-90%);
+  }
+}
+@keyframes mg-open-r {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(90%);
+  }
+}
+@media (max-width: 767px) {
+  @keyframes mg-open-l {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-96%);
+    }
+  }
+  @keyframes mg-open-r {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(96%);
+    }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -208,5 +263,11 @@ html.demo-attract .br-attract-hide {
   }
   @view-transition {
     navigation: none;
+  }
+  .mg-curtain-l {
+    transform: translateX(-90%);
+  }
+  .mg-curtain-r {
+    transform: translateX(90%);
   }
 }

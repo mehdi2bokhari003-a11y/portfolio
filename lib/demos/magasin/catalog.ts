@@ -54,7 +54,8 @@ export const PRODUCTS: Product[] = [
     description: "Hoodie oversize, épaules tombantes, poche kangourou. « Reverie » brodé en relief sur la poitrine, grand motif baroque imprimé au dos.",
     photos: {
       noir: photo("hoodie-reverie-noir"),
-      bordeaux: photo("hoodie-reverie-bordeaux"),
+      // The back cut-out failed (see "à revoir"): no back view in bordeaux until a better photo is added
+      bordeaux: photo("hoodie-reverie-bordeaux", false),
       vert: photo("hoodie-reverie-vert"),
       "gris-chine": photo("hoodie-reverie-gris-chine"),
     },
