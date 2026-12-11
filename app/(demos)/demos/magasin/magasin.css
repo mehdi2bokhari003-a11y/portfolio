@@ -271,3 +271,12 @@ html.demo-attract .br-attract-hide {
     transform: translateX(90%);
   }
 }
+
+/* BMH watermark: big, centred, very light */
+.mg-watermark {
+  background-size: min(88vw, 980px) auto;
+  opacity: 0.045;
+}
+@media (max-width: 767px) {
+  .mg-watermark { opacity: 0.055; }
+}

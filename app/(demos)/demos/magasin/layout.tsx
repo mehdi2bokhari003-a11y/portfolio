@@ -17,6 +17,8 @@ export default function MagasinLayout({ children }: { children: React.ReactNode 
   return (
     <div className={`${logo.variable} ${serif.variable} ${sans.variable}`}>
       <Shop>{children}</Shop>
+      {/* BMH logo as a faint watermark over the whole site (multiply: darkens a touch, never hides) */}
+      <div aria-hidden="true" className="mg-watermark pointer-events-none fixed inset-0 z-20 bg-[url(/demos/magasin/brand/bmh-logo.webp)] bg-center bg-no-repeat mix-blend-multiply" />
     </div>
   );
 }
