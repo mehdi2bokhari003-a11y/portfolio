@@ -116,11 +116,6 @@ export const T = {
     share: "Copier le lien de la tenue",
     copied: "Lien copié ✓",
     hint: "Cliquez sur une silhouette (ou flèches ← →) pour essayer un autre haut",
-    hint3d: "Faites glisser le mannequin pour le tourner (ou flèches ← → une fois sélectionné). Choisissez un haut ci-dessus.",
-    mode: "Affichage de la cabine",
-    mode3d: "Mannequin 3D",
-    modeRow: "Silhouettes",
-    mannequinLabel: (top: string, bottom: string, shoes: string) => `Mannequin en 3D portant : ${top}, ${bottom}, ${shoes}. Faites-le glisser pour le tourner.`,
     whatsapp: (p: { top: string; shoes: string; bottom: string; url: string }) =>
       `Bonjour ${name}, j'aimerais cette tenue vue dans votre cabine d'essayage :\n• ${p.top}\n• ${p.shoes}\n(avec ${p.bottom})\nEst-ce disponible ? Quel est le prix ?\n${p.url}`,
   },
