@@ -66,7 +66,7 @@ export function Story() {
         </div>
         <div className="relative h-[420px] overflow-hidden md:h-[560px]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/demos/magasin/insta/reel-DgxrqOxtSI9.webp" alt="" loading="lazy" className="absolute inset-0 size-full object-cover object-[50%_30%] grayscale" />
+          <img src="/demos/magasin/insta/cap07.webp" alt="" loading="lazy" className="absolute inset-0 size-full object-cover object-[50%_40%]" />
           <span aria-hidden="true" className="absolute right-4 bottom-4 font-br-logo text-[11px] tracking-[0.2em] text-white uppercase">Tanger · MA</span>
         </div>
       </div>
