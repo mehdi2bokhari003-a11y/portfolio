@@ -20,10 +20,10 @@ export const SHOP_LOGO: string = "/demos/magasin/brand/bmh-logo.webp";
 /** TODO: numéro WhatsApp qui reçoit les commandes, format international sans "+" ni espaces (ex. "2126XXXXXXXX"). */
 export const WHATSAPP_NUMBER: string = TODO;
 
-/** TODO: lien du compte Instagram (ex. "https://www.instagram.com/nom_du_compte/"). */
-export const INSTAGRAM_URL: string = TODO;
-/** TODO: nom du compte Instagram affiché, sans "@" (ex. "nom_du_compte"). */
-export const INSTAGRAM_HANDLE: string = TODO;
+/** Lien du compte Instagram (ex. "https://www.instagram.com/nom_du_compte/"). */
+export const INSTAGRAM_URL: string = "https://www.instagram.com/bmh.morocco/";
+/** Nom du compte Instagram affiché, sans "@" (ex. "nom_du_compte"). */
+export const INSTAGRAM_HANDLE: string = "bmh.morocco";
 
 /**
  * TODO: prix en DH, par produit (slug → prix). "TODO" = « Prix sur demande » sur le site,
