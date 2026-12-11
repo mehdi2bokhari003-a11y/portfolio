@@ -5,12 +5,21 @@
  */
 import { PRICES, isSet, SHIPPING_FEES } from "./shop";
 
-export type Category = "hoodies" | "t-shirts" | "sneakers";
-export const CATEGORY_LABEL: Record<Category, string> = { hoodies: "Hoodies", "t-shirts": "T-shirts", sneakers: "Sneakers" };
+export type Category = "hoodies" | "t-shirts" | "vestes" | "ensembles" | "sneakers" | "sacs";
+export const CATEGORY_LABEL: Record<Category, string> = {
+  hoodies: "Hoodies",
+  "t-shirts": "T-shirts",
+  vestes: "Vestes",
+  ensembles: "Ensembles",
+  sneakers: "Sneakers",
+  sacs: "Sacs",
+};
 
-export type Size = "S" | "M" | "L" | "XL" | "40" | "41" | "42" | "43" | "44" | "45";
+/** "TU" = taille unique (bags). */
+export type Size = "S" | "M" | "L" | "XL" | "40" | "41" | "42" | "43" | "44" | "45" | "TU";
 const TOPS: Size[] = ["S", "M", "L", "XL"];
 const SHOES: Size[] = ["40", "41", "42", "43", "44", "45"];
+const ONE_SIZE: Size[] = ["TU"];
 
 export type Color = { id: string; hex: string; fr: string };
 export const COLORS = {
@@ -23,6 +32,7 @@ export const COLORS = {
   blanc: { id: "blanc", hex: "#F7F7F5", fr: "Blanc" },
   "bleu-ciel": { id: "bleu-ciel", hex: "#9DB3D2", fr: "Bleu ciel" },
   gris: { id: "gris", hex: "#8C8E92", fr: "Gris" },
+  "bleu-nuit": { id: "bleu-nuit", hex: "#1E2A4A", fr: "Bleu nuit" },
 } satisfies Record<string, Color>;
 export type ColorId = keyof typeof COLORS;
 
@@ -98,6 +108,35 @@ export const PRODUCTS: Product[] = [
   },
 ];
 
+// From the shop's reels (@bmh.morocco): frames taken from the videos. Jackets and the tracksuit are
+// photos of the shop (the cut-out did not hold on a busy background); bags are cut out.
+PRODUCTS.push(
+  {
+    slug: "doudoune-burberry", category: "vestes", name: "Doudoune Burberry", colorInName: true, brand: "Burberry",
+    colors: ["gris", "bleu-nuit"], sizes: TOPS, isNew: true,
+    description: "Doudoune matelassée à capuche, zip et boutons pression, poches zippées. Écusson Burberry sur la manche, capuche doublée du carreau de la marque.",
+    photos: { gris: photo("doudoune-burberry-gris", false), "bleu-nuit": photo("doudoune-burberry-marine", false) },
+  },
+  {
+    slug: "ensemble-represent", category: "ensembles", name: "Ensemble Represent Owners' Club", colorInName: false, brand: "Represent",
+    colors: ["gris-chine"], sizes: TOPS, isNew: true,
+    description: "Sweat à capuche et jogging assortis en molleton gris chiné. « Represent Owners' Club » imprimé en noir au dos.",
+    photos: { "gris-chine": photo("ensemble-represent-gris-chine", false) },
+  },
+  {
+    slug: "sacoche-gucci", category: "sacs", name: "Sacoche Gucci", colorInName: false, brand: "Gucci",
+    colors: ["noir"], sizes: ONE_SIZE,
+    description: "Sacoche en cuir noir embossé du monogramme GG, poche zippée en façade, logo GG en métal, bandoulière siglée.",
+    photos: { noir: photo("sacoche-gucci-noir", false) },
+  },
+  {
+    slug: "sacoche-burberry", category: "sacs", name: "Sacoche Burberry", colorInName: false, brand: "Burberry",
+    colors: ["noir"], sizes: ONE_SIZE,
+    description: "Sacoche à rabat en cuir noir lisse, plaque Burberry en métal sur le rabat, bandoulière réglable.",
+    photos: { noir: photo("sacoche-burberry-noir", false) },
+  },
+);
+
 export const productBySlug = (slug: string | null | undefined) => PRODUCTS.find((p) => p.slug === slug) ?? null;
 
 /** Price in DH, or null = "Prix sur demande" (fill PRICES in shop.ts). */
@@ -112,7 +151,7 @@ export function displayName(p: Product, colorId: ColorId) {
 
 export const CATEGORIES = (Object.keys(CATEGORY_LABEL) as Category[]).filter((c) => PRODUCTS.some((p) => p.category === c));
 export const BRANDS = [...new Set(PRODUCTS.flatMap((p) => (p.brand ? [p.brand] : [])))].sort();
-export const ALL_SIZES: Size[] = [...TOPS, ...SHOES];
+export const ALL_SIZES: Size[] = [...TOPS, ...SHOES, ...ONE_SIZE];
 
 /** The rack on the home page: 8 pieces (clothes that hang). */
 export const RACK: { slug: string; color: ColorId }[] = [
@@ -127,7 +166,7 @@ export const RACK: { slug: string; color: ColorId }[] = [
 ];
 
 /** Fitting room: tops and shoes the customer combines. */
-export const FITTING_TOPS = PRODUCTS.filter((p) => p.category !== "sneakers").flatMap((p) => p.colors.map((color) => ({ slug: p.slug, color })));
+export const FITTING_TOPS = PRODUCTS.filter((p) => p.category === "hoodies" || p.category === "t-shirts").flatMap((p) => p.colors.map((color) => ({ slug: p.slug, color })));
 export const FITTING_SHOES = PRODUCTS.filter((p) => p.category === "sneakers").flatMap((p) => p.colors.map((color) => ({ slug: p.slug, color })));
 
 /** Delivery: cash on delivery only. Fees per city come from shop.ts (null = to be confirmed). */
