@@ -42,3 +42,7 @@ next-env.d.ts
 
 # example env file is safe to commit (no secrets)
 !.env.example
+
+# private customer demo source photos (never commit)
+/magasin-photos/
+/magasin-captures/
