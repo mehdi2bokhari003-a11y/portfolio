@@ -1,7 +1,7 @@
 "use client";
 /** Home sections after the rack: weekly arrivals, catalogue with filters (category, brand, size), fitting room teaser, Instagram. */
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ALL_SIZES, BRANDS, CATEGORIES, CATEGORY_LABEL, type Category, COLORS, displayName, priceOf, type Product, PRODUCTS, productBySlug, type Size } from "@/lib/demos/magasin/catalog";
 import { INSTA_POSTS, type InstaPost } from "@/lib/demos/magasin/instagram";
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL, isSet, SHOP_LOGO, shopName } from "@/lib/demos/magasin/shop";
@@ -235,12 +235,35 @@ function Avatar({ size = "sm" }: { size?: "sm" | "lg" }) {
   );
 }
 
+/** Muted reel: plays only while on screen; with reduced motion it stays on the poster. */
+function ReelVideo({ src, poster }: { src: string; poster: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) v.play().catch(() => {});
+        else v.pause();
+      },
+      { threshold: 0.35 },
+    );
+    io.observe(v);
+    return () => io.disconnect();
+  }, []);
+  return <video ref={ref} src={src} poster={poster} muted loop playsInline preload="none" aria-hidden="true" className="absolute inset-0 size-full object-cover" />;
+}
+
 function InstaPostCard({ post, account, eager }: { post: InstaPost; account: string; eager: boolean }) {
   const [liked, setLiked] = useState(false);
   const [saved, setSaved] = useState(false);
-  const product = productBySlug(post.slug);
-  const name = product ? displayName(product, post.color) : "";
-  const href = productHref(post.slug, post.color);
+  const product = post.slug ? productBySlug(post.slug) : null;
+  const name = product && post.color ? displayName(product, post.color) : "";
+  const reelUrl = post.reel ? `https://www.instagram.com/reel/${post.reel}/` : null;
+  const href = product && post.slug ? productHref(post.slug, post.color) : (reelUrl ?? productHref(""));
+  const external = !product && !!reelUrl;
+  const Media = external ? "a" : Link;
+  const mediaProps = external ? { href, target: "_blank", rel: "noopener noreferrer" } : { href };
   const icon = "inline-grid size-10 place-items-center rounded-full text-br-ink transition-transform active:scale-90";
   return (
     <article className="overflow-hidden rounded-lg border border-[#DBDBDB] bg-white text-[#0A0A0A]">
@@ -258,22 +281,25 @@ function InstaPostCard({ post, account, eager }: { post: InstaPost; account: str
         </svg>
       </div>
       {/* Photo / reel */}
-      <Link href={href} aria-label={name ? `Voir ${name}` : undefined} className="group relative block aspect-[4/5] overflow-hidden bg-[#EFEFEF]">
+      <Media {...mediaProps} aria-label={name ? `Voir ${name}` : "Voir le reel sur Instagram"} className="group relative block aspect-[4/5] overflow-hidden bg-[#EFEFEF]">
         {post.video ? (
-          <video src={post.video} poster={post.image} muted loop playsInline autoPlay preload="none" className="absolute inset-0 size-full object-cover" />
+          <ReelVideo src={post.video} poster={post.image} />
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={post.image} alt={name} loading={eager ? "eager" : "lazy"} decoding="async" className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
         )}
         {post.video && (
-          <svg className="absolute top-3 right-3 drop-shadow" width="20" height="20" viewBox="0 0 24 24" fill="#fff" aria-hidden="true">
-            <path d="M8 5v14l11-7z" />
+          // Reels icon, like on Instagram
+          <svg className="absolute top-3 right-3 drop-shadow-[0_1px_2px_rgba(0,0,0,.5)]" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.8" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="5" />
+            <path d="M3 8.5h18M8.5 3l3 5.5M14 3l3 5.5" />
+            <path d="M10 12v5l4.2-2.5z" fill="#fff" stroke="none" />
           </svg>
         )}
         <span className="absolute bottom-3 left-3 rounded-full bg-black/60 px-2.5 py-1 text-[11px] text-white opacity-0 backdrop-blur transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
-          Voir la pièce →
+          {external ? "Voir sur Instagram ↗" : "Voir la pièce →"}
         </span>
-      </Link>
+      </Media>
       {/* Actions */}
       <div className="flex items-center px-1.5 pt-1">
         <button type="button" aria-pressed={liked} aria-label="J'aime" onClick={() => setLiked((v) => !v)} className={icon}>
@@ -281,11 +307,11 @@ function InstaPostCard({ post, account, eager }: { post: InstaPost; account: str
             <path d="M12 20.5s-7.5-4.6-9.3-9.4C1.6 8 3.6 4.5 7.1 4.5c2 0 3.5 1.1 4.9 2.9 1.4-1.8 2.9-2.9 4.9-2.9 3.5 0 5.5 3.5 4.4 6.6-1.8 4.8-9.3 9.4-9.3 9.4z" strokeLinejoin="round" />
           </svg>
         </button>
-        <Link href={href} aria-label="Commenter, voir la pièce" className={icon}>
+        <Media {...mediaProps} aria-label={external ? "Commenter sur Instagram" : "Commenter, voir la pièce"} className={icon}>
           <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
             <path d="M20.7 16.6A9.5 9.5 0 1 0 17 20.3L21.5 21.5z" strokeLinejoin="round" />
           </svg>
-        </Link>
+        </Media>
         <span className={icon} aria-hidden="true">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
             <path d="M22 3 9.2 10.1M22 3l-7 18-3.4-8.6L3 9z" strokeLinejoin="round" />
