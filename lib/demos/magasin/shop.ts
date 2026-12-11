@@ -37,10 +37,6 @@ export const PRICES: Record<string, number | Todo> = {
   "t-shirt-route-222": TODO,
   "sneakers-new-balance": TODO,
   "sneakers-asics": TODO,
-  "doudoune-burberry": TODO,
-  "ensemble-represent": TODO,
-  "sacoche-gucci": TODO,
-  "sacoche-burberry": TODO,
 };
 
 /** TODO: frais de livraison en DH par ville ("TODO" = « à confirmer » ; mettre 0 pour offerte). */
