@@ -2,38 +2,111 @@
 /** Home sections after the rack: weekly arrivals, catalogue with filters (category, brand, size), fitting room teaser, Instagram. */
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ALL_SIZES, BRANDS, CATEGORIES, CATEGORY_LABEL, type Category, COLORS, displayName, priceOf, type Product, PRODUCTS, productBySlug, type Size } from "@/lib/demos/magasin/catalog";
+import { ALL_SIZES, BRANDS, CATEGORIES, CATEGORY_LABEL, type Category, type ColorId, COLORS, displayName, priceOf, type Product, PRODUCTS, productBySlug, type Size } from "@/lib/demos/magasin/catalog";
 import { INSTA_POSTS, type InstaPost } from "@/lib/demos/magasin/instagram";
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL, isSet, SHOP_LOGO, shopName } from "@/lib/demos/magasin/shop";
 import { BASE, formatPrice, productHref } from "@/lib/demos/magasin/url";
 import { ProductImage } from "./ProductImage";
 import { useShop } from "./Shop";
 
+/**
+ * Product card: colour swatches change the photo, the back shows on hover (mouse), and a quick add
+ * (sizes) appears on hover / focus, or with the "+" button on touch screens.
+ */
 function Card({ p, badge }: { p: Product; badge?: string }) {
-  const { t } = useShop();
-  const color = p.colors[0];
+  const { t, add } = useShop();
+  const [color, setColor] = useState<ColorId>(p.colors[0]);
+  const [quick, setQuick] = useState(false);
+  const [added, setAdded] = useState<Size | null>(null);
   const name = displayName(p, color);
+  const href = productHref(p.slug, color);
+  const hasBack = !!p.photos[color]?.back;
+  const quickAdd = (size: Size) => {
+    if (add({ slug: p.slug, color, size })) {
+      setAdded(size);
+      window.setTimeout(() => setAdded(null), 1600);
+    }
+  };
   return (
-    <a href={productHref(p.slug, color)} className="group flex flex-col gap-2.5 no-underline">
-      <div className="relative flex justify-center rounded bg-br-card px-[10%] pt-6 pb-4 transition-colors group-hover:bg-[#E9E9E5]">
-        {badge && <span className="absolute top-2.5 left-2.5 rounded-full bg-br-ink px-2 py-0.5 text-[11px] text-br-bg">{badge}</span>}
-        <ProductImage slug={p.slug} color={color} label={name} sizes="(min-width: 768px) 22vw, 45vw" className="transition-transform duration-300 group-hover:scale-[1.03]" />
+    <div className="group/card flex flex-col gap-2.5">
+      <div className="relative overflow-hidden rounded bg-br-card transition-colors group-hover/card:bg-[#E9E9E5]">
+        <a href={href} aria-label={name} className="relative flex justify-center px-[10%] pt-6 pb-4">
+          <ProductImage slug={p.slug} color={color} label={name} sizes="(min-width: 768px) 22vw, 45vw" className={`transition-[transform,opacity] duration-300 group-hover/card:scale-[1.03] ${hasBack ? "[@media(hover:hover)]:group-hover/card:opacity-0" : ""}`} />
+          {hasBack && (
+            <span aria-hidden="true" className="absolute inset-0 flex justify-center px-[10%] pt-6 pb-4 opacity-0 transition-opacity duration-300 [@media(hover:hover)]:group-hover/card:opacity-100">
+              <ProductImage slug={p.slug} color={color} view="back" label="" sizes="(min-width: 768px) 22vw, 45vw" className="scale-[1.03]" />
+            </span>
+          )}
+        </a>
+        <div className="pointer-events-none absolute top-2.5 left-2.5 flex gap-1.5">
+          {badge && <span className="rounded-full bg-br-ink px-2 py-0.5 text-[11px] text-br-bg">{badge}</span>}
+          {hasBack && <span className="rounded-full bg-white/85 px-2 py-0.5 text-[11px] text-br-mute max-md:hidden opacity-0 transition-opacity group-hover/card:opacity-100">{t.product.view.back}</span>}
+        </div>
+        {/* Quick add */}
+        <button
+          type="button"
+          aria-expanded={quick}
+          aria-label={t.home.quickAdd(name)}
+          onClick={() => setQuick((v) => !v)}
+          className="absolute right-2 bottom-2 z-[2] grid size-10 place-items-center rounded-full bg-white text-br-ink shadow-[0_2px_8px_rgba(0,0,0,.12)] transition-transform active:scale-95 [@media(hover:hover)]:hidden"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <path d={quick ? "M6 6l12 12M18 6 6 18" : "M12 5v14M5 12h14"} />
+          </svg>
+        </button>
+        <div
+          className={`absolute inset-x-2 bottom-2 z-[1] rounded-lg bg-white/95 p-2 shadow-[0_6px_18px_rgba(0,0,0,.12)] backdrop-blur transition-[opacity,transform] duration-200 ${quick ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-2 opacity-0"} [@media(hover:hover)]:group-hover/card:pointer-events-auto [@media(hover:hover)]:group-hover/card:translate-y-0 [@media(hover:hover)]:group-hover/card:opacity-100 [@media(hover:hover)]:focus-within:pointer-events-auto [@media(hover:hover)]:focus-within:translate-y-0 [@media(hover:hover)]:focus-within:opacity-100 max-md:bottom-14`}
+        >
+          <p className="m-0 mb-1.5 text-center text-[10px] tracking-[0.12em] text-br-mute uppercase" aria-live="polite">
+            {added ? t.home.quickAdded(added) : t.home.quickTitle}
+          </p>
+          <div className="flex flex-wrap justify-center gap-1">
+            {p.sizes.map((sz) => (
+              <button
+                key={sz}
+                type="button"
+                tabIndex={quick ? 0 : undefined}
+                onClick={() => quickAdd(sz)}
+                aria-label={t.home.quickSize(sz, name)}
+                className={`min-h-8 min-w-9 rounded-full px-2 text-xs transition-colors ${added === sz ? "bg-br-ink text-br-bg" : "bg-[#EFEFEC] hover:bg-br-ink hover:text-br-bg"}`}
+              >
+                {sz}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
       <div className="flex flex-col gap-0.5 text-[13px]">
         {p.brand && <span className="text-[11px] tracking-[0.1em] text-br-mute uppercase">{p.brand}</span>}
-        <span>{p.colorInName ? p.name : name}</span>
-        <span className="flex items-center justify-between gap-2 text-[#555]">
+        <a href={href} className="no-underline hover:underline hover:underline-offset-2">
+          {p.colorInName ? p.name : name}
+        </a>
+        <span className="flex flex-col items-start gap-0.5 text-[#555] md:flex-row md:items-center md:justify-between md:gap-2">
           {formatPrice(priceOf(p))}
           {p.colors.length > 1 && (
-            <span className="flex items-center gap-1" aria-label={t.home.colors(p.colors.length)}>
+            <span role="radiogroup" aria-label={t.home.colors(p.colors.length)} className="-ml-2 flex items-center md:-mr-1.5 md:ml-0">
               {p.colors.map((c) => (
-                <span key={c} aria-hidden="true" className="block size-2.5 rounded-full shadow-[inset_0_0_0_1px_rgba(0,0,0,.15)]" style={{ background: COLORS[c].hex }} />
+                <button
+                  key={c}
+                  type="button"
+                  role="radio"
+                  aria-checked={c === color}
+                  aria-label={COLORS[c].fr}
+                  onClick={() => setColor(c)}
+                  onMouseEnter={() => setColor(c)}
+                  className="grid size-7 place-items-center"
+                >
+                  <span
+                    className={`block size-3 rounded-full shadow-[inset_0_0_0_1px_rgba(0,0,0,.15)] transition-shadow ${c === color ? "outline outline-1 outline-offset-2 outline-br-ink" : ""}`}
+                    style={{ background: COLORS[c].hex }}
+                  />
+                </button>
               ))}
             </span>
           )}
         </span>
       </div>
-    </a>
+    </div>
   );
 }
 
@@ -59,43 +132,76 @@ export function Arrivals() {
   );
 }
 
-function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
+function Chip({ on, onClick, children, count }: { on: boolean; onClick: () => void; children: React.ReactNode; count?: number }) {
+  const empty = count === 0 && !on;
   return (
     <button
       type="button"
       aria-pressed={on}
+      disabled={empty}
       onClick={onClick}
-      className={`min-h-10 rounded-full border px-3.5 text-xs transition-colors ${on ? "border-br-ink bg-br-ink text-br-bg" : "border-[#D6D6D2] bg-white text-br-ink hover:border-br-ink"}`}
+      className={`disabled:cursor-default disabled:opacity-40 inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3.5 text-xs transition-colors ${on ? "border-br-ink bg-br-ink text-br-bg" : "border-[#D6D6D2] bg-white text-br-ink hover:border-br-ink"}`}
     >
       {children}
+      {count !== undefined && <span className={`text-[10px] tabular-nums ${on ? "text-br-bg/70" : "text-br-mute"}`}>{count}</span>}
     </button>
   );
 }
+
+type Sort = "new" | "az";
 
 export function Catalog() {
   const { t } = useShop();
   const [cat, setCat] = useState<Category | null>(null);
   const [brand, setBrand] = useState<string | null>(null);
   const [size, setSize] = useState<Size | null>(null);
+  const [sort, setSort] = useState<Sort>("new");
+  const [more, setMore] = useState(false);
+  const match = (p: Product, c = cat, b = brand, sz = size) => (!c || p.category === c) && (!b || p.brand === b) && (!sz || p.sizes.includes(sz));
   // Sizes offered by the products of the chosen category
-  const sizes = ALL_SIZES.filter((s) => PRODUCTS.some((p) => (!cat || p.category === cat) && p.sizes.includes(s)));
-  const items = useMemo(() => PRODUCTS.filter((p) => (!cat || p.category === cat) && (!brand || p.brand === brand) && (!size || p.sizes.includes(size))), [cat, brand, size]);
+  const sizes = ALL_SIZES.filter((sz) => PRODUCTS.some((p) => (!cat || p.category === cat) && p.sizes.includes(sz)));
+  const items = useMemo(() => {
+    const list = PRODUCTS.filter((p) => match(p));
+    return sort === "az" ? [...list].sort((x, y) => x.name.localeCompare(y.name, "fr")) : [...list].sort((x, y) => Number(!!y.isNew) - Number(!!x.isNew));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cat, brand, size, sort]);
+  const extra = (brand ? 1 : 0) + (size ? 1 : 0);
   const any = cat || brand || size;
+  const reset = () => {
+    setCat(null);
+    setBrand(null);
+    setSize(null);
+  };
+  const row = "br-scroll -mx-5 flex items-center gap-2 overflow-x-auto px-5 pb-0.5 md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:pb-0 [&>*]:shrink-0";
+  const label = "w-[72px] text-[11px] tracking-[0.12em] text-br-mute uppercase md:w-20";
 
   return (
-    <section id="catalogue" className="mx-auto max-w-[1360px] scroll-mt-4 px-5 pt-16 md:px-10 md:pt-24" aria-labelledby="mg-cat">
-      <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h2 id="mg-cat" className="m-0 font-br-serif text-4xl font-normal md:text-[44px]">
-          {t.home.catalog}
-        </h2>
-        <p className="m-0 text-xs text-br-mute" aria-live="polite">
-          {t.home.results(items.length)}
-        </p>
+    <section id="catalogue" className="mx-auto max-w-[1360px] scroll-mt-28 px-5 pt-16 md:scroll-mt-4 md:px-10 md:pt-24" aria-labelledby="mg-cat">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 id="mg-cat" className="m-0 font-br-serif text-4xl font-normal md:text-[44px]">
+            {t.home.catalog}
+          </h2>
+          <p className="m-0 mt-1 text-xs text-br-mute" aria-live="polite">
+            {t.home.results(items.length)}
+          </p>
+        </div>
+        <label className="flex items-center gap-2 text-xs text-br-mute">
+          {t.home.sort}
+          <select
+            value={sort}
+            onChange={(e) => setSort(e.target.value as Sort)}
+            className="min-h-10 rounded-full border border-[#D6D6D2] bg-white px-3 text-xs text-br-ink"
+          >
+            <option value="new">{t.home.sortNew}</option>
+            <option value="az">{t.home.sortAz}</option>
+          </select>
+        </label>
       </div>
 
       <div className="mt-5 grid gap-3 border-y border-br-line py-4" role="group" aria-label={t.home.filters}>
-        <div className="br-scroll -mx-5 flex items-center gap-2 overflow-x-auto px-5 pb-0.5 md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:pb-0 [&>*]:shrink-0">
-          <span className="w-[72px] text-[11px] tracking-[0.12em] text-br-mute uppercase md:w-20">{t.home.category}</span>
+        <div className={row}>
+          <span className={label}>{t.home.category}</span>
           <Chip on={!cat} onClick={() => setCat(null)}>
             {t.home.all}
           </Chip>
@@ -103,6 +209,7 @@ export function Catalog() {
             <Chip
               key={c}
               on={cat === c}
+              count={PRODUCTS.filter((p) => match(p, c)).length}
               onClick={() => {
                 setCat(cat === c ? null : c);
                 setSize(null);
@@ -112,48 +219,77 @@ export function Catalog() {
             </Chip>
           ))}
         </div>
-        {BRANDS.length > 0 && (
-          <div className="br-scroll -mx-5 flex items-center gap-2 overflow-x-auto px-5 pb-0.5 md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:pb-0 [&>*]:shrink-0">
-            <span className="w-[72px] text-[11px] tracking-[0.12em] text-br-mute uppercase md:w-20">{t.home.brand}</span>
-            <Chip on={!brand} onClick={() => setBrand(null)}>
-              {t.home.all}
-            </Chip>
-            {BRANDS.map((b) => (
-              <Chip key={b} on={brand === b} onClick={() => setBrand(brand === b ? null : b)}>
-                {b}
+        {/* Phones: brand and size behind "Plus de filtres" */}
+        <button
+          type="button"
+          aria-expanded={more}
+          onClick={() => setMore((v) => !v)}
+          className="flex min-h-10 items-center justify-between text-xs md:hidden"
+        >
+          <span className="tracking-[0.08em] uppercase">
+            {t.home.moreFilters}
+            {extra > 0 && <span className="ml-2 rounded-full bg-br-ink px-1.5 py-0.5 text-[10px] text-br-bg">{extra}</span>}
+          </span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true" className={`transition-transform ${more ? "rotate-180" : ""}`}>
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        </button>
+        <div className={`grid gap-3 ${more ? "" : "max-md:hidden"}`}>
+          {BRANDS.length > 0 && (
+            <div className={row}>
+              <span className={label}>{t.home.brand}</span>
+              <Chip on={!brand} onClick={() => setBrand(null)}>
+                {t.home.all}
+              </Chip>
+              {BRANDS.map((b) => (
+                <Chip key={b} on={brand === b} count={PRODUCTS.filter((p) => match(p, cat, b)).length} onClick={() => setBrand(brand === b ? null : b)}>
+                  {b}
+                </Chip>
+              ))}
+            </div>
+          )}
+          <div className={row}>
+            <span className={label}>{t.home.size}</span>
+            {sizes.map((sz) => (
+              <Chip key={sz} on={size === sz} onClick={() => setSize(size === sz ? null : sz)}>
+                {sz}
               </Chip>
             ))}
           </div>
-        )}
-        <div className="br-scroll -mx-5 flex items-center gap-2 overflow-x-auto px-5 pb-0.5 md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:pb-0 [&>*]:shrink-0">
-          <span className="w-[72px] text-[11px] tracking-[0.12em] text-br-mute uppercase md:w-20">{t.home.size}</span>
-          {sizes.map((s) => (
-            <Chip key={s} on={size === s} onClick={() => setSize(size === s ? null : s)}>
-              {s}
-            </Chip>
-          ))}
-          {any && (
-            <button
-              type="button"
-              onClick={() => {
-                setCat(null);
-                setBrand(null);
-                setSize(null);
-              }}
-              className="min-h-10 text-xs text-br-mute underline underline-offset-2 md:ml-auto"
-            >
+        </div>
+        {any && (
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="text-br-mute">{t.home.active}</span>
+            {[
+              cat && { k: "c", label: CATEGORY_LABEL[cat], off: () => setCat(null) },
+              brand && { k: "b", label: brand, off: () => setBrand(null) },
+              size && { k: "s", label: `${t.home.size} ${size}`, off: () => setSize(null) },
+            ]
+              .filter((x): x is { k: string; label: string; off: () => void } => !!x)
+              .map((f) => (
+                <button key={f.k} type="button" onClick={f.off} aria-label={t.home.removeFilter(f.label)} className="inline-flex min-h-8 items-center gap-1 rounded-full bg-[#EDEDEA] px-3 hover:bg-[#E2E2DE]">
+                  {f.label}
+                  <span aria-hidden="true">×</span>
+                </button>
+              ))}
+            <button type="button" onClick={reset} className="min-h-8 text-br-mute underline underline-offset-2 md:ml-auto">
               {t.home.reset}
             </button>
-          )}
-        </div>
+          </div>
+        )}
       </div>
 
       {items.length === 0 ? (
-        <p className="m-0 py-12 text-center text-br-mute">{t.home.noResult}</p>
+        <div className="py-14 text-center">
+          <p className="m-0 text-br-mute">{t.home.noResult}</p>
+          <button type="button" onClick={reset} className="mt-4 inline-flex min-h-11 items-center rounded-full border border-br-ink px-5 text-xs">
+            {t.home.reset}
+          </button>
+        </div>
       ) : (
-        <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-7 md:grid-cols-4 md:gap-x-4">
+        <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-3 md:gap-x-5 lg:grid-cols-4">
           {items.map((p) => (
-            <Card key={p.slug} p={p} />
+            <Card key={p.slug} p={p} badge={p.isNew ? t.home.new : undefined} />
           ))}
         </div>
       )}
