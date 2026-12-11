@@ -3,7 +3,7 @@
  * Fitting room. A cabin (rod, curtains that open on arrival, warm light, floor) with a row of
  * silhouettes, one per top (BRUME's "looks" row: the selected one grows ×1.28, the others fade with
  * their distance; click or ←/→). Every silhouette wears the chosen bottom (styling only, not sold)
- * and the chosen pair of sneakers. "Turn" shows the whole outfit from the back (back photos).
+ * and the chosen pair of sneakers (no head: the clothes only). "Turn" shows the whole outfit from the back.
  *
  * Side panel: the top (colour swatches when it exists in several colours, size), the bottom, the pair
  * (pointure), "Random outfit", "Add the outfit" with the chosen sizes, "Ask on WhatsApp" (pre-filled
@@ -16,8 +16,6 @@ import { BASE, formatPrice, productHref } from "@/lib/demos/magasin/url";
 import { SubHeader } from "./Chrome";
 import { ProductImage } from "./ProductImage";
 import { useShop } from "./Shop";
-
-const SKINS = ["#B98A68", "#8A5E44", "#D2A584", "#A87556", "#C39272", "#7A5038", "#9C6B4E", "#C8997A"];
 
 /** Bottoms to style the silhouette (not sold). */
 const BOTTOMS = [
@@ -215,7 +213,7 @@ export function Fitting() {
             <div aria-hidden="true" className="absolute inset-x-3 top-3 z-[6] h-1.5 rounded-full bg-[linear-gradient(180deg,#D9D6CF,#9E9A92)] shadow-[0_2px_3px_rgba(0,0,0,.15)]" />
             {/* Silhouettes */}
             <div ref={scroller} className="br-scroll relative z-[2] overflow-x-auto px-6 lg:px-10">
-              <div className="flex min-w-max items-end justify-center gap-1.5 pt-32 pb-10" role="radiogroup" aria-label={t.fitting.tops}>
+              <div className="flex min-w-max items-end justify-center gap-1.5 pt-28 pb-10" role="radiogroup" aria-label={t.fitting.tops}>
                 {FITTING_TOPS.map((l, i) => {
                   const d = Math.abs(i - sel);
                   const on = d === 0;
@@ -252,11 +250,6 @@ export function Fitting() {
                       }}
                     >
                       <div className={`flex flex-col items-center ${on && turning ? "br-turning" : ""}`}>
-                        {/* Head + neck (seen from the back: hair) */}
-                        <div className="relative z-[3] h-[44px] w-[36px] rounded-[50%_50%_46%_46%]" style={{ background: SKINS[i % SKINS.length] }}>
-                          {view === "back" && <span className="absolute inset-x-0 top-0 h-[70%] rounded-[50%_50%_40%_40%] bg-[#2A211C]" />}
-                        </div>
-                        <div className="relative z-[2] -mt-1 -mb-3 h-[12px] w-[14px] rounded-b-md" style={{ background: SKINS[i % SKINS.length] }} />
                         <div className="relative z-[1] w-[150px]">
                           <ProductImage slug={l.slug} color={l.color} view={view} label={name} aspect="aspect-[200/215]" sizes="190px" priority={d <= 1} />
                         </div>
