@@ -270,6 +270,27 @@ export function Fitting() {
             {/* Curtains: open on arrival, then stay as the cabin frame */}
             <div aria-hidden="true" className="mg-curtain mg-curtain-l pointer-events-none absolute inset-y-0 left-0 z-[5] w-[52%]" />
             <div aria-hidden="true" className="mg-curtain mg-curtain-r pointer-events-none absolute inset-y-0 right-0 z-[5] w-[52%]" />
+            {/* Phones and tablets: previous / next top */}
+            <button
+              type="button"
+              onClick={() => select(sel - 1)}
+              aria-label={t.fitting.prevTop}
+              className="absolute top-[42%] left-3 z-[6] grid size-11 -translate-y-1/2 place-items-center rounded-full bg-white/90 shadow-[0_2px_10px_rgba(0,0,0,.14)] active:scale-95 lg:hidden"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" strokeWidth="2" aria-hidden="true">
+                <path d="M15 5l-7 7 7 7" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              onClick={() => select(sel + 1)}
+              aria-label={t.fitting.nextTop}
+              className="absolute top-[42%] right-3 z-[6] grid size-11 -translate-y-1/2 place-items-center rounded-full bg-white/90 shadow-[0_2px_10px_rgba(0,0,0,.14)] active:scale-95 lg:hidden"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" strokeWidth="2" aria-hidden="true">
+                <path d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
             {/* Turn + label of the view */}
             <div className="absolute right-4 bottom-3 z-[6] flex items-center gap-2 lg:right-14">
               <span className="text-[11px] tracking-[0.12em] text-br-mute uppercase" aria-live="polite">
@@ -284,7 +305,10 @@ export function Fitting() {
               </button>
             </div>
           </div>
-          <p className="m-0 mt-3 text-xs text-br-mute">{t.fitting.hint}</p>
+          <p className="m-0 mt-3 text-xs text-br-mute">
+            <span className="lg:hidden">{t.fitting.hintTouch}</span>
+            <span className="max-lg:hidden">{t.fitting.hint}</span>
+          </p>
         </div>
 
         {/* ── The outfit ── */}

@@ -115,7 +115,7 @@ export function ProductView({ product: p, initialColor }: { product: Product; in
             type="button"
             onClick={addToBag}
             aria-live="polite"
-            className="relative flex min-h-[52px] items-center justify-center gap-2 overflow-hidden rounded-full bg-br-ink text-sm font-medium text-br-bg"
+            className="relative flex min-h-[52px] items-center justify-center gap-2 overflow-hidden rounded-full bg-br-ink text-sm font-medium text-br-bg shadow-[0_10px_24px_rgba(0,0,0,.18)] max-md:sticky max-md:bottom-12 max-md:z-10 md:shadow-none"
           >
             {phase === "adding" && <span className="br-fill absolute inset-y-0 left-0 bg-[#3A3A3A]" />}
             <span className="relative">

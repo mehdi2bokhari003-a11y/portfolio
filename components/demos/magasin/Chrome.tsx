@@ -53,7 +53,9 @@ export function Header() {
   return (
     <>
       <Banner />
-      <header className="mx-auto grid max-w-[1360px] grid-cols-[1fr_auto] items-center px-5 pt-2 md:grid-cols-3 md:px-10 md:pt-3.5">
+      {/* Phones: logo, bag and menu stay at the top while scrolling */}
+      <div className="max-md:sticky max-md:top-0 max-md:z-20 max-md:bg-[rgba(246,245,241,.86)] max-md:backdrop-blur-md max-md:shadow-[0_1px_0_rgba(0,0,0,.06)]">
+      <header className="mx-auto grid max-w-[1360px] grid-cols-[1fr_auto] items-center px-5 pt-1 md:grid-cols-3 md:px-10 md:pt-3.5">
         <nav aria-label="Menu" className="hidden md:flex">
           <a href={`${BASE}#arrivages`} className={`${link} pl-0`}>
             {t.nav.arrivals}
@@ -73,14 +75,18 @@ export function Header() {
           <BagButton />
         </div>
       </header>
-      <nav aria-label="Menu" className="flex justify-center gap-4 md:hidden">
-        <a href={`${BASE}#catalogue`} className="inline-flex min-h-11 items-center px-1 text-xs tracking-[0.12em] text-br-ink uppercase no-underline">
+      <nav aria-label="Menu" className="flex justify-center gap-5 md:hidden">
+        <a href={`${BASE}#arrivages`} className="inline-flex min-h-10 items-center px-1 text-[11px] tracking-[0.12em] text-br-ink uppercase no-underline">
+          {t.nav.arrivals}
+        </a>
+        <a href={`${BASE}#catalogue`} className="inline-flex min-h-10 items-center px-1 text-[11px] tracking-[0.12em] text-br-ink uppercase no-underline">
           {t.nav.catalog}
         </a>
-        <Link href={`${BASE}/cabine`} className="inline-flex min-h-11 items-center px-1 text-xs tracking-[0.12em] text-br-mute uppercase no-underline">
+        <Link href={`${BASE}/cabine`} className="inline-flex min-h-10 items-center px-1 text-[11px] tracking-[0.12em] text-br-ink uppercase no-underline">
           {t.nav.fitting}
         </Link>
       </nav>
+      </div>
     </>
   );
 }
@@ -89,7 +95,7 @@ export function SubHeader({ back }: { back: { href: string; label: string } }) {
   return (
     <>
       <Banner />
-      <header className="mx-auto grid max-w-[1360px] grid-cols-[auto_1fr_auto] items-center gap-2 px-5 py-2 md:grid-cols-3 md:px-10 md:py-3.5">
+      <header className="mx-auto grid max-w-[1360px] grid-cols-[auto_1fr_auto] items-center gap-2 px-5 py-1.5 md:grid-cols-3 md:px-10 md:py-3.5 max-md:sticky max-md:top-0 max-md:z-20 max-md:bg-[rgba(246,245,241,.86)] max-md:backdrop-blur-md max-md:shadow-[0_1px_0_rgba(0,0,0,.06)]">
         <a href={back.href} aria-label={back.label} className="grid size-11 place-items-center rounded-full border border-[#DADAD6] no-underline">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111" strokeWidth="2" aria-hidden="true">
             <path d="M15 5l-7 7 7 7" />

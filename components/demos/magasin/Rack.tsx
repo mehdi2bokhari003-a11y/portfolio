@@ -252,11 +252,11 @@ export function MobileRack() {
         </div>
       </div>
       <div className="mt-2 flex flex-col gap-4 px-5">
-        <div className="flex justify-between gap-4">
-          <p className="m-0 max-w-[160px] text-xs leading-normal text-br-mute">{t.home.hintTouch}</p>
-          <div className="max-w-[170px] text-right">
-            <p className="m-0 text-xs leading-normal text-br-mute">{t.home.pitch}</p>
-            <a href="#catalogue" className="inline-flex min-h-11 items-center text-xs">
+        <div>
+          <p className="m-0 text-[13px] leading-snug text-br-ink">{t.home.pitch}</p>
+          <div className="flex items-center justify-between gap-3">
+            <p className="m-0 text-[11px] text-br-mute">{t.home.hintTouch}</p>
+            <a href="#catalogue" className="inline-flex min-h-11 shrink-0 items-center text-xs whitespace-nowrap">
               {t.home.seeCatalog}
             </a>
           </div>

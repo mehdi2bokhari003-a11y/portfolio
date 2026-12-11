@@ -278,5 +278,5 @@ html.demo-attract .br-attract-hide {
   opacity: 0.045;
 }
 @media (max-width: 767px) {
-  .mg-watermark { opacity: 0.055; }
+  .mg-watermark { opacity: 0.035; }
 }

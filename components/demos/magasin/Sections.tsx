@@ -94,8 +94,8 @@ export function Catalog() {
       </div>
 
       <div className="mt-5 grid gap-3 border-y border-br-line py-4" role="group" aria-label={t.home.filters}>
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="w-20 text-[11px] tracking-[0.12em] text-br-mute uppercase">{t.home.category}</span>
+        <div className="br-scroll -mx-5 flex items-center gap-2 overflow-x-auto px-5 pb-0.5 md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:pb-0 [&>*]:shrink-0">
+          <span className="w-[72px] text-[11px] tracking-[0.12em] text-br-mute uppercase md:w-20">{t.home.category}</span>
           <Chip on={!cat} onClick={() => setCat(null)}>
             {t.home.all}
           </Chip>
@@ -113,8 +113,8 @@ export function Catalog() {
           ))}
         </div>
         {BRANDS.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="w-20 text-[11px] tracking-[0.12em] text-br-mute uppercase">{t.home.brand}</span>
+          <div className="br-scroll -mx-5 flex items-center gap-2 overflow-x-auto px-5 pb-0.5 md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:pb-0 [&>*]:shrink-0">
+            <span className="w-[72px] text-[11px] tracking-[0.12em] text-br-mute uppercase md:w-20">{t.home.brand}</span>
             <Chip on={!brand} onClick={() => setBrand(null)}>
               {t.home.all}
             </Chip>
@@ -125,8 +125,8 @@ export function Catalog() {
             ))}
           </div>
         )}
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="w-20 text-[11px] tracking-[0.12em] text-br-mute uppercase">{t.home.size}</span>
+        <div className="br-scroll -mx-5 flex items-center gap-2 overflow-x-auto px-5 pb-0.5 md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:pb-0 [&>*]:shrink-0">
+          <span className="w-[72px] text-[11px] tracking-[0.12em] text-br-mute uppercase md:w-20">{t.home.size}</span>
           {sizes.map((s) => (
             <Chip key={s} on={size === s} onClick={() => setSize(size === s ? null : s)}>
               {s}
@@ -140,7 +140,7 @@ export function Catalog() {
                 setBrand(null);
                 setSize(null);
               }}
-              className="ml-auto min-h-10 text-xs text-br-mute underline underline-offset-2"
+              className="min-h-10 text-xs text-br-mute underline underline-offset-2 md:ml-auto"
             >
               {t.home.reset}
             </button>
