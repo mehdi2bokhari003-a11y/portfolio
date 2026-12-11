@@ -9,13 +9,13 @@ export const TODO = "TODO";
 export type Todo = typeof TODO;
 export const isSet = <T>(v: T | Todo): v is T => v !== TODO && v !== "";
 
-/** TODO: nom du magasin (affiché dans l'en-tête, le pied de page, le titre de l'onglet et le message WhatsApp). */
-export const SHOP_NAME: string = TODO;
+/** Nom du magasin (affiché dans l'en-tête, le pied de page, le titre de l'onglet et le message WhatsApp). */
+export const SHOP_NAME: string = "BMH";
 /** Affiché tant que SHOP_NAME n'est pas rempli. */
 export const SHOP_NAME_FALLBACK = "Votre boutique";
 
-/** TODO: logo, fichier dans public/demos/magasin/ (ex. "/demos/magasin/logo.png"). Sans logo, le nom est écrit en texte. */
-export const SHOP_LOGO: string = TODO;
+/** Logo, fichier dans public/demos/magasin/ (ex. "/demos/magasin/logo.png"). Sans logo, le nom est écrit en texte. */
+export const SHOP_LOGO: string = "/demos/magasin/brand/bmh-logo.webp";
 
 /** TODO: numéro WhatsApp qui reçoit les commandes, format international sans "+" ni espaces (ex. "2126XXXXXXXX"). */
 export const WHATSAPP_NUMBER: string = TODO;

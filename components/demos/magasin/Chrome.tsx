@@ -39,7 +39,7 @@ export function Logo({ size = "text-[20px] md:text-[26px]" }: { size?: string })
     <a href={BASE} aria-label={t.nav.home} className={`inline-flex min-h-11 items-center font-br-logo tracking-[-0.02em] text-br-ink no-underline ${size}`}>
       {isSet(SHOP_LOGO) ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={SHOP_LOGO} alt={shopName()} className="h-9 w-auto md:h-11" />
+        <img src={SHOP_LOGO} alt={shopName()} className="h-10 w-auto md:h-12" />
       ) : (
         shopName()
       )}
