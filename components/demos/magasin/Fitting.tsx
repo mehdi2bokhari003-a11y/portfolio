@@ -9,12 +9,14 @@
  * (pointure), "Random outfit", "Add the outfit" with the chosen sizes, "Ask on WhatsApp" (pre-filled
  * message + link) and "Copy the link". The outfit is kept in the URL (?haut=&paire=&bas=&t=&p=).
  */
+import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { COLORS, type ColorId, displayName, FITTING_SHOES, FITTING_TOPS, priceOf, productBySlug, type Size } from "@/lib/demos/magasin/catalog";
 import { whatsappUrl } from "@/lib/demos/magasin/shop";
 import { BASE, formatPrice, productHref } from "@/lib/demos/magasin/url";
 import { SubHeader } from "./Chrome";
-import { ProductImage } from "./ProductImage";
+import type { MannequinHandle } from "./Mannequin3D";
+import { photoFor, ProductImage } from "./ProductImage";
 import { useShop } from "./Shop";
 
 /** Bottoms to style the silhouette (not sold). */
@@ -29,6 +31,13 @@ type BottomId = (typeof BOTTOMS)[number]["id"];
 const TOP_SIZES: Size[] = ["S", "M", "L", "XL"];
 const SHOE_SIZES: Size[] = ["40", "41", "42", "43", "44", "45"];
 const key = (it: { slug: string; color: ColorId }) => `${it.slug}.${it.color}`;
+// three.js is only loaded here, after the page (never on the other pages)
+const Mannequin3D = dynamic(() => import("./Mannequin3D"), {
+  ssr: false,
+  loading: () => <div className="absolute inset-0 grid place-items-center text-xs text-br-mute">…</div>,
+});
+const photoUrl = (base: string | null) => (base ? `/demos/magasin/products/${base}-1200.webp` : null);
+
 const reduced = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** Trousers drawn under the top: colour + side shading + top light, crease, hem. */
@@ -93,6 +102,10 @@ export function Fitting() {
   const [turning, setTurning] = useState(false);
   const [added, setAdded] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [mode, setMode] = useState<"3d" | "silhouettes">("3d");
+  const [view3d, setView3d] = useState<"front" | "back">("front");
+  const mannequin = useRef<MannequinHandle>(null);
+  const pickerRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const scroller = useRef<HTMLDivElement>(null);
   const first = useRef(true);
@@ -151,10 +164,11 @@ export function Fitting() {
     setSel(j);
     setAdded(false);
     setCopied(false);
-    if (focus) refs.current[j]?.focus();
+    if (focus) (refs.current[j]?.isConnected ? refs.current[j] : pickerRefs.current[j])?.focus();
   }, []);
 
   const turn = () => {
+    if (mode === "3d") return mannequin.current?.turn();
     if (turning) return;
     if (reduced()) return setView((v) => (v === "front" ? "back" : "front"));
     setTurning(true);
@@ -196,6 +210,8 @@ export function Fitting() {
   const totalPrice = prices.includes(null) ? null : prices.reduce<number>((s, v) => s + (v ?? 0), 0);
   const topColors = topP.colors.length > 1 ? topP.colors : [];
   const label = "text-[11px] tracking-[0.12em] text-br-mute uppercase";
+  const shownView = mode === "3d" ? view3d : view;
+  const hasBack = !!topP.photos[top.color]?.back;
 
   return (
     <div className="min-h-svh bg-br-bg-looks">
@@ -211,7 +227,29 @@ export function Fitting() {
           <div className="mg-cabin relative overflow-hidden rounded-xl shadow-[inset_0_0_0_1px_rgba(0,0,0,.05)]">
             {/* Rod */}
             <div aria-hidden="true" className="absolute inset-x-3 top-3 z-[6] h-1.5 rounded-full bg-[linear-gradient(180deg,#D9D6CF,#9E9A92)] shadow-[0_2px_3px_rgba(0,0,0,.15)]" />
-            {/* Silhouettes */}
+            {/* Mode: 3D mannequin or the row of silhouettes */}
+            <div role="radiogroup" aria-label={t.fitting.mode} className="absolute top-7 left-4 z-[6] flex rounded-full bg-white/85 p-0.5 text-[11px] shadow-[0_2px_8px_rgba(0,0,0,.08)] lg:left-14">
+              {(["3d", "silhouettes"] as const).map((m) => (
+                <button key={m} type="button" role="radio" aria-checked={mode === m} onClick={() => setMode(m)} className={`min-h-9 rounded-full px-3 transition-colors ${mode === m ? "bg-br-ink text-br-bg" : "text-br-ink hover:bg-white"}`}>
+                  {m === "3d" ? t.fitting.mode3d : t.fitting.modeRow}
+                </button>
+              ))}
+            </div>
+            {mode === "3d" ? (
+              <div className="relative z-[2] h-[500px] md:h-[600px]">
+                <Mannequin3D
+                  ref={mannequin}
+                  topFront={photoUrl(photoFor(top.slug, top.color))!}
+                  topBack={hasBack ? photoUrl(photoFor(top.slug, top.color, "back")) : null}
+                  topKind={topP.category === "hoodies" ? "hoodie" : "tshirt"}
+                  shoes={photoUrl(photoFor(pair.slug, pair.color))!}
+                  bottomHex={bottomInfo.hex}
+                  label={t.fitting.mannequinLabel(topName, bottomInfo.label.toLowerCase(), pairName)}
+                  onView={setView3d}
+                  onError={() => setMode("silhouettes")}
+                />
+              </div>
+            ) : (
             <div ref={scroller} className="br-scroll relative z-[2] overflow-x-auto px-6 lg:px-10">
               <div className="flex min-w-max items-end justify-center gap-1.5 pt-28 pb-10" role="radiogroup" aria-label={t.fitting.tops}>
                 {FITTING_TOPS.map((l, i) => {
@@ -267,15 +305,16 @@ export function Fitting() {
                 })}
               </div>
             </div>
+            )}
             {/* Curtains: open on arrival, then stay as the cabin frame */}
             <div aria-hidden="true" className="mg-curtain mg-curtain-l pointer-events-none absolute inset-y-0 left-0 z-[5] w-[52%]" />
             <div aria-hidden="true" className="mg-curtain mg-curtain-r pointer-events-none absolute inset-y-0 right-0 z-[5] w-[52%]" />
             {/* Turn + label of the view */}
             <div className="absolute right-4 bottom-3 z-[6] flex items-center gap-2 lg:right-14">
               <span className="text-[11px] tracking-[0.12em] text-br-mute uppercase" aria-live="polite">
-                {view === "front" ? t.fitting.front : t.fitting.back}
+                {shownView === "front" ? t.fitting.front : t.fitting.back}
               </span>
-              <button type="button" onClick={turn} aria-label={t.fitting.turnLabel(view)} className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-white/90 px-3.5 text-xs shadow-[0_2px_8px_rgba(0,0,0,.1)] hover:bg-white">
+              <button type="button" onClick={turn} aria-label={t.fitting.turnLabel(shownView)} className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-white/90 px-3.5 text-xs shadow-[0_2px_8px_rgba(0,0,0,.1)] hover:bg-white">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
                   <path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3" />
                   <path d="M18 3v4h-4M6 21v-4h4" />
@@ -284,7 +323,41 @@ export function Fitting() {
               </button>
             </div>
           </div>
-          <p className="m-0 mt-3 text-xs text-br-mute">{t.fitting.hint}</p>
+          {mode === "3d" && (
+            <div role="radiogroup" aria-label={t.fitting.tops} className="br-scroll mt-3 flex gap-2 overflow-x-auto pb-1">
+              {FITTING_TOPS.map((l, i) => {
+                const p = productBySlug(l.slug)!;
+                const on = i === sel;
+                return (
+                  <button
+                    key={key(l)}
+                    ref={(el) => {
+                      pickerRefs.current[i] = el;
+                    }}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    tabIndex={on ? 0 : -1}
+                    aria-label={t.fitting.topLabel(displayName(p, l.color))}
+                    onClick={() => select(i)}
+                    onKeyDown={(e) => {
+                      if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+                        e.preventDefault();
+                        select(i + 1, true);
+                      } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+                        e.preventDefault();
+                        select(i - 1, true);
+                      }
+                    }}
+                    className={`w-[78px] shrink-0 rounded-md bg-white p-1.5 transition-shadow ${on ? "shadow-[0_0_0_2px_#111]" : "shadow-[0_0_0_1px_#E2E2DE] hover:shadow-[0_0_0_1px_#111]"}`}
+                  >
+                    <ProductImage slug={l.slug} color={l.color} label="" sizes="78px" />
+                  </button>
+                );
+              })}
+            </div>
+          )}
+          <p className="m-0 mt-3 text-xs text-br-mute">{mode === "3d" ? t.fitting.hint3d : t.fitting.hint}</p>
         </div>
 
         {/* ── The outfit ── */}
