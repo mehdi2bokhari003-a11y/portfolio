@@ -20,6 +20,11 @@ import { Stock } from "./Stock";
 import { Button } from "./ui";
 
 const SESSION_KEY = "magasin-admin-session";
+/**
+ * Login screen (account + code). Off for now: the admin opens directly as the owner.
+ * Set to true to bring back the login and the owner / manager roles.
+ */
+const LOGIN = false;
 
 export type Section = "tableau" | "commandes" | "produits" | "stock" | "caisse" | "clients" | "promos" | "accueil" | "reglages";
 const NAV: { id: Section; label: string; icon: string; ownerOnly?: boolean }[] = [
@@ -87,7 +92,7 @@ export function AdminApp() {
   }, [msg]);
 
   if (!data || !ready) return null;
-  const me = data.accounts.find((a) => a.id === meId) ?? null;
+  const me = LOGIN ? (data.accounts.find((a) => a.id === meId) ?? null) : (data.accounts.find((a) => a.role === "proprietaire") ?? data.accounts[0]);
   if (!me) return <Login data={data} onIn={(id) => (sessionStorage.setItem(SESSION_KEY, id), setMeId(id))} />;
 
   const owner = me.role === "proprietaire";
@@ -153,9 +158,11 @@ export function AdminApp() {
               <span>
                 {me.name} · {owner ? "propriétaire" : "gérant"}
               </span>
-              <button type="button" onClick={logout} className="min-h-9 text-white underline underline-offset-2">
-                Sortir
-              </button>
+              {LOGIN && (
+                <button type="button" onClick={logout} className="min-h-9 text-white underline underline-offset-2">
+                  Sortir
+                </button>
+              )}
             </div>
           </div>
         </aside>
@@ -167,9 +174,11 @@ export function AdminApp() {
             <a href="/demos/magasin" target="_blank" rel="noopener" className="inline-flex min-h-10 items-center px-2 text-white no-underline">
               Site ↗
             </a>
-            <button type="button" onClick={logout} className="min-h-10 px-2 text-white/80 underline underline-offset-2">
-              Sortir
-            </button>
+            {LOGIN && (
+              <button type="button" onClick={logout} className="min-h-10 px-2 text-white/80 underline underline-offset-2">
+                Sortir
+              </button>
+            )}
           </div>
         </header>
 
