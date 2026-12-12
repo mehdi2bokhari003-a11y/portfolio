@@ -6,6 +6,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { addLine, type CartLine, count, sanitize, setQty as setLineQty } from "@/lib/demos/magasin/cart";
 import { type Dict, T } from "@/lib/demos/magasin/i18n";
+import { applyData } from "@/lib/demos/magasin/live";
+import { load, subscribe } from "@/lib/demos/magasin/store";
 import { CartDrawer } from "./CartDrawer";
 
 const CART_KEY = "magasin-cart";
@@ -20,6 +22,8 @@ type Ctx = {
   openCart: () => void;
   /** Increments each time something is added: the bag badge grows for a moment. */
   pulse: number;
+  /** Increments each time the admin data is applied (catalogue, prices, stock, texts changed). */
+  ver: number;
 };
 
 const ShopContext = createContext<Ctx | null>(null);
@@ -34,6 +38,17 @@ export function Shop({ children }: { children: React.ReactNode }) {
   const [cartOpen, setCartOpen] = useState(false);
   const [pulse, setPulse] = useState(0);
   const loaded = useRef(false);
+  const [ver, setVer] = useState(0);
+
+  // Admin data (this browser), applied after hydration, then followed live (also from another tab)
+  useEffect(() => {
+    const apply = () => {
+      applyData(load());
+      setVer((v) => v + 1);
+    };
+    queueMicrotask(apply);
+    return subscribe(apply);
+  }, []);
   const linesRef = useRef<CartLine[]>([]);
 
   const commit = useCallback((next: CartLine[]) => {
@@ -45,6 +60,7 @@ export function Shop({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     let saved: CartLine[] = [];
     try {
+      applyData(load());
       saved = sanitize(JSON.parse(localStorage.getItem(CART_KEY) || "[]"));
     } catch {}
     queueMicrotask(() => {
@@ -74,7 +90,7 @@ export function Shop({ children }: { children: React.ReactNode }) {
   const clear = useCallback(() => commit([]), [commit]);
   const openCart = useCallback(() => setCartOpen(true), []);
 
-  const value = useMemo<Ctx>(() => ({ t: T, lines, count: count(lines), add, setQty, clear, openCart, pulse }), [lines, add, setQty, clear, openCart, pulse]);
+  const value = useMemo<Ctx>(() => ({ t: T, lines, count: count(lines), add, setQty, clear, openCart, pulse, ver }), [lines, add, setQty, clear, openCart, pulse, ver]);
 
   return (
     <ShopContext.Provider value={value}>

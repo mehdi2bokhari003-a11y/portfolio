@@ -2,9 +2,9 @@
 /** Home sections after the rack: weekly arrivals, catalogue with filters (category, brand, size), fitting room teaser, Instagram. */
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ALL_SIZES, BRANDS, CATEGORIES, CATEGORY_LABEL, type Category, type ColorId, COLORS, displayName, priceOf, type Product, PRODUCTS, productBySlug, type Size } from "@/lib/demos/magasin/catalog";
+import { ALL_SIZES, BRANDS, CATEGORIES, CATEGORY_LABEL, type Category, type ColorId, COLORS, basePriceOf, displayName, priceOf, type Product, productSoldOut, SALES, soldOut, PRODUCTS, productBySlug, type Size } from "@/lib/demos/magasin/catalog";
 import { INSTA_POSTS, type InstaPost } from "@/lib/demos/magasin/instagram";
-import { INSTAGRAM_HANDLE, INSTAGRAM_URL, isSet, SHOP_LOGO, shopName } from "@/lib/demos/magasin/shop";
+import { shopName, SITE } from "@/lib/demos/magasin/shop";
 import { BASE, formatPrice, productHref } from "@/lib/demos/magasin/url";
 import { CATEGORY_EVENT } from "./Editorial";
 import { ProductImage } from "./ProductImage";
@@ -22,6 +22,8 @@ function Card({ p, badge }: { p: Product; badge?: string }) {
   const name = displayName(p, color);
   const href = productHref(p.slug, color);
   const hasBack = !!p.photos[color]?.back;
+  const out = productSoldOut(p);
+  const sale = SALES[p.slug] ?? 0;
   const quickAdd = (size: Size) => {
     if (add({ slug: p.slug, color, size })) {
       setAdded(size);
@@ -40,7 +42,12 @@ function Card({ p, badge }: { p: Product; badge?: string }) {
           )}
         </a>
         <div className="pointer-events-none absolute top-2.5 left-2.5 flex gap-1.5">
-          {badge && <span className="rounded-full bg-br-ink px-2 py-0.5 text-[11px] text-br-bg">{badge}</span>}
+          {out ? (
+            <span className="rounded-full bg-white px-2 py-0.5 text-[11px] text-br-ink shadow-[inset_0_0_0_1px_#111]">{t.home.soldOut}</span>
+          ) : (
+            badge && <span className="rounded-full bg-br-ink px-2 py-0.5 text-[11px] text-br-bg">{badge}</span>
+          )}
+          {sale > 0 && !out && <span className="rounded-full bg-[#B3261E] px-2 py-0.5 text-[11px] text-white">−{sale} %</span>}
           {hasBack && <span className="rounded-full bg-white/85 px-2 py-0.5 text-[11px] text-br-mute max-md:hidden opacity-0 transition-opacity group-hover/card:opacity-100">{t.product.view.back}</span>}
         </div>
         {/* Quick add */}
@@ -67,9 +74,10 @@ function Card({ p, badge }: { p: Product; badge?: string }) {
                 key={sz}
                 type="button"
                 tabIndex={quick ? 0 : undefined}
+                disabled={soldOut(p.slug, color, sz)}
                 onClick={() => quickAdd(sz)}
                 aria-label={t.home.quickSize(sz, name)}
-                className={`min-h-8 min-w-9 rounded-full px-2 text-xs transition-colors ${added === sz ? "bg-br-ink text-br-bg" : "bg-[#EFEFEC] hover:bg-br-ink hover:text-br-bg"}`}
+                className={`min-h-8 min-w-9 rounded-full px-2 text-xs transition-colors disabled:bg-transparent disabled:text-[#B5B5B0] disabled:line-through ${added === sz ? "bg-br-ink text-br-bg" : "bg-[#EFEFEC] hover:bg-br-ink hover:text-br-bg"}`}
               >
                 {sz}
               </button>
@@ -83,7 +91,10 @@ function Card({ p, badge }: { p: Product; badge?: string }) {
           {p.colorInName ? p.name : name}
         </a>
         <span className="flex flex-col items-start gap-0.5 text-[#555] md:flex-row md:items-center md:justify-between md:gap-2">
-          {formatPrice(priceOf(p))}
+          <span>
+            {sale > 0 && basePriceOf(p) !== null && <s className="mr-1.5 text-br-mute">{formatPrice(basePriceOf(p))}</s>}
+            <span className={sale > 0 ? "text-[#B3261E]" : undefined}>{formatPrice(priceOf(p))}</span>
+          </span>
           {p.colors.length > 1 && (
             <span role="radiogroup" aria-label={t.home.colors(p.colors.length)} className="-ml-2 flex items-center md:-mr-1.5 md:ml-0">
               {p.colors.map((c) => (
@@ -152,7 +163,7 @@ function Chip({ on, onClick, children, count }: { on: boolean; onClick: () => vo
 type Sort = "new" | "az";
 
 export function Catalog() {
-  const { t } = useShop();
+  const { t, ver } = useShop();
   const [cat, setCat] = useState<Category | null>(null);
   const [brand, setBrand] = useState<string | null>(null);
   const [size, setSize] = useState<Size | null>(null);
@@ -174,7 +185,7 @@ export function Catalog() {
     const list = PRODUCTS.filter((p) => match(p));
     return sort === "az" ? [...list].sort((x, y) => x.name.localeCompare(y.name, "fr")) : [...list].sort((x, y) => Number(!!y.isNew) - Number(!!x.isNew));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cat, brand, size, sort]);
+  }, [cat, brand, size, sort, ver]);
   const extra = (brand ? 1 : 0) + (size ? 1 : 0);
   const any = cat || brand || size;
   const reset = () => {
@@ -327,8 +338,8 @@ export function FittingTeaser() {
 /** Instagram: square tiles from the product photos, link to the account (TODO in shop.ts: disabled until filled). */
 export function Instagram() {
   const { t } = useShop();
-  const url = isSet(INSTAGRAM_URL) ? INSTAGRAM_URL : null;
-  const handle = isSet(INSTAGRAM_HANDLE) ? INSTAGRAM_HANDLE : "";
+  const url = SITE.instagramUrl || null;
+  const handle = SITE.instagramHandle;
   const account = handle || shopName();
   return (
     <section id="instagram" className="mx-auto max-w-[1360px] pt-16 pb-14 md:px-10 md:pt-24" aria-labelledby="mg-insta">
@@ -370,9 +381,9 @@ function Avatar({ size = "sm" }: { size?: "sm" | "lg" }) {
   return (
     <span aria-hidden="true" className={`inline-grid shrink-0 rounded-full bg-[conic-gradient(from_200deg,#FEDA75,#FA7E1E,#D62976,#962FBF,#4F5BD5,#FEDA75)] ${box}`}>
       <span className="grid place-items-center overflow-hidden rounded-full border-2 border-white bg-white">
-        {isSet(SHOP_LOGO) ? (
+        {SITE.logo ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={SHOP_LOGO} alt="" className="w-[78%]" />
+          <img src={SITE.logo} alt="" className="w-[78%]" />
         ) : (
           <span className="font-br-logo text-[10px]">{shopName().slice(0, 3)}</span>
         )}

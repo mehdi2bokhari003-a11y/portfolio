@@ -1,0 +1,80 @@
+/* Admin of the private shop demo (/demos/magasin-admin) only, loaded by its layout.
+   Sober and practical: light grey page, white cards, black ink, the shop's heavy grotesque for titles. */
+@import "tailwindcss" source(none);
+@source "../../../../components/demos/magasin-admin";
+@source "./";
+
+@theme {
+  --color-ad-bg: #f4f4f2;
+  --color-ad-card: #ffffff;
+  --color-ad-ink: #111111;
+  --color-ad-mute: #6b6b68;
+  --color-ad-line: #e3e3df;
+  --color-ad-soft: #ececea;
+  --color-ad-good: #1e7b3a;
+  --color-ad-warn: #a15c00;
+  --color-ad-bad: #b3261e;
+  --color-ad-info: #1f4fa3;
+}
+@theme inline {
+  --font-ad-display: var(--font-archivo-ad), "Arial Black", sans-serif;
+  --font-ad-sans: var(--font-inter-ad), system-ui, sans-serif;
+}
+
+@layer base {
+  html,
+  body {
+    margin: 0;
+    background: var(--color-ad-bg);
+    color: var(--color-ad-ink);
+    font: 14px/1.5 var(--font-ad-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ad-ink);
+    outline-offset: 2px;
+  }
+  input,
+  select,
+  textarea,
+  button {
+    font: inherit;
+    color: inherit;
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: default;
+  }
+}
+
+.ad-scroll {
+  scrollbar-width: none;
+}
+.ad-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes ad-toast {
+  from {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.ad-toast {
+  animation: ad-toast 200ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

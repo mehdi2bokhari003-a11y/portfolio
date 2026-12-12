@@ -83,6 +83,12 @@ function Chips<T extends string>({ label, values, value, onChange }: { label: st
 }
 
 export function Fitting() {
+  const { t } = useShop();
+  if (!FITTING_TOPS.length || !FITTING_SHOES.length) return <p className="mx-auto max-w-[600px] px-5 py-24 text-center text-br-mute">{t.fitting.empty}</p>;
+  return <FittingRoom />;
+}
+
+function FittingRoom() {
   const { t, add } = useShop();
   const [sel, setSel] = useState(Math.min(2, FITTING_TOPS.length - 1));
   const [shoe, setShoe] = useState(0);
@@ -116,8 +122,8 @@ export function Fitting() {
     });
   }, []);
 
-  const top = FITTING_TOPS[sel];
-  const pair = FITTING_SHOES[shoe];
+  const top = FITTING_TOPS[Math.min(sel, FITTING_TOPS.length - 1)];
+  const pair = FITTING_SHOES[Math.min(shoe, FITTING_SHOES.length - 1)];
   const topP = productBySlug(top.slug)!;
   const pairP = productBySlug(pair.slug)!;
   const bottomInfo = BOTTOMS.find((b) => b.id === bottom)!;

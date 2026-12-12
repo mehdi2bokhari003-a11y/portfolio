@@ -7,7 +7,7 @@
 import { useState } from "react";
 import { BASE } from "@/lib/demos/magasin/url";
 import { Footer, Header } from "./Chrome";
-import { DesktopRack, MobileRack, PIECES } from "./Rack";
+import { DesktopRack, getPieces, MobileRack } from "./Rack";
 import { CategoryBand, Services, Story } from "./Editorial";
 import { Arrivals, Catalog, FittingTeaser, Instagram } from "./Sections";
 import { useShop } from "./Shop";
@@ -15,7 +15,7 @@ import { useShop } from "./Shop";
 export function Home() {
   const { t } = useShop();
   const [hover, setHover] = useState(-1);
-  const n = PIECES.length;
+  const n = getPieces().length;
 
   return (
     <div className="min-h-svh bg-br-bg-mobile md:bg-br-bg">

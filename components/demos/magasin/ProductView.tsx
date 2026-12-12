@@ -5,10 +5,11 @@
  * Front/back turn only when a back photo exists. Sizes S–XL (clothes) or 40–45 (shoes), "Add to bag".
  * Shareable URL: /demos/magasin/produit/<slug>?couleur=<c> (kept in sync with replaceState).
  */
-import { useRef, useState } from "react";
-import { COLORS, type ColorId, displayName, priceOf, PRODUCTS, type Product, type Size } from "@/lib/demos/magasin/catalog";
+import { useEffect, useRef, useState } from "react";
+import { basePriceOf, COLORS, type ColorId, displayName, priceOf, PRODUCTS, type Product, SALES, type Size, stockOf } from "@/lib/demos/magasin/catalog";
 import { defaultSize } from "@/lib/demos/magasin/cart";
 import { useColorTransition } from "@/lib/demos/magasin/colorTransition";
+import { update } from "@/lib/demos/magasin/store";
 import { formatPrice, productHref } from "@/lib/demos/magasin/url";
 import { BagIcon, Rail } from "./Chrome";
 import { ProductImage } from "./ProductImage";
@@ -26,8 +27,20 @@ export function ProductView({ product: p, initialColor }: { product: Product; in
   const drag = useRef<number | null>(null);
   const dragged = useRef(false);
 
+  // One view per visit (admin dashboard "les plus vues")
+  useEffect(() => {
+    try {
+      update((d) => {
+        d.views[p.slug] = (d.views[p.slug] ?? 0) + 1;
+      });
+    } catch {}
+  }, [p.slug]);
+
   const name = displayName(p, color);
-  const index = PRODUCTS.indexOf(p);
+  const left = stockOf(p.slug, color, size);
+  const out = left === 0;
+  const sale = SALES[p.slug] ?? 0;
+  const index = Math.max(0, PRODUCTS.findIndex((x) => x.slug === p.slug));
   const next = PRODUCTS[(index + 1) % PRODUCTS.length];
   const nextColor = next.colors[0];
   const nextName = displayName(next, nextColor);
@@ -51,7 +64,7 @@ export function ProductView({ product: p, initialColor }: { product: Product; in
   };
 
   const addToBag = () => {
-    if (phase !== "idle") return;
+    if (phase !== "idle" || out) return;
     setPhase("adding");
     window.setTimeout(
       () => {
@@ -79,7 +92,11 @@ export function ProductView({ product: p, initialColor }: { product: Product; in
               {p.brand && <span className="ml-2 tracking-[0.12em] text-br-ink uppercase">· {p.brand}</span>}
             </p>
             <h1 className="m-0 font-br-logo text-[34px] leading-[0.95] font-normal tracking-[-0.025em] uppercase md:text-[48px]">{name}</h1>
-            <p className="m-0 mt-2.5 text-base">{formatPrice(priceOf(p))}</p>
+            <p className="m-0 mt-2.5 text-base">
+              {sale > 0 && basePriceOf(p) !== null && <s className="mr-2 text-br-mute">{formatPrice(basePriceOf(p))}</s>}
+              <span className={sale > 0 ? "text-[#B3261E]" : undefined}>{formatPrice(priceOf(p))}</span>
+              {sale > 0 && <span className="ml-2 rounded-full bg-[#B3261E] px-2 py-0.5 align-middle text-[11px] text-white">−{sale} %</span>}
+            </p>
           </div>
           {hasBack && (
             <button type="button" onClick={turn} className="flex min-h-11 items-center gap-2 self-start text-xs text-br-mute">
@@ -96,14 +113,16 @@ export function ProductView({ product: p, initialColor }: { product: Product; in
             <div role="radiogroup" aria-label={shoes ? t.product.shoeSize : t.product.size} className="grid rounded-full bg-[#EFEFEC] p-1" style={{ gridTemplateColumns: `repeat(${p.sizes.length}, minmax(0, 1fr))` }}>
               {p.sizes.map((s) => {
                 const on = s === size;
+                const none = stockOf(p.slug, color, s) === 0;
                 return (
                   <button
                     key={s}
                     type="button"
                     role="radio"
                     aria-checked={on}
+                    aria-label={none ? `${s}, ${t.product.sizeOut}` : undefined}
                     onClick={() => setSize(s)}
-                    className={`relative min-h-11 rounded-full text-[13px] font-medium transition-colors ${on ? "bg-br-ink text-br-bg" : "text-[#555] hover:text-br-ink"}`}
+                    className={`relative min-h-11 rounded-full text-[13px] font-medium transition-colors ${on ? "bg-br-ink text-br-bg" : none ? "text-[#B5B5B0] line-through" : "text-[#555] hover:text-br-ink"}`}
                   >
                     {s}
                   </button>
@@ -111,17 +130,19 @@ export function ProductView({ product: p, initialColor }: { product: Product; in
               })}
             </div>
           </div>
+          {left !== null && left > 0 && left <= 2 && <p className="m-0 -mt-2 text-xs text-[#B3261E]">{t.product.lastOnes(left)}</p>}
           <button
             type="button"
             onClick={addToBag}
+            disabled={out}
             aria-live="polite"
-            className="relative flex min-h-[52px] items-center justify-center gap-2 overflow-hidden rounded-full bg-br-ink text-sm font-medium text-br-bg shadow-[0_10px_24px_rgba(0,0,0,.18)] max-md:sticky max-md:bottom-12 max-md:z-10 md:shadow-none"
+            className="relative flex min-h-[52px] items-center justify-center gap-2 overflow-hidden rounded-full bg-br-ink text-sm font-medium text-br-bg shadow-[0_10px_24px_rgba(0,0,0,.18)] max-md:sticky max-md:bottom-12 max-md:z-10 disabled:bg-[#9A9A96] md:shadow-none"
           >
             {phase === "adding" && <span className="br-fill absolute inset-y-0 left-0 bg-[#3A3A3A]" />}
             <span className="relative">
               <BagIcon size={16} />
             </span>
-            <span className="relative">{phase === "adding" ? t.product.adding : phase === "added" ? t.product.added : t.product.add}</span>
+            <span className="relative">{out ? t.product.soldOut : phase === "adding" ? t.product.adding : phase === "added" ? t.product.added : t.product.add}</span>
           </button>
           <p className="m-0 text-xs leading-relaxed text-br-mute">
             {p.description} {t.product.delivery}

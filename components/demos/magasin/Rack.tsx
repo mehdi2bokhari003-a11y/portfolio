@@ -19,7 +19,11 @@ import { Hook, KraftTag, Rail } from "./Chrome";
 import { ProductImage } from "./ProductImage";
 import { useShop } from "./Shop";
 
-export const PIECES = RACK.map((r) => ({ ...r, product: productBySlug(r.slug)! }));
+/** The live rack (admin "Accueil"), read at render time. */
+export const getPieces = () => RACK.flatMap((r) => {
+  const product = productBySlug(r.slug);
+  return product ? [{ ...r, product }] : [];
+});
 const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 type Props = { hover: number; setHover: (i: number) => void };
@@ -52,6 +56,7 @@ function useOpen() {
 
 export function DesktopRack({ hover, setHover }: Props) {
   const { t } = useShop();
+  const PIECES = getPieces();
   const [active, setActive] = useState(0);
   const refs = useRef<(HTMLAnchorElement | null)[]>([]);
   const { swing, open } = useOpen();
@@ -133,6 +138,7 @@ export function DesktopRack({ hover, setHover }: Props) {
 
 export function MobileRack() {
   const { t } = useShop();
+  const PIECES = getPieces();
   const scroller = useRef<HTMLDivElement>(null);
   const [center, setCenter] = useState(1);
   const [tilt, setTilt] = useState(0);
@@ -204,7 +210,8 @@ export function MobileRack() {
     };
   }, [measure]);
 
-  const p = PIECES[center];
+  const p = PIECES[Math.min(center, PIECES.length - 1)];
+  if (!p) return null;
 
   return (
     <div className="md:hidden">

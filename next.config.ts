@@ -11,7 +11,12 @@ const nextConfig: NextConfig = {
   // (npm run export:portfolio there): its folder URL serves its index.html.
   // Private customer proposal (branch demo-magasin): never indexed
   async headers() {
-    return [{ source: "/demos/magasin/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }] }];
+    const noindex = [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }];
+    return [
+      { source: "/demos/magasin/:path*", headers: noindex },
+      // Its admin (separate site, demo data kept in the browser)
+      { source: "/demos/magasin-admin/:path*", headers: noindex },
+    ];
   },
   async rewrites() {
     return [

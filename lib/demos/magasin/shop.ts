@@ -52,7 +52,28 @@ export const SHIPPING_FEES: Record<"tanger" | "tetouan" | "rabat" | "casablanca"
 };
 
 // ─── Dérivés (rien à modifier ci-dessous) ───────────────────────────────────
-export const shopName = () => (isSet(SHOP_NAME) ? SHOP_NAME : SHOP_NAME_FALLBACK);
+/**
+ * Live site info: starts from the values above, then the admin (/demos/magasin-admin) overwrites it
+ * in place (live.ts). "" = not filled in.
+ */
+export const SITE = {
+  name: isSet(SHOP_NAME) ? SHOP_NAME : "",
+  logo: isSet(SHOP_LOGO) ? SHOP_LOGO : "",
+  whatsapp: isSet(WHATSAPP_NUMBER) ? WHATSAPP_NUMBER : "",
+  instagramUrl: isSet(INSTAGRAM_URL) ? INSTAGRAM_URL : "",
+  instagramHandle: isSet(INSTAGRAM_HANDLE) ? INSTAGRAM_HANDLE : "",
+  phone: "",
+  address: "",
+  hours: "",
+  storyPhoto: "/demos/magasin/insta/cap07.webp",
+  categoryPhotos: {
+    hoodies: "/demos/magasin/insta/cap01.webp",
+    "t-shirts": "/demos/magasin/insta/cap10.webp",
+    sneakers: "/demos/magasin/insta/cap17.webp",
+  } as Record<string, string>,
+};
+
+export const shopName = () => SITE.name || SHOP_NAME_FALLBACK;
 
 export const whatsappUrl = (text: string) =>
-  isSet(WHATSAPP_NUMBER) ? `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}` : `https://wa.me/?text=${encodeURIComponent(text)}`;
+  SITE.whatsapp ? `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(text)}` : `https://wa.me/?text=${encodeURIComponent(text)}`;

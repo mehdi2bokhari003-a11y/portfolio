@@ -4,17 +4,20 @@
  * grotesque like the BMH logo, square buttons): categories band, story with a photo, services strip.
  */
 import { CATEGORIES, CATEGORY_LABEL, type Category, PRODUCTS } from "@/lib/demos/magasin/catalog";
+import { SITE } from "@/lib/demos/magasin/shop";
 import { useShop } from "./Shop";
 
 /** Asks the catalogue to show one category (it listens), then scrolls to it. */
 export const CATEGORY_EVENT = "mg:category";
 const showCategory = (c: Category) => window.dispatchEvent(new CustomEvent<Category>(CATEGORY_EVENT, { detail: c }));
 
-const CATEGORY_PHOTO: Record<Category, string> = {
-  hoodies: "/demos/magasin/insta/cap01.webp",
-  "t-shirts": "/demos/magasin/insta/cap10.webp",
-  sneakers: "/demos/magasin/insta/cap17.webp",
-};
+/** Photo of a category tile: chosen in the admin, else the first product photo. */
+function categoryPhoto(c: Category) {
+  if (SITE.categoryPhotos[c]) return SITE.categoryPhotos[c];
+  const p = PRODUCTS.find((x) => x.category === c);
+  const f = p && p.photos[p.colors[0]]?.front;
+  return !f ? "" : f.startsWith("data:") ? f : `/demos/magasin/products/${f}-600.webp`;
+}
 
 export function CategoryBand() {
   const { t } = useShop();
@@ -32,7 +35,7 @@ export function CategoryBand() {
             >
               <span className="block size-24 shrink-0 overflow-hidden bg-[#222] md:size-32">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={CATEGORY_PHOTO[c]} alt="" loading="lazy" className="size-full object-cover grayscale transition-[transform,filter] duration-500 group-hover:scale-105 group-hover:grayscale-0" />
+                <img src={categoryPhoto(c)} alt="" loading="lazy" className="size-full object-cover grayscale transition-[transform,filter] duration-500 group-hover:scale-105 group-hover:grayscale-0" />
               </span>
               <span className="flex flex-col gap-2">
                 <span className="font-br-logo text-xl tracking-[-0.01em] uppercase md:text-2xl">{CATEGORY_LABEL[c]}</span>
@@ -66,7 +69,7 @@ export function Story() {
         </div>
         <div className="relative h-[420px] overflow-hidden md:h-[560px]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/demos/magasin/insta/cap07.webp" alt="" loading="lazy" className="absolute inset-0 size-full object-cover object-[50%_40%]" />
+          <img src={SITE.storyPhoto || "/demos/magasin/insta/cap07.webp"} alt="" loading="lazy" className="absolute inset-0 size-full object-cover object-[50%_40%]" />
           <span aria-hidden="true" className="absolute right-4 bottom-4 font-br-logo text-[11px] tracking-[0.2em] text-white uppercase">Tanger · MA</span>
         </div>
       </div>

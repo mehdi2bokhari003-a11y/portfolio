@@ -2,14 +2,16 @@
 /**
  * Bag drawer (native modal <dialog>: focus stays inside, Escape closes).
  * 1. Bag: pieces, colour, size, quantity, subtotal ("Prix sur demande" lines are confirmed on WhatsApp).
- * 2. Delivery: cash on delivery only; name, phone, city, address → opens WhatsApp, pre-filled,
- *    to the shop's number (shop.ts). Nothing is stored or sent anywhere else.
+ * 2. Delivery: cash on delivery only; name, phone, city, address, promo code → opens WhatsApp,
+ *    pre-filled, to the shop's number, and records the order for the admin (store.ts: this browser
+ *    in the demo, a real database later).
  * 3. Confirmation.
  */
 import { useEffect, useRef, useState } from "react";
 import { CITIES, CITY_LABEL, type City, COLORS, displayName, priceOf, productBySlug, shippingFee } from "@/lib/demos/magasin/catalog";
 import { MAX_QTY, subtotal } from "@/lib/demos/magasin/cart";
 import { whatsappUrl } from "@/lib/demos/magasin/shop";
+import { findPromo, load, type Promo, promoDiscount, update, uid } from "@/lib/demos/magasin/store";
 import { formatDH, formatPrice } from "@/lib/demos/magasin/url";
 import { ProductImage } from "./ProductImage";
 import { useShop } from "./Shop";
@@ -22,6 +24,9 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
   const [step, setStep] = useState<Step>("cart");
   const [city, setCity] = useState<City>("tanger");
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [code, setCode] = useState("");
+  const [promo, setPromo] = useState<Promo | null>(null);
+  const [promoMsg, setPromoMsg] = useState("");
 
   useEffect(() => {
     const d = dialog.current;
@@ -30,9 +35,16 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
     if (!open && d.open) d.close();
   }, [open]);
 
-  const { sum, complete } = subtotal(lines);
+  const { sum: gross, complete } = subtotal(lines);
+  const discount = promo ? promoDiscount(load(), promo, lines.map((l) => ({ slug: l.slug, qty: l.qty, unit: priceOf(productBySlug(l.slug)!) }))) : 0;
+  const sum = Math.max(0, gross - discount);
   const ship = shippingFee(city);
-  const subText = complete ? formatDH(sum) : sum > 0 ? t.cart.partial(formatDH(sum)) : t.cart.onRequest;
+  const applyCode = () => {
+    const p = findPromo(load(), code);
+    setPromo(p);
+    setPromoMsg(p ? t.checkout.promoOk(p.code, p.pct) : t.checkout.promoBad);
+  };
+  const subText = complete ? formatDH(gross) : gross > 0 ? t.cart.partial(formatDH(gross)) : t.cart.onRequest;
   const shipText = ship === null ? t.cart.toConfirm : ship === 0 ? t.cart.free : formatDH(ship);
   const totalText = (withShip: boolean) => (!complete || (withShip && ship === null) ? t.cart.onRequest : formatDH(sum + (withShip ? (ship ?? 0) : 0)));
 
@@ -60,7 +72,32 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
         return `• ${l.qty} × ${displayName(p, l.color)} — ${COLORS[l.color].fr}, taille ${l.size} — ${price === null ? "prix sur demande" : formatDH(price * l.qty)}`;
       })
       .join("\n");
+    // Recorded for the admin ("Commandes"), then sent by the customer on WhatsApp
+    let number = 0;
+    try {
+      update((d) => {
+        number = d.nextOrder++;
+        d.orders.unshift({
+          id: uid(),
+          number,
+          at: new Date().toISOString(),
+          channel: "site",
+          status: "nouvelle",
+          customer: { name: v("name"), phone: v("phone"), city, address: v("address") },
+          lines: lines.map((l) => {
+            const p = productBySlug(l.slug)!;
+            return { slug: l.slug, color: l.color, size: l.size, qty: l.qty, unit: priceOf(p), label: displayName(p, l.color) };
+          }),
+          shipping: ship,
+          discount,
+          code: promo?.code,
+          stockOut: false,
+        });
+      });
+    } catch {}
     const text = t.checkout.message({
+      number,
+      promo: promo && discount > 0 ? `\n${t.checkout.discount} (${promo.code}) : −${formatDH(discount)}` : "",
       lines: list,
       sub: subText,
       ship: shipText,
@@ -196,6 +233,34 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                       )}
                     </label>
                   </fieldset>
+                  <div>
+                    <label htmlFor="br-promo" className="text-[13px] text-br-mute">
+                      {t.checkout.promo}
+                    </label>
+                    <div className="mt-1 flex gap-2">
+                      <input
+                        id="br-promo"
+                        value={code}
+                        onChange={(e) => setCode(e.target.value.toUpperCase())}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            e.preventDefault();
+                            applyCode();
+                          }
+                        }}
+                        autoComplete="off"
+                        className={`${field} mt-0 uppercase`}
+                      />
+                      <button type="button" onClick={applyCode} className="min-h-11 shrink-0 rounded-md border border-br-ink px-4 text-[13px]">
+                        {t.checkout.promoApply}
+                      </button>
+                    </div>
+                    {promoMsg && (
+                      <p className={`m-0 mt-1 text-xs ${promo ? "text-[#1E7B3A]" : "text-[#B3261E]"}`} aria-live="polite">
+                        {promoMsg}
+                      </p>
+                    )}
+                  </div>
                   <p className="m-0 text-xs text-br-mute">{t.checkout.note}</p>
                 </form>
               )}
@@ -207,6 +272,14 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                   <dt>{t.cart.subtotal}</dt>
                   <dd className="m-0 text-right tabular-nums">{subText}</dd>
                 </div>
+                {discount > 0 && (
+                  <div className="flex justify-between text-[#1E7B3A]">
+                    <dt>
+                      {t.checkout.discount} · {promo?.code}
+                    </dt>
+                    <dd className="m-0 tabular-nums">−{formatDH(discount)}</dd>
+                  </div>
+                )}
                 {step === "checkout" && (
                   <div className="flex justify-between">
                     <dt>

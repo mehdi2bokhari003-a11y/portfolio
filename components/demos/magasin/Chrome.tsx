@@ -2,7 +2,7 @@
 /** Shared chrome of the shop demo: banner, header (bag), rail, kraft price tag, footer. */
 import Link from "next/link";
 import { BASE } from "@/lib/demos/magasin/url";
-import { INSTAGRAM_URL, isSet, SHOP_LOGO, shopName } from "@/lib/demos/magasin/shop";
+import { shopName, SITE } from "@/lib/demos/magasin/shop";
 import { useShop } from "./Shop";
 
 export function BagIcon({ size = 19 }: { size?: number }) {
@@ -37,9 +37,9 @@ export function Logo({ size = "text-[20px] md:text-[26px]" }: { size?: string })
   const { t } = useShop();
   return (
     <a href={BASE} aria-label={t.nav.home} className={`inline-flex min-h-11 items-center font-br-logo tracking-[-0.02em] text-br-ink no-underline ${size}`}>
-      {isSet(SHOP_LOGO) ? (
+      {SITE.logo ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={SHOP_LOGO} alt={shopName()} className="h-10 w-auto md:h-12" />
+        <img src={SITE.logo} alt={shopName()} className="h-10 w-auto md:h-12" />
       ) : (
         shopName()
       )}
@@ -148,18 +148,29 @@ export function Footer() {
   const name = shopName();
   return (
     <footer className="mx-auto max-w-[1360px] px-5 pb-16 md:px-10">
-      {isSet(SHOP_LOGO) ? (
+      {SITE.logo ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={SHOP_LOGO} alt="" aria-hidden="true" className="mx-auto block w-[min(86vw,760px)] select-none" />
+        <img src={SITE.logo} alt="" aria-hidden="true" className="mx-auto block w-[min(86vw,760px)] select-none" />
       ) : (
         <div aria-hidden="true" className="text-center font-br-logo text-[clamp(44px,11vw,170px)] leading-[0.85] tracking-[-0.05em] break-words text-br-ink uppercase select-none">
           {name}
         </div>
       )}
+      {(SITE.address || SITE.hours || SITE.phone) && (
+        <div className="mt-8 grid gap-1 text-center text-xs leading-relaxed text-br-ink md:text-[13px]">
+          {SITE.address && <p className="m-0">{SITE.address}</p>}
+          {SITE.hours && <p className="m-0 text-br-mute">{SITE.hours}</p>}
+          {SITE.phone && (
+            <a href={`tel:${SITE.phone.replace(/[^0-9+]/g, "")}`} className="mx-auto">
+              {SITE.phone}
+            </a>
+          )}
+        </div>
+      )}
       <div className="mt-6 flex flex-wrap justify-between gap-4 text-xs text-br-mute">
         <span>{t.footer.rights}</span>
-        {isSet(INSTAGRAM_URL) && (
-          <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="text-br-ink">
+        {SITE.instagramUrl && (
+          <a href={SITE.instagramUrl} target="_blank" rel="noopener noreferrer" className="text-br-ink">
             Instagram
           </a>
         )}
