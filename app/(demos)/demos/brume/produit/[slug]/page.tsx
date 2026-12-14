@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { ProductPage } from "@/components/demos/brume/ProductPage";
 import { displayName, PRODUCTS, productBySlug } from "@/lib/demos/brume/catalog";
-import { DICTS } from "@/lib/demos/brume/i18n";
+import { T } from "@/lib/demos/brume/i18n";
 import { colorFromParam } from "@/lib/demos/brume/url";
 
 type Params = { params: Promise<{ slug: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -13,17 +13,22 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params, searchParams }: Params): Promise<Metadata> {
   const p = productBySlug((await params).slug);
-  if (!p) return {};
+  if (!p) return { title: T.meta.title, robots: { index: false, follow: false } };
   const color = colorFromParam(p, (await searchParams).couleur);
-  return { title: DICTS.fr.meta.product(displayName(p, color, "fr")), robots: { index: false, follow: false } };
+  return { title: T.meta.product(displayName(p, color)) };
 }
 
 export const viewport: Viewport = { themeColor: "#FAFAF8" };
 
-/** The colour comes from ?couleur= (rendered on the server, so the first paint shows the right one). */
+/**
+ * The colour comes from ?couleur= (rendered on the server, so the first paint shows the right one).
+ * Unknown slug: maybe a piece added in the admin (kept in the browser), resolved by ProductPage.
+ */
 export default async function Page({ params, searchParams }: Params) {
-  const p = productBySlug((await params).slug);
-  if (!p) notFound();
+  const slug = decodeURIComponent((await params).slug);
+  if (!/^[a-z0-9-]{1,80}$/.test(slug)) notFound();
+  const p = productBySlug(slug);
+  if (!p) return <ProductPage slug={slug} color={null} />;
   const color = colorFromParam(p, (await searchParams).couleur);
   return <ProductPage slug={p.slug} color={color} />;
 }

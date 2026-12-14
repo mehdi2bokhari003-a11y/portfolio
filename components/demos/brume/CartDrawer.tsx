@@ -1,27 +1,32 @@
 "use client";
 /**
  * Bag drawer (native modal <dialog>: focus stays inside, Escape closes).
- * 1. Bag: pieces, colour, size, quantity (capped by stock), subtotal, free-delivery bar.
- * 2. Delivery: city (sample fees), cash on delivery only; name, phone, city, address →
- *    opens WhatsApp with the pre-filled order. Nothing is stored or sent anywhere else.
- * 3. Demo confirmation.
+ * 1. Bag: pieces, colour, size, quantity, subtotal ("Prix sur demande" lines are confirmed on WhatsApp).
+ * 2. Delivery: cash on delivery only; name, phone, city, address, promo code → opens WhatsApp,
+ *    pre-filled, to the shop's number, and records the order for the admin (store.ts: this browser
+ *    in the demo, a real database later).
+ * 3. Confirmation.
  */
 import { useEffect, useRef, useState } from "react";
-import { CITIES, type City, COLORS, displayName, FREE_SHIPPING_FROM, productBySlug } from "@/lib/demos/brume/catalog";
-import { remainingForFree, shipping, stockOf, subtotal } from "@/lib/demos/brume/cart";
-import { whatsappUrl } from "@/lib/demos/brume/site";
-import { formatDH } from "@/lib/demos/brume/url";
-import { GarmentVisual } from "./Garment";
+import { CITIES, CITY_LABEL, type City, COLORS, displayName, priceOf, productBySlug, shippingFee } from "@/lib/demos/brume/catalog";
+import { MAX_QTY, subtotal } from "@/lib/demos/brume/cart";
+import { whatsappUrl } from "@/lib/demos/brume/shop";
+import { findPromo, load, type Promo, promoDiscount, update, uid } from "@/lib/demos/brume/store";
+import { formatDH, formatPrice } from "@/lib/demos/brume/url";
+import { ProductImage } from "./ProductImage";
 import { useShop } from "./Shop";
 
 type Step = "cart" | "checkout" | "done";
 
 export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { t, lang, lines, setQty, clear, attract } = useShop();
+  const { t, lines, setQty, clear } = useShop();
   const dialog = useRef<HTMLDialogElement>(null);
   const [step, setStep] = useState<Step>("cart");
   const [city, setCity] = useState<City>("tanger");
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [code, setCode] = useState("");
+  const [promo, setPromo] = useState<Promo | null>(null);
+  const [promoMsg, setPromoMsg] = useState("");
 
   useEffect(() => {
     const d = dialog.current;
@@ -30,10 +35,18 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
     if (!open && d.open) d.close();
   }, [open]);
 
-  const money = (v: number) => formatDH(v, t.locale);
-  const sub = subtotal(lines);
-  const ship = shipping(city, sub);
-  const left = remainingForFree(sub);
+  const { sum: gross, complete } = subtotal(lines);
+  const discount = promo ? promoDiscount(load(), promo, lines.map((l) => ({ slug: l.slug, qty: l.qty, unit: priceOf(productBySlug(l.slug)!) }))) : 0;
+  const sum = Math.max(0, gross - discount);
+  const ship = shippingFee(city);
+  const applyCode = () => {
+    const p = findPromo(load(), code);
+    setPromo(p);
+    setPromoMsg(p ? t.checkout.promoOk(p.code, p.pct) : t.checkout.promoBad);
+  };
+  const subText = complete ? formatDH(gross) : gross > 0 ? t.cart.partial(formatDH(gross)) : t.cart.onRequest;
+  const shipText = ship === null ? t.cart.toConfirm : ship === 0 ? t.cart.free : formatDH(ship);
+  const totalText = (withShip: boolean) => (!complete || (withShip && ship === null) ? t.cart.onRequest : formatDH(sum + (withShip ? (ship ?? 0) : 0)));
 
   const close = () => {
     onClose();
@@ -42,7 +55,6 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
 
   const send = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (attract) return;
     const f = new FormData(e.currentTarget);
     const v = (k: string) => String(f.get(k) ?? "").trim();
     const errs: Record<string, string> = {};
@@ -56,17 +68,43 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
     const list = lines
       .map((l) => {
         const p = productBySlug(l.slug)!;
-        return `• ${l.qty} × ${displayName(p, l.color, lang)} — ${COLORS[l.color][lang]}, ${t.size[l.size]} — ${money(p.price * l.qty)}`;
+        const price = priceOf(p);
+        return `• ${l.qty} × ${displayName(p, l.color)} — ${COLORS[l.color].fr}, taille ${l.size} — ${price === null ? "prix sur demande" : formatDH(price * l.qty)}`;
       })
       .join("\n");
+    // Recorded for the admin ("Commandes"), then sent by the customer on WhatsApp
+    let number = 0;
+    try {
+      update((d) => {
+        number = d.nextOrder++;
+        d.orders.unshift({
+          id: uid(),
+          number,
+          at: new Date().toISOString(),
+          channel: "site",
+          status: "nouvelle",
+          customer: { name: v("name"), phone: v("phone"), city, address: v("address") },
+          lines: lines.map((l) => {
+            const p = productBySlug(l.slug)!;
+            return { slug: l.slug, color: l.color, size: l.size, qty: l.qty, unit: priceOf(p), label: displayName(p, l.color) };
+          }),
+          shipping: ship,
+          discount,
+          code: promo?.code,
+          stockOut: false,
+        });
+      });
+    } catch {}
     const text = t.checkout.message({
+      number,
+      promo: promo && discount > 0 ? `\n${t.checkout.discount} (${promo.code}) : −${formatDH(discount)}` : "",
       lines: list,
-      sub: money(sub),
-      ship: ship === 0 ? t.cart.free : money(ship),
-      total: money(sub + ship),
+      sub: subText,
+      ship: shipText,
+      total: totalText(true),
       name: v("name"),
       phone: v("phone"),
-      city: t.city[city],
+      city: CITY_LABEL[city],
       address: v("address"),
     });
     window.open(whatsappUrl(text), "_blank", "noopener,noreferrer");
@@ -81,11 +119,11 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
       ref={dialog}
       aria-labelledby="br-cart-title"
       onClose={close}
-      className="m-0 ml-auto h-dvh max-h-none w-full max-w-[440px] bg-br-bg p-0 text-br-ink backdrop:bg-black/35"
+      className="z-40 m-0 ml-auto h-dvh max-h-none w-full max-w-[440px] bg-br-bg p-0 pb-8 text-br-ink backdrop:bg-black/35"
     >
       <div className="flex h-full flex-col">
         <div className="flex items-center justify-between border-b border-br-line px-5 py-2">
-          <h2 id="br-cart-title" className="m-0 font-br-serif text-3xl font-normal">
+          <h2 id="br-cart-title" className="m-0 font-br-logo text-2xl font-normal tracking-[-0.02em] uppercase">
             {step === "checkout" ? t.checkout.title : step === "done" ? t.checkout.doneTitle : t.cart.title}
           </h2>
           <button type="button" onClick={close} aria-label={t.cart.close} className="grid size-11 place-items-center rounded-full hover:bg-br-card">
@@ -108,29 +146,22 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
         ) : (
           <>
             <div className="flex-1 overflow-y-auto px-5 py-4">
-              {/* Free delivery bar */}
-              <div className="mb-4">
-                <p className="m-0 text-xs text-br-mute">{left > 0 ? t.cart.remaining(money(left)) : t.cart.freeReached}</p>
-                <div className="mt-2 h-0.5 bg-br-line">
-                  <div className="h-0.5 bg-br-ink transition-[width] duration-300" style={{ width: `${Math.min(100, (sub / FREE_SHIPPING_FROM) * 100)}%` }} />
-                </div>
-              </div>
-
               {step === "cart" ? (
                 <ul className="m-0 grid list-none gap-3 p-0">
                   {lines.map((l) => {
                     const p = productBySlug(l.slug)!;
-                    const name = displayName(p, l.color, lang);
+                    const name = displayName(p, l.color);
+                    const price = priceOf(p);
                     const key = { slug: l.slug, color: l.color, size: l.size };
                     return (
                       <li key={`${l.slug}-${l.color}-${l.size}`} className="flex gap-3 rounded-md bg-white p-3 shadow-[0_10px_24px_rgba(0,0,0,.05)]">
                         <div className="w-16 shrink-0 rounded bg-br-card p-1.5">
-                          <GarmentVisual slug={p.slug} colorId={l.color} kind={p.kind} zip={p.zip} color={COLORS[l.color].hex} hanger={false} label={name} sizes="64px" />
+                          <ProductImage slug={p.slug} color={l.color} label={name} sizes="64px" />
                         </div>
                         <div className="min-w-0 flex-1">
                           <p className="m-0 text-[13px]">{name}</p>
                           <p className="m-0 mt-0.5 text-xs text-br-mute">
-                            {COLORS[l.color][lang]} · {t.cart.size} {t.size[l.size]}
+                            {COLORS[l.color].fr} · {t.cart.size} {l.size}
                           </p>
                           <div className="mt-1 flex items-center justify-between">
                             <div className="flex items-center" role="group" aria-label={`${t.cart.qty} — ${name}`}>
@@ -143,14 +174,14 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                               <button
                                 type="button"
                                 onClick={() => setQty(key, l.qty + 1)}
-                                disabled={l.qty >= stockOf(p, l.size)}
+                                disabled={l.qty >= MAX_QTY}
                                 aria-label={t.cart.more}
                                 className="grid size-11 place-items-center rounded-full text-lg hover:bg-br-card disabled:opacity-30"
                               >
                                 +
                               </button>
                             </div>
-                            <span className="text-[13px] tabular-nums">{money(p.price * l.qty)}</span>
+                            <span className="text-right text-[13px] tabular-nums">{price === null ? formatPrice(null) : formatDH(price * l.qty)}</span>
                           </div>
                           <button type="button" onClick={() => setQty(key, 0)} className="inline-flex min-h-11 items-center text-xs text-br-mute underline underline-offset-2">
                             {t.cart.remove}
@@ -163,8 +194,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
               ) : (
                 <form id="br-checkout" noValidate onSubmit={send} className="grid gap-3">
                   <p className="m-0 rounded-md bg-br-card p-3 text-[13px]">{t.checkout.payment}</p>
-                  {/* Attract mode: nothing can be typed */}
-                  <fieldset disabled={attract} className="m-0 grid gap-3 border-0 p-0">
+                  <fieldset className="m-0 grid gap-3 border-0 p-0">
                     {(["name", "phone"] as const).map((k) => (
                       <label key={k} className="text-[13px] text-br-mute">
                         {t.checkout[k]}
@@ -188,7 +218,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                       <select value={city} onChange={(e) => setCity(e.target.value as City)} className={field}>
                         {CITIES.map((c) => (
                           <option key={c} value={c}>
-                            {t.city[c]}
+                            {CITY_LABEL[c]}
                           </option>
                         ))}
                       </select>
@@ -203,6 +233,34 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                       )}
                     </label>
                   </fieldset>
+                  <div>
+                    <label htmlFor="br-promo" className="text-[13px] text-br-mute">
+                      {t.checkout.promo}
+                    </label>
+                    <div className="mt-1 flex gap-2">
+                      <input
+                        id="br-promo"
+                        value={code}
+                        onChange={(e) => setCode(e.target.value.toUpperCase())}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            e.preventDefault();
+                            applyCode();
+                          }
+                        }}
+                        autoComplete="off"
+                        className={`${field} mt-0 uppercase`}
+                      />
+                      <button type="button" onClick={applyCode} className="min-h-11 shrink-0 rounded-md border border-br-ink px-4 text-[13px]">
+                        {t.checkout.promoApply}
+                      </button>
+                    </div>
+                    {promoMsg && (
+                      <p className={`m-0 mt-1 text-xs ${promo ? "text-[#1E7B3A]" : "text-[#B3261E]"}`} aria-live="polite">
+                        {promoMsg}
+                      </p>
+                    )}
+                  </div>
                   <p className="m-0 text-xs text-br-mute">{t.checkout.note}</p>
                 </form>
               )}
@@ -212,19 +270,27 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
               <dl className="m-0 grid gap-1 text-[13px]">
                 <div className="flex justify-between">
                   <dt>{t.cart.subtotal}</dt>
-                  <dd className="m-0 tabular-nums">{money(sub)}</dd>
+                  <dd className="m-0 text-right tabular-nums">{subText}</dd>
                 </div>
+                {discount > 0 && (
+                  <div className="flex justify-between text-[#1E7B3A]">
+                    <dt>
+                      {t.checkout.discount} · {promo?.code}
+                    </dt>
+                    <dd className="m-0 tabular-nums">−{formatDH(discount)}</dd>
+                  </div>
+                )}
                 {step === "checkout" && (
                   <div className="flex justify-between">
                     <dt>
-                      {t.cart.delivery} · {t.city[city]}
+                      {t.cart.delivery} · {CITY_LABEL[city]}
                     </dt>
-                    <dd className="m-0 tabular-nums">{ship === 0 ? t.cart.free : money(ship)}</dd>
+                    <dd className="m-0 tabular-nums">{shipText}</dd>
                   </div>
                 )}
                 <div className="flex justify-between text-base font-semibold">
                   <dt>{t.cart.total}</dt>
-                  <dd className="m-0 tabular-nums">{money(sub + (step === "checkout" ? ship : 0))}</dd>
+                  <dd className="m-0 text-right tabular-nums">{totalText(step === "checkout")}</dd>
                 </div>
               </dl>
               {step === "cart" ? (
@@ -233,7 +299,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                 </button>
               ) : (
                 <div className="mt-3 grid gap-2">
-                  <button type="submit" form="br-checkout" disabled={attract} className="br-attract-hide flex min-h-12 w-full items-center justify-center rounded-full bg-br-ink font-medium text-br-bg disabled:opacity-40">
+                  <button type="submit" form="br-checkout" className="flex min-h-12 w-full items-center justify-center rounded-full bg-br-ink font-medium text-br-bg disabled:opacity-40">
                     {t.checkout.send}
                   </button>
                   <button type="button" onClick={() => setStep("cart")} className="min-h-11 text-[13px] underline underline-offset-2">

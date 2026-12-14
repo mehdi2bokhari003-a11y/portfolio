@@ -12,4 +12,6 @@ export function colorFromParam(p: Pick<Product, "colors">, value: string | strin
   return v && (p.colors as string[]).includes(v) ? (v as ColorId) : p.colors[0];
 }
 
-export const formatDH = (v: number, locale = "fr-FR") => `${v.toLocaleString(locale)} DH`;
+export const formatDH = (v: number) => `${v.toLocaleString("fr-FR")} DH`;
+/** "590 DH", or "Prix sur demande" while the price is not filled in (shop.ts). */
+export const formatPrice = (v: number | null) => (v === null ? "Prix sur demande" : formatDH(v));

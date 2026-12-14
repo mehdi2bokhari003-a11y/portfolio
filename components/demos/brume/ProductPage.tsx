@@ -1,22 +1,34 @@
 "use client";
 /** /demos/brume/produit/<slug>: header (back to the rack, bag) + the product view. */
-import type { ColorId } from "@/lib/demos/brume/catalog";
-import { productBySlug } from "@/lib/demos/brume/catalog";
-import { BASE } from "@/lib/demos/brume/url";
+import { type ColorId, productBySlug } from "@/lib/demos/brume/catalog";
+import { BASE, colorFromParam } from "@/lib/demos/brume/url";
 import { SubHeader } from "./Chrome";
 import { ProductView } from "./ProductView";
 import { useShop } from "./Shop";
 
-export function ProductPage({ slug, color }: { slug: string; color: ColorId }) {
-  const { t } = useShop();
-  const product = productBySlug(slug)!;
+export function ProductPage({ slug, color }: { slug: string; color: ColorId | null }) {
+  const { t, ver } = useShop();
+  const product = productBySlug(slug);
+  // A piece added in the admin: its colour comes from the URL, read in the browser
+  const initial: ColorId | null = product ? (color && product.colors.includes(color) ? color : colorFromParam(product, typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("couleur"))) : null;
   return (
     <div className="min-h-svh bg-br-bg">
       <SubHeader back={{ href: BASE, label: t.product.back }} />
-      <ProductView product={product} initialColor={color} />
-      <p className="m-0 px-5 pb-6 text-center text-xs text-br-mute md:px-10">
-        {t.footer.rights} · {t.footer.credit} {t.footer.portfolio}
-      </p>
+      {product && initial ? (
+        // key: switching product resets the view (colour, size, side)
+        <ProductView key={slug} product={product} initialColor={initial} />
+      ) : (
+        <main className="mx-auto max-w-[600px] px-5 py-24 text-center">
+          {ver > 0 && (
+            <>
+              <p className="m-0 font-br-logo text-2xl uppercase">{t.product.missing}</p>
+              <a href={BASE} className="mt-6 inline-flex min-h-11 items-center text-[13px]">
+                ← {t.product.back}
+              </a>
+            </>
+          )}
+        </main>
+      )}
     </div>
   );
 }

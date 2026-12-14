@@ -7,13 +7,12 @@
     "check-todo": "node scripts/check-todo.mjs",
     "record-previews": "node --experimental-strip-types --no-warnings=ExperimentalWarning scripts/record-previews.ts",
     "a11y:mobile": "node --experimental-strip-types --no-warnings=ExperimentalWarning scripts/a11y-mobile.ts",
-    "prebuild": "node scripts/check-todo.mjs && node scripts/brume-photos.mjs",
+    "prebuild": "node scripts/check-todo.mjs",
     "build": "next build",
-    "build:preview": "node scripts/brume-photos.mjs && next build",
+    "build:preview": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "vitest run",
-    "predev": "node scripts/brume-photos.mjs"
+    "test": "vitest run"
   },
   "dependencies": {
     "@google/model-viewer": "^4.4.0",

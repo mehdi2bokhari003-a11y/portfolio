@@ -1,13 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Home } from "@/components/demos/brume/Home";
-import { DICTS } from "@/lib/demos/brume/i18n";
+import { T } from "@/lib/demos/brume/i18n";
 
-export const metadata: Metadata = {
-  title: DICTS.fr.meta.title,
-  description: "BRUME, marque de streetwear fictive à Tanger : le portant est le menu. Site de démonstration.",
-  robots: { index: false, follow: false },
-};
-
+export const metadata: Metadata = { title: T.meta.title, description: "Boutique streetwear fictive à Tanger : portant des best-sellers, cabine d'essayage, commande sur WhatsApp. Projet de démonstration." };
 export const viewport: Viewport = { themeColor: "#FAFAF8" };
 
 export default function Page() {

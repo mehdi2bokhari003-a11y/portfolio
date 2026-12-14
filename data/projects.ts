@@ -33,6 +33,8 @@ export type Project = {
   image: { src: string; alt: string; width: number; height: number } | Todo;
   /** Small caption on the visual (e.g. to state that data is fictitious). */
   note?: string;
+  /** Second link on the card (e.g. the demo's admin), opened in a new tab. */
+  extraLink?: { label: string; href: string };
 };
 
 /** Paths of the files written by scripts/record-previews.ts. */
@@ -114,22 +116,24 @@ export const projects: Project[] = [
   {
     slug: "fashion",
     type: "concept",
-    // Fictional streetwear brand (no "BRUME" streetwear brand found in Tangier)
+    // Fictional multi-brand shop (no "BRUME" streetwear shop found in Tangier). Garment photos:
+    // a real Tangier shop's pieces, used with its permission (its name and accounts are not shown).
     title: "BRUME",
     category: "Fashion e-commerce · Concept project",
     description:
-      "An online shop for a fictional streetwear brand from Tangier where the clothing rack is the menu: hover a piece, take it off the rack, switch its colour live, pick a size and order with cash on delivery.",
+      "An online shop and its admin for a fictional multi-brand streetwear store in Tangier: best-sellers on a clothing rack, a fitting room to build an outfit, and orders sent on WhatsApp. The owner runs prices, stock, orders and the till from a phone.",
     features: [
-      "Interactive clothing rack: 8 pieces that sway, grow and swing when picked",
-      "Live colour switching and front / back view on every piece",
-      "Size & fit selector with measurements and stock",
-      "Cash-on-delivery checkout sent on WhatsApp, with delivery fees by city",
-      "French / English",
+      "Best-sellers on an interactive clothing rack, product pages with colours and front / back view",
+      "Fitting room: pick a top, trousers and sneakers, turn the outfit around",
+      "Cash-on-delivery checkout on WhatsApp, promo codes, sold-out sizes",
+      "Admin: orders, stock by size, products and photos with background removal, till, promos",
+      "The shop follows the admin live (demo data kept in the browser)",
     ],
-    tags: ["Next.js", "TypeScript", "TailwindCSS", "SVG"],
-    image: { src: "/projects/brume.webp", alt: "BRUME website: a clothing rack of hoodies and jackets, each piece clickable", width: 1600, height: 1000 },
-    // A route of this portfolio: app/(demos)/demos/brume
+    tags: ["Next.js", "TypeScript", "TailwindCSS", "PWA"],
+    image: { src: "/projects/brume.webp", alt: "BRUME website: best-sellers hanging on a clothing rack, hoodies and t-shirts", width: 1600, height: 1000 },
+    // Routes of this portfolio: app/(demos)/demos/brume and app/(demos)/demos/brume-admin
     liveUrl: "/demos/brume",
-    preview: { kind: "live", url: "/demos/brume?attract=1&lang=en", poster: "/projects/brume.webp" },
+    extraLink: { label: "Open the admin", href: "/demos/brume-admin" },
+    preview: { kind: "live", url: "/demos/brume?attract=1", poster: "/projects/brume.webp" },
   },
 ];
