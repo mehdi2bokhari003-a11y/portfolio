@@ -17,7 +17,7 @@ const fr = {
   locale: "fr-FR",
   meta: { title: "StraitDrive — Location de voitures à Tanger" },
   banner: { text: "Concept project · StraitDrive est une agence fictive, données d'exemple", back: "← Portfolio" },
-  nav: { label: "StraitDrive", categories: "Catégories", cars: "Nos voitures", conditions: "Conditions", contact: "Contact", switchTo: "EN", switchLabel: "Switch to English", home: "StraitDrive, haut de page" },
+  nav: { label: "StraitDrive", cars: "Nos voitures", conditions: "Conditions", contact: "Contact", switchTo: "EN", switchLabel: "Switch to English", home: "StraitDrive, haut de page" },
   hero: {
     label: "Louer une voiture à Tanger",
     kicker: "Location de voitures · Tanger",
@@ -44,8 +44,6 @@ const fr = {
     ],
   },
   cats: {
-    kick: "Nos catégories",
-    title: "La voiture qu'il vous faut.",
     count: (n: number) => (n > 1 ? `${n} voitures` : `${n} voiture`),
     from: "dès",
   },
@@ -54,8 +52,8 @@ const fr = {
     specs: (gear: string, fuel: string, seats: number) => `${gear} · ${fuel} · ${seats} places`,
   },
   fleet: {
-    kick: "Toutes nos voitures",
-    title: "Choisissez, on vous la livre.",
+    kick: "Nos voitures",
+    title: "La voiture qu'il vous faut.",
     all: "Toutes",
     filter: "Catégorie",
     count: (n: number) => (n > 1 ? `${n} voitures` : `${n} voiture`),
@@ -179,7 +177,7 @@ const en: Dict = {
   locale: "en-US",
   meta: { title: "StraitDrive — Car rental in Tangier" },
   banner: { text: "Concept project · StraitDrive is a fictional company, sample data", back: "← Portfolio" },
-  nav: { label: "StraitDrive", categories: "Categories", cars: "Our cars", conditions: "Conditions", contact: "Contact", switchTo: "FR", switchLabel: "Passer en français", home: "StraitDrive, top of the page" },
+  nav: { label: "StraitDrive", cars: "Our cars", conditions: "Conditions", contact: "Contact", switchTo: "FR", switchLabel: "Passer en français", home: "StraitDrive, top of the page" },
   hero: {
     label: "Rent a car in Tangier",
     kicker: "Car rental · Tangier",
@@ -209,8 +207,6 @@ const en: Dict = {
     ],
   },
   cats: {
-    kick: "Our categories",
-    title: "The car you need.",
     count: (n: number) => (n > 1 ? `${n} cars` : `${n} car`),
     from: "from",
   },
@@ -219,8 +215,8 @@ const en: Dict = {
     specs: (gear: string, fuel: string, seats: number) => `${gear} · ${fuel} · ${seats} seats`,
   },
   fleet: {
-    kick: "All our cars",
-    title: "Pick one, we deliver it.",
+    kick: "Our cars",
+    title: "The car you need.",
     all: "All",
     filter: "Category",
     count: (n: number) => (n > 1 ? `${n} cars` : `${n} car`),

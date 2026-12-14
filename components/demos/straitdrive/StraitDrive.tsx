@@ -2,13 +2,13 @@
 /**
  * StraitDrive — fictitious car rental agency in Tangier (portfolio live demo).
  *
- * A photo hero that follows the pick-up time, the agency's guarantees, the categories in photos,
- * all the cars in a list, then how it works, conditions, contact.
+ * A photo hero that follows the pick-up time, the agency's guarantees, the cars (the categories
+ * in photos filter the list), then how it works, conditions, contact.
  * Booking (calendar, live price, WhatsApp message) opens in a sheet, filled in from the hero
  * form. 3D models load only when their sheet opens.
  *
  * ?voiture=<slug> opens the booking of that car. ?attract=1 (portfolio card preview) plays a
- * ~14 s scene in a loop: the 4 photos of the day, the categories, then the prestige cars; nothing
+ * ~16 s scene in a loop: the 4 photos of the day, then the cars filtered by SUV, then prestige; nothing
  * can be submitted, the URL never changes, and it pauses while the tab is hidden.
  */
 import dynamic from "next/dynamic";
@@ -19,8 +19,9 @@ import { formatDH } from "@/lib/demos/straitdrive/pricing";
 import { HOUR_PRESETS, type Sky, skyForHour, tangierHour } from "@/lib/demos/straitdrive/themes";
 import type { BookingInit } from "./CarDetail";
 import { CarSideDefs } from "./CarSide";
-import { Categories } from "./Categories";
 import { addDays, Hero, isoDay, type Search } from "./Hero";
+import { Logo } from "./Logo";
+import { Trust } from "./Trust";
 import { Dialog } from "./Dialog";
 import { FleetList } from "./FleetList";
 import { I18nProvider, useI18n } from "./I18n";
@@ -123,7 +124,10 @@ function Sections() {
       </section>
 
       <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-sd-line px-4 py-4 text-sm text-sd-mute md:px-14">
-        <span>{t.footer.rights}</span>
+        <span className="inline-flex items-center gap-4">
+          <Logo size={26} className="text-[15px] text-sd-ink" />
+          <span>{t.footer.rights}</span>
+        </span>
         <Link href="/demos/straitdrive/credits" className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-sd-accent-ink">
           {t.footer.credits}
         </Link>
@@ -200,10 +204,6 @@ function Page() {
     scrollToId("flotte");
     fleetHeading.current?.focus({ preventScroll: true });
   };
-  const pickCategory = (cat: Category) => {
-    setCategory(cat);
-    toFleet();
-  };
 
   // Attract mode: a short looping scene for the portfolio card preview
   useEffect(() => {
@@ -219,11 +219,12 @@ function Page() {
           setTime(sky);
           await wait(2200);
         }
-        scrollToId("categories");
-        await wait(2600);
-        setCategory("prestige");
         scrollToId("flotte");
-        await wait(3000);
+        await wait(2200);
+        setCategory("suv");
+        await wait(2000);
+        setCategory("prestige");
+        await wait(2600);
       }
     })().catch(() => {});
     return () => ctrl.abort();
@@ -236,7 +237,7 @@ function Page() {
     <main>
       <CarSideDefs />
       <Hero search={search} onSearch={setEdits} onSubmit={toFleet} attract={attract} />
-      <Categories onPick={pickCategory} />
+      <Trust />
       <FleetList start={start} end={end} category={category} onCategory={setCategory} onBook={book} on3d={open3d} headingRef={fleetHeading} />
       <Sections />
 

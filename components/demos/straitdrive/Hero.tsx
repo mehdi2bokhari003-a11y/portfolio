@@ -12,6 +12,7 @@ import { formatDH, LOCATIONS, type Location } from "@/lib/demos/straitdrive/pric
 import { PORTFOLIO_URL } from "@/lib/demos/straitdrive/site";
 import { HOUR_PRESETS, SKIES } from "@/lib/demos/straitdrive/themes";
 import { useI18n } from "./I18n";
+import { Logo } from "./Logo";
 import { useClient } from "./useClient";
 
 export type Search = { pickup: Location; start: string; end: string; time: string };
@@ -63,17 +64,10 @@ export function Hero({ search, onSearch, onSubmit, attract }: Props) {
       </div>
 
       <header className="relative flex items-center justify-between gap-2 px-4 pt-3 md:px-14 md:pt-5">
-        <a href="#top" className="inline-flex min-h-11 items-center gap-2.5 font-sd-display text-[22px] font-bold">
-          <span aria-hidden="true" className="grid size-[30px] place-items-center rounded-lg bg-white text-[15px] text-sd-accent-ink shadow-[0_2px_8px_rgba(0,0,0,.12)]">
-            S
-          </span>
-          StraitDrive
-          <span className="sr-only">{t.nav.home.slice("StraitDrive".length)}</span>
+        <a href="#top" aria-label={t.nav.home} className="inline-flex min-h-11 items-center">
+          <Logo dark size={34} className="text-[20px] md:text-[22px]" />
         </a>
         <nav aria-label={t.nav.label} className="flex items-center gap-1 text-sm font-medium">
-          <a href="#categories" className="hidden min-h-11 items-center px-3.5 md:inline-flex">
-            {t.nav.categories}
-          </a>
           <a href="#flotte" className="hidden min-h-11 items-center px-3.5 md:inline-flex">
             {t.nav.cars}
           </a>

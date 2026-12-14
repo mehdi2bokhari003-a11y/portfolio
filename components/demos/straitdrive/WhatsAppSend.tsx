@@ -8,6 +8,7 @@
 import { useId, useState } from "react";
 import { TODO, WHATSAPP_NUMBER, whatsappUrl } from "@/lib/demos/straitdrive/site";
 import { useI18n } from "./I18n";
+import { LogoMark } from "./Logo";
 
 type Props = {
   message: string;
@@ -43,8 +44,8 @@ export function WhatsAppSend({ message, label, disabled = false, tone = "accent"
       {open && !disabled && (
         <div id={id} className="mt-3 overflow-hidden rounded-2xl border border-sd-line bg-white text-sd-ink shadow-[0_10px_30px_rgba(31,26,36,.08)]">
           <div className="flex items-center gap-3 bg-[#075E54] px-4 py-2.5 text-white">
-            <span aria-hidden="true" className="grid size-9 place-items-center rounded-full bg-white font-sd-display font-bold text-[#075E54]">
-              S
+            <span aria-hidden="true" className="grid size-9 place-items-center rounded-full bg-white text-sd-ink">
+              <LogoMark size={24} />
             </span>
             <span className="leading-tight">
               <b className="block text-sm">StraitDrive</b>
