@@ -1,6 +1,6 @@
 "use client";
 /**
- * The rack is the menu.
+ * The rack is the menu (shop demo: the real cut-out photos hang on hooks).
  *
  * Desktop (≥ 768 px): metal rail with end caps, 8 pieces on hangers overlapping slightly, each with a
  * tilted kraft price tag. Idle: gentle sway (±1.2°, 5.5 s, offset per piece). Hover / focus: the piece
@@ -13,24 +13,23 @@
  * swing in proportion to the swipe speed. Tap a piece to centre it, tap again (or "See the piece") to open.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import { COLORS, displayName, productBySlug, RACK } from "@/lib/demos/brume/catalog";
-import { formatDH, productHref } from "@/lib/demos/brume/url";
-import { KraftTag, Rail } from "./Chrome";
-import { GarmentVisual } from "./Garment";
+import { displayName, priceOf, productBySlug, RACK } from "@/lib/demos/brume/catalog";
+import { formatPrice, productHref } from "@/lib/demos/brume/url";
+import { Hook, KraftTag, Rail } from "./Chrome";
+import { ProductImage } from "./ProductImage";
 import { useShop } from "./Shop";
 
-export const PIECES = RACK.map((r) => ({ ...r, product: productBySlug(r.slug)! }));
+/** The live rack (admin "Accueil"), read at render time. */
+export const getPieces = () => RACK.flatMap((r) => {
+  const product = productBySlug(r.slug);
+  return product ? [{ ...r, product }] : [];
+});
 const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-type Props = {
-  hover: number;
-  setHover: (i: number) => void;
-  /** Attract mode: open the piece in place (no navigation). */
-  onOpenInline?: (i: number) => void;
-};
+type Props = { hover: number; setHover: (i: number) => void };
 
 /** Opens a piece: swing once, then follow the link (a real navigation, for the view transition). */
-function useOpen(onOpenInline?: (i: number) => void) {
+function useOpen() {
   const [swing, setSwing] = useState(-1);
   const bypass = useRef(false);
   const open = (i: number, e: React.MouseEvent<HTMLAnchorElement>) => {
@@ -41,7 +40,6 @@ function useOpen(onOpenInline?: (i: number) => void) {
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
     const a = e.currentTarget;
-    if (onOpenInline) return onOpenInline(i);
     if (reduced()) {
       bypass.current = true;
       a.click();
@@ -56,12 +54,12 @@ function useOpen(onOpenInline?: (i: number) => void) {
   return { swing, open };
 }
 
-export function DesktopRack({ hover, setHover, onOpenInline }: Props) {
-  const { t, lang } = useShop();
+export function DesktopRack({ hover, setHover }: Props) {
+  const { t } = useShop();
+  const PIECES = getPieces();
   const [active, setActive] = useState(0);
   const refs = useRef<(HTMLAnchorElement | null)[]>([]);
-  const { swing, open } = useOpen(onOpenInline);
-  const money = (v: number) => formatDH(v, t.locale);
+  const { swing, open } = useOpen();
   const n = PIECES.length;
 
   const move = (i: number) => {
@@ -79,7 +77,7 @@ export function DesktopRack({ hover, setHover, onOpenInline }: Props) {
           {PIECES.map((p, i) => {
             const on = i === hover;
             const shift = hover < 0 || on ? 0 : i < hover ? -22 : 22;
-            const name = displayName(p.product, p.color, lang);
+            const name = displayName(p.product, p.color);
             return (
               <a
                 key={i}
@@ -87,7 +85,7 @@ export function DesktopRack({ hover, setHover, onOpenInline }: Props) {
                   refs.current[i] = el;
                 }}
                 href={productHref(p.slug, p.color)}
-                aria-label={`${name}, ${money(p.product.price)}`}
+                aria-label={`${name}, ${formatPrice(priceOf(p.product))}`}
                 tabIndex={i === active ? 0 : -1}
                 onMouseEnter={() => setHover(i)}
                 onFocus={() => {
@@ -124,9 +122,10 @@ export function DesktopRack({ hover, setHover, onOpenInline }: Props) {
                 <div className={swing === i ? "br-swing" : "br-sway"} style={swing === i ? undefined : { animationDelay: `-${((i * 0.71) % 5.5).toFixed(2)}s` }}>
                   {/* Only the opening piece carries the view-transition name (it must be unique on the page) */}
                   <div style={{ viewTransitionName: swing === i ? "br-garment" : undefined }}>
-                    <GarmentVisual slug={p.slug} colorId={p.color} kind={p.product.kind} zip={p.product.zip} color={COLORS[p.color].hex} label={name} sizes="190px" priority={i < 4} />
+                    <Hook />
+                    <ProductImage slug={p.slug} color={p.color} label={name} sizes="190px" priority={i < 4} top />
                   </div>
-                  <KraftTag price={money(p.product.price)} className="top-[30%] left-[17%]" />
+                  <KraftTag price={formatPrice(priceOf(p.product))} className="top-[46%] left-[10%]" />
                 </div>
               </a>
             );
@@ -137,14 +136,14 @@ export function DesktopRack({ hover, setHover, onOpenInline }: Props) {
   );
 }
 
-export function MobileRack({ onOpenInline }: { onOpenInline?: (i: number) => void }) {
-  const { t, lang } = useShop();
+export function MobileRack() {
+  const { t } = useShop();
+  const PIECES = getPieces();
   const scroller = useRef<HTMLDivElement>(null);
   const [center, setCenter] = useState(1);
   const [tilt, setTilt] = useState(0);
   const links = useRef<(HTMLAnchorElement | null)[]>([]);
-  const { swing, open } = useOpen(onOpenInline);
-  const money = (v: number) => formatDH(v, t.locale);
+  const { swing, open } = useOpen();
 
   // Centre piece + swing proportional to the swipe speed (decays back to rest)
   useEffect(() => {
@@ -211,7 +210,8 @@ export function MobileRack({ onOpenInline }: { onOpenInline?: (i: number) => voi
     };
   }, [measure]);
 
-  const p = PIECES[center];
+  const p = PIECES[Math.min(center, PIECES.length - 1)];
+  if (!p) return null;
 
   return (
     <div className="md:hidden">
@@ -221,7 +221,7 @@ export function MobileRack({ onOpenInline }: { onOpenInline?: (i: number) => voi
         </svg>
         <div ref={scroller} className="br-scroll absolute inset-0 flex snap-x snap-mandatory overflow-x-auto px-[calc(50%-75px)] pt-1" role="group" aria-label={t.home.rackKeys}>
           {PIECES.map((q, i) => {
-            const name = displayName(q.product, q.color, lang);
+            const name = displayName(q.product, q.color);
             const d = i - center;
             const on = d === 0;
             return (
@@ -231,7 +231,7 @@ export function MobileRack({ onOpenInline }: { onOpenInline?: (i: number) => voi
                   links.current[i] = el;
                 }}
                 href={productHref(q.slug, q.color)}
-                aria-label={`${name}, ${money(q.product.price)}`}
+                aria-label={`${name}, ${formatPrice(priceOf(q.product))}`}
                 onClick={(e) => {
                   if (!on) {
                     e.preventDefault();
@@ -249,21 +249,22 @@ export function MobileRack({ onOpenInline }: { onOpenInline?: (i: number) => voi
                 }}
               >
                 <div className={swing === i ? "br-swing" : undefined} style={{ viewTransitionName: swing === i ? "br-garment" : undefined }}>
-                  <GarmentVisual slug={q.slug} colorId={q.color} kind={q.product.kind} zip={q.product.zip} color={COLORS[q.color].hex} label={name} sizes="150px" priority={Math.abs(d) <= 1} />
+                  <Hook />
+                  <ProductImage slug={q.slug} color={q.color} label={name} sizes="150px" priority={Math.abs(d) <= 1} top />
                 </div>
-                {on && <KraftTag price={money(q.product.price)} className="top-[27%] left-[15%]" />}
+                {on && <KraftTag price={formatPrice(priceOf(q.product))} className="top-[44%] left-[8%]" />}
               </a>
             );
           })}
         </div>
       </div>
       <div className="mt-2 flex flex-col gap-4 px-5">
-        <div className="flex justify-between gap-4">
-          <p className="m-0 max-w-[160px] text-xs leading-normal text-br-mute">{t.home.hintTouch}</p>
-          <div className="max-w-[170px] text-right">
-            <p className="m-0 text-xs leading-normal text-br-mute">{t.home.pitch}</p>
-            <a href="#nouveautes" className="inline-flex min-h-11 items-center text-xs">
-              {t.home.seeCollection}
+        <div>
+          <p className="m-0 text-[13px] leading-snug text-br-ink">{t.home.pitch}</p>
+          <div className="flex items-center justify-between gap-3">
+            <p className="m-0 text-[11px] text-br-mute">{t.home.hintTouch}</p>
+            <a href="#catalogue" className="inline-flex min-h-11 shrink-0 items-center text-xs whitespace-nowrap">
+              {t.home.seeCatalog}
             </a>
           </div>
         </div>

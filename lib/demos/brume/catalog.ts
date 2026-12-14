@@ -1,188 +1,215 @@
 /**
- * BRUME — FICTITIOUS streetwear brand from Tangier. Single source of truth (sample data):
- * colours, products (kind, price in DH, colours, sizes, stock, material, measurements),
- * the rack, the lookbook, the 7 looks, delivery fees and the free-delivery threshold.
+ * BRUME demo: a fictional multi-brand shop in Tangier (/demos/brume), real garment photos used with permission.
+ * Products come from the shop's Instagram screenshots (cut out by scripts/brume-photos.mjs).
+ * Brand only when it is clearly readable on the photo. Prices live in shop.ts (TODO there).
+ *
+ * The lists below are the SEED. The admin (/demos/brume-admin) edits a copy kept in the browser
+ * (lib/demos/brume/store.ts) and live.ts writes it back into these same arrays and records,
+ * in place, so every component keeps importing PRODUCTS, RACK, COLORS… as before.
  */
+import { isSet, PRICES, SHIPPING_FEES, TODO } from "./shop";
 
-export type Kind = "hoodie" | "tshirt" | "veste" | "pantalon" | "bonnet";
-export type Size = "S" | "M" | "L" | "XL" | "TU";
+export type Category = "hoodies" | "t-shirts" | "vestes" | "pantalons" | "sneakers" | "accessoires";
+export const CATEGORY_LABEL: Record<Category, string> = {
+  hoodies: "Hoodies",
+  "t-shirts": "T-shirts",
+  vestes: "Vestes",
+  pantalons: "Pantalons",
+  sneakers: "Sneakers",
+  accessoires: "Accessoires",
+};
+/** Worn on top in the fitting room. */
+export const TOP_CATEGORIES: Category[] = ["hoodies", "t-shirts", "vestes"];
 
-export type Color = { id: string; hex: string; fr: string; en: string };
+export type Size = "S" | "M" | "L" | "XL" | "40" | "41" | "42" | "43" | "44" | "45" | "TU";
+export const TOPS: Size[] = ["S", "M", "L", "XL"];
+export const SHOES: Size[] = ["40", "41", "42", "43", "44", "45"];
 
-export const COLORS = {
-  encre: { id: "encre", hex: "#3B3D40", fr: "Encre", en: "Ink" },
-  brume: { id: "brume", hex: "#C9CACC", fr: "Brume", en: "Mist" },
-  atlantique: { id: "atlantique", hex: "#1F3FA8", fr: "Atlantique", en: "Atlantic" },
-  sauge: { id: "sauge", hex: "#9DB39A", fr: "Sauge", en: "Sage" },
-  cacao: { id: "cacao", hex: "#6B4A3A", fr: "Cacao", en: "Cocoa" },
-  "orange-brule": { id: "orange-brule", hex: "#F26B1D", fr: "Orange brûlé", en: "Burnt orange" },
-  fuchsia: { id: "fuchsia", hex: "#D9367A", fr: "Fuchsia", en: "Fuchsia" },
-  ecume: { id: "ecume", hex: "#F2F1EE", fr: "Écume", en: "Foam" },
-  nuit: { id: "nuit", hex: "#1E1E20", fr: "Nuit", en: "Night" },
-  "gris-chine": { id: "gris-chine", hex: "#B9BAB8", fr: "Gris chiné", en: "Heather grey" },
-  ardoise: { id: "ardoise", hex: "#6E7F95", fr: "Ardoise", en: "Slate" },
-  "brume-bleue": { id: "brume-bleue", hex: "#9FA9B8", fr: "Brume bleue", en: "Blue mist" },
-  sable: { id: "sable", hex: "#D8D2C6", fr: "Sable", en: "Sand" },
-  ecru: { id: "ecru", hex: "#E4E1DA", fr: "Écru", en: "Ecru" },
-  kaki: { id: "kaki", hex: "#5E6248", fr: "Kaki", en: "Khaki" },
+export type Color = { id: string; hex: string; fr: string };
+const SEED_COLORS = {
+  noir: { id: "noir", hex: "#1C1C1E", fr: "Noir" },
+  bordeaux: { id: "bordeaux", hex: "#4A2A2E", fr: "Bordeaux" },
+  vert: { id: "vert", hex: "#1F3B33", fr: "Vert sapin" },
+  "gris-chine": { id: "gris-chine", hex: "#D4D4D2", fr: "Gris chiné" },
+  kaki: { id: "kaki", hex: "#6F7766", fr: "Kaki délavé" },
+  marine: { id: "marine", hex: "#353C52", fr: "Marine délavé" },
+  blanc: { id: "blanc", hex: "#F7F7F5", fr: "Blanc" },
+  "bleu-ciel": { id: "bleu-ciel", hex: "#9DB3D2", fr: "Bleu ciel" },
+  gris: { id: "gris", hex: "#8C8E92", fr: "Gris" },
 } satisfies Record<string, Color>;
-export type ColorId = keyof typeof COLORS;
+/** Colour id: the seed ones, or one created in the admin. */
+export type ColorId = keyof typeof SEED_COLORS;
+export const COLORS: Record<ColorId, Color> = { ...SEED_COLORS };
 
-export type Measure = { a: number; b: number }; // hoodie/tee/jacket: chest/length · trousers: waist/inseam (cm)
+/** Base name in public/demos/brume/products/, or a data: URL for a photo added in the admin. */
+export type Photo = { front: string; back?: string };
 
 export type Product = {
   slug: string;
-  kind: Kind;
-  /** zip: zipped hoodie (zip drawn on the hoodie). */
-  zip?: boolean;
-  name: { fr: string; en: string };
-  /** Shown as "Hoodie Brume": the colour is part of the name. */
+  category: Category;
+  name: string;
+  /** "Hoodie Reverie noir": the colour is added to the name. */
   colorInName: boolean;
-  price: number;
+  /** Only when clearly readable on the screenshot. */
+  brand?: string;
   colors: ColorId[];
   sizes: Size[];
-  /** Pieces left per size (0 = sold out). */
-  stock: Partial<Record<Size, number>>;
-  measures: Partial<Record<Size, Measure>>;
-  material: { fr: string; en: string };
+  description: string;
+  /** Photo base names in public/demos/brume/products/ (<name>-600.webp / -1200.webp), per colour. */
+  photos: Partial<Record<ColorId, Photo>>;
+  /** Added this week ("Arrivages de la semaine"). */
+  isNew?: boolean;
 };
 
-const TOPS: Size[] = ["S", "M", "L", "XL"];
-const chest = (base: number, len: number): Partial<Record<Size, Measure>> => ({
-  S: { a: base, b: len },
-  M: { a: base + 3, b: len + 2 },
-  L: { a: base + 6, b: len + 4 },
-  XL: { a: base + 9, b: len + 6 },
-});
+const photo = (base: string, back = true): Photo => ({ front: base, back: back ? `${base}-dos` : undefined });
 
-export const PRODUCTS: Product[] = [
+const SEED_PRODUCTS: Product[] = [
   {
-    slug: "hoodie", kind: "hoodie", name: { fr: "Hoodie", en: "Hoodie" }, colorInName: true, price: 590,
-    colors: ["brume", "atlantique", "orange-brule", "fuchsia", "encre", "sauge", "cacao"], sizes: TOPS,
-    stock: { S: 4, M: 9, L: 6, XL: 0 }, measures: chest(57, 70),
-    material: { fr: "Molleton épais 480 g/m², brossé à l'intérieur. Épaules tombantes, poignets et bas côtelés.", en: "Heavy 480 gsm fleece, brushed inside. Dropped shoulders, ribbed cuffs and hem." },
+    slug: "hoodie-reverie", category: "hoodies", name: "Hoodie Reverie", colorInName: true, brand: "Reverie",
+    colors: ["noir", "bordeaux", "vert", "gris-chine"], sizes: TOPS, isNew: true,
+    description: "Hoodie oversize, épaules tombantes, poche kangourou. « Reverie » brodé en relief sur la poitrine, grand motif baroque imprimé au dos.",
+    photos: {
+      noir: photo("hoodie-reverie-noir"),
+      // The back cut-out failed (see "à revoir"): no back view in bordeaux until a better photo is added
+      bordeaux: photo("hoodie-reverie-bordeaux", false),
+      vert: photo("hoodie-reverie-vert"),
+      "gris-chine": photo("hoodie-reverie-gris-chine"),
+    },
   },
   {
-    slug: "hoodie-zippe", kind: "hoodie", zip: true, name: { fr: "Hoodie zippé", en: "Zip hoodie" }, colorInName: true, price: 650,
-    colors: ["encre", "gris-chine", "kaki"], sizes: TOPS,
-    stock: { S: 0, M: 5, L: 7, XL: 3 }, measures: chest(58, 70),
-    material: { fr: "Molleton 480 g/m², zip métal double curseur, poches kangourou.", en: "480 gsm fleece, two-way metal zip, kangaroo pockets." },
+    slug: "t-shirt-delave-twenty-four", category: "t-shirts", name: "T-shirt délavé « 24 »", colorInName: false,
+    colors: ["kaki"], sizes: TOPS, isNew: true,
+    description: "T-shirt coupe droite en coton effet délavé. « Twenty Four » brodé sur la poitrine, grand « 24 » en appliqué au dos.",
+    photos: { kaki: photo("t-shirt-delave-twenty-four-kaki") },
   },
   {
-    slug: "t-shirt", kind: "tshirt", name: { fr: "T-shirt", en: "T-shirt" }, colorInName: true, price: 240,
-    colors: ["ecume", "cacao", "encre", "sauge"], sizes: TOPS,
-    stock: { S: 12, M: 15, L: 10, XL: 6 }, measures: chest(53, 71),
-    material: { fr: "Jersey de coton 240 g/m², col côtelé, coupe droite.", en: "240 gsm cotton jersey, ribbed collar, straight fit." },
+    slug: "t-shirt-delave-two-thousand", category: "t-shirts", name: "T-shirt délavé « 2000 »", colorInName: false,
+    colors: ["marine"], sizes: TOPS, isNew: true,
+    description: "T-shirt coupe droite en coton effet délavé. « Two Thousand » brodé sur la poitrine, grand « 2000 » en appliqué au dos.",
+    photos: { marine: photo("t-shirt-delave-two-thousand-marine") },
   },
   {
-    slug: "t-shirt-oversize", kind: "tshirt", name: { fr: "T-shirt oversize", en: "Oversized T-shirt" }, colorInName: false, price: 290,
-    colors: ["encre", "ecru", "atlantique"], sizes: TOPS,
-    stock: { S: 3, M: 0, L: 8, XL: 5 }, measures: chest(59, 73),
-    material: { fr: "Jersey lourd 280 g/m², épaules tombantes, coupe ample.", en: "Heavy 280 gsm jersey, dropped shoulders, boxy fit." },
+    slug: "t-shirt-brode-blanc", category: "t-shirts", name: "T-shirt blanc brodé", colorInName: false,
+    colors: ["blanc"], sizes: TOPS,
+    description: "T-shirt blanc en coton épais. Petit logo brodé sur la poitrine, grande broderie au dos.",
+    photos: { blanc: photo("t-shirt-brode-blanc-blanc") },
   },
   {
-    slug: "veste-coach", kind: "veste", name: { fr: "Veste Coach", en: "Coach Jacket" }, colorInName: false, price: 790,
-    colors: ["nuit", "kaki", "sable"], sizes: TOPS,
-    stock: { S: 2, M: 4, L: 0, XL: 2 }, measures: chest(60, 69),
-    material: { fr: "Nylon déperlant, doublure maille, pressions métal, cordon de serrage.", en: "Water-repellent nylon, mesh lining, metal snaps, drawcord hem." },
+    slug: "t-shirt-route-222", category: "t-shirts", name: "T-shirt « Route 222 »", colorInName: false,
+    colors: ["bleu-ciel"], sizes: TOPS, isNew: true,
+    description: "T-shirt bleu ciel en coton. « Route » brodé ton sur ton sur la poitrine, « Route 222 » brodé au dos.",
+    photos: { "bleu-ciel": photo("t-shirt-route-222-bleu-ciel") },
   },
   {
-    slug: "veste-travail", kind: "veste", name: { fr: "Veste de travail", en: "Work Jacket" }, colorInName: false, price: 850,
-    colors: ["sable", "encre"], sizes: TOPS,
-    stock: { S: 1, M: 3, L: 3, XL: 0 }, measures: chest(61, 70),
-    material: { fr: "Toile de coton 10 oz, coutures triples, poches poitrine.", en: "10 oz cotton canvas, triple stitching, chest pockets." },
+    slug: "sneakers-new-balance", category: "sneakers", name: "Sneakers New Balance", colorInName: true, brand: "New Balance",
+    colors: ["gris", "noir"], sizes: SHOES,
+    description: "Sneakers running rétro, daim et mesh, semelle épaisse sculptée.",
+    photos: { gris: photo("sneakers-new-balance-gris", false), noir: photo("sneakers-new-balance-noir", false) },
   },
   {
-    slug: "jogging-lourd", kind: "pantalon", name: { fr: "Jogging Lourd", en: "Heavy Joggers" }, colorInName: false, price: 490,
-    colors: ["gris-chine", "encre", "ardoise", "brume-bleue", "sable", "ecru"], sizes: TOPS,
-    stock: { S: 6, M: 8, L: 0, XL: 4 },
-    measures: { S: { a: 72, b: 76 }, M: { a: 76, b: 78 }, L: { a: 80, b: 80 }, XL: { a: 84, b: 82 } },
-    material: { fr: "Molleton 480 g/m², taille élastiquée, cordon, bas droits.", en: "480 gsm fleece, elastic waist, drawcord, straight legs." },
-  },
-  {
-    slug: "pantalon-large", kind: "pantalon", name: { fr: "Pantalon large", en: "Wide Trousers" }, colorInName: false, price: 520,
-    colors: ["encre", "sable", "kaki"], sizes: TOPS,
-    stock: { S: 3, M: 6, L: 5, XL: 2 },
-    measures: { S: { a: 74, b: 78 }, M: { a: 78, b: 80 }, L: { a: 82, b: 82 }, XL: { a: 86, b: 84 } },
-    material: { fr: "Sergé de coton, coupe large, taille réglable.", en: "Cotton twill, wide fit, adjustable waist." },
-  },
-  {
-    slug: "jogging-leger", kind: "pantalon", name: { fr: "Jogging léger", en: "Light Joggers" }, colorInName: false, price: 390,
-    colors: ["ardoise", "gris-chine"], sizes: TOPS,
-    stock: { S: 5, M: 5, L: 4, XL: 0 },
-    measures: { S: { a: 72, b: 76 }, M: { a: 76, b: 78 }, L: { a: 80, b: 80 }, XL: { a: 84, b: 82 } },
-    material: { fr: "Molleton léger 320 g/m², chevilles côtelées.", en: "Light 320 gsm fleece, ribbed ankles." },
-  },
-  {
-    slug: "bonnet", kind: "bonnet", name: { fr: "Bonnet côtelé", en: "Ribbed Beanie" }, colorInName: false, price: 190,
-    colors: ["encre", "orange-brule", "ecru", "sauge"], sizes: ["TU"],
-    stock: { TU: 20 }, measures: {},
-    material: { fr: "Maille côtelée 100 % laine mérinos, revers large.", en: "100% merino rib knit, wide cuff." },
-  },
-  {
-    slug: "bonnet-pecheur", kind: "bonnet", name: { fr: "Bonnet pêcheur", en: "Fisherman Beanie" }, colorInName: false, price: 170,
-    colors: ["atlantique", "cacao", "gris-chine"], sizes: ["TU"],
-    stock: { TU: 0 }, measures: {},
-    material: { fr: "Maille acrylique et laine, porté court.", en: "Acrylic and wool knit, worn short." },
-  },
-  {
-    slug: "t-shirt-manches-longues", kind: "tshirt", name: { fr: "T-shirt manches longues", en: "Long-sleeve T-shirt" }, colorInName: false, price: 320,
-    colors: ["ecume", "encre"], sizes: TOPS,
-    stock: { S: 4, M: 6, L: 6, XL: 2 }, measures: chest(54, 72),
-    material: { fr: "Jersey 240 g/m², poignets côtelés.", en: "240 gsm jersey, ribbed cuffs." },
+    slug: "sneakers-asics", category: "sneakers", name: "Sneakers ASICS", colorInName: true, brand: "ASICS",
+    colors: ["noir"], sizes: SHOES,
+    description: "Sneakers tout noir, empiècements en daim et mesh, semelle amortissante.",
+    photos: { noir: photo("sneakers-asics-noir", false) },
   },
 ];
+
+const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
+/** Live list (visible products only), replaced in place by live.ts. */
+export const PRODUCTS: Product[] = clone(SEED_PRODUCTS);
 
 export const productBySlug = (slug: string | null | undefined) => PRODUCTS.find((p) => p.slug === slug) ?? null;
 
-export function displayName(p: Product, colorId: ColorId, lang: "fr" | "en") {
-  if (!p.colorInName) return p.name[lang];
-  const c = COLORS[colorId][lang];
-  return lang === "fr" ? `${p.name.fr} ${c}` : `${c} ${p.name.en}`;
+/** Sale in %, per product (admin "Promos"). */
+export const SALES: Record<string, number> = {};
+/** Stock per "slug|colour|size" (admin "Stock"); a missing key = not tracked (always available). */
+export const STOCK: Record<string, number> = {};
+export const stockKey = (slug: string, color: string, size: string) => `${slug}|${color}|${size}`;
+export function stockOf(slug: string, color: string, size: string): number | null {
+  const v = STOCK[stockKey(slug, color, size)];
+  return typeof v === "number" ? v : null;
+}
+export const soldOut = (slug: string, color: string, size: string) => stockOf(slug, color, size) === 0;
+/** Every size of every colour at 0. */
+export const productSoldOut = (p: Product) => p.colors.every((c) => p.sizes.every((s) => soldOut(p.slug, c, s)));
+
+/** Price before the sale, or null = "Prix sur demande" (fill PRICES in shop.ts or in the admin). */
+export function basePriceOf(p: Pick<Product, "slug">): number | null {
+  const v = PRICES[p.slug];
+  return v !== undefined && isSet(v) ? v : null;
+}
+/** Price paid (sale applied). */
+export function priceOf(p: Pick<Product, "slug">): number | null {
+  const v = basePriceOf(p);
+  const pct = SALES[p.slug] ?? 0;
+  return v === null ? null : pct > 0 ? Math.round(v * (1 - pct / 100)) : v;
 }
 
-/** The rack on the home page: 8 pieces (product + colour), as in the validated mock-up. */
-export const RACK: { slug: string; color: ColorId }[] = [
-  { slug: "hoodie", color: "encre" },
-  { slug: "hoodie", color: "brume" },
-  { slug: "hoodie", color: "atlantique" },
-  { slug: "hoodie", color: "sauge" },
-  { slug: "hoodie", color: "cacao" },
-  { slug: "t-shirt", color: "ecume" },
-  { slug: "veste-coach", color: "nuit" },
-  { slug: "jogging-lourd", color: "gris-chine" },
+export function displayName(p: Product, colorId: ColorId) {
+  return p.colorInName && COLORS[colorId] ? `${p.name} ${COLORS[colorId].fr.toLowerCase()}` : p.name;
+}
+
+/** Categories and brands that have at least one product (recomputed by refreshDerived). */
+export const CATEGORIES: Category[] = [];
+export const BRANDS: string[] = [];
+export const ALL_SIZES: Size[] = [...TOPS, ...SHOES, "TU"];
+
+/** The rack on the home page: 8 pieces (clothes that hang). */
+const SEED_RACK: { slug: string; color: ColorId }[] = [
+  { slug: "hoodie-reverie", color: "noir" },
+  { slug: "t-shirt-delave-twenty-four", color: "kaki" },
+  { slug: "hoodie-reverie", color: "bordeaux" },
+  { slug: "t-shirt-route-222", color: "bleu-ciel" },
+  { slug: "hoodie-reverie", color: "vert" },
+  { slug: "t-shirt-delave-two-thousand", color: "marine" },
+  { slug: "hoodie-reverie", color: "gris-chine" },
+  { slug: "t-shirt-brode-blanc", color: "blanc" },
 ];
 
-/** New arrivals grid. */
-export const NEW_IN: { slug: string; color: ColorId }[] = [
-  { slug: "hoodie", color: "brume" },
-  { slug: "veste-coach", color: "nuit" },
-  { slug: "jogging-lourd", color: "gris-chine" },
-  { slug: "t-shirt", color: "ecume" },
-];
+export const RACK: { slug: string; color: ColorId }[] = clone(SEED_RACK);
 
-/** Lookbook cards (name = place in Tangier). */
-export const LOOKBOOK: { place: string; slug: string; color: ColorId; bg: string }[] = [
-  { place: "Malabata", slug: "hoodie", color: "encre", bg: "#DCE3EA" },
-  { place: "Marshan", slug: "veste-coach", color: "nuit", bg: "#E8E2D8" },
-  { place: "Cap Spartel", slug: "hoodie", color: "brume", bg: "#C9D6CF" },
-  { place: "Médina", slug: "t-shirt", color: "ecume", bg: "#E3D4C8" },
-  { place: "Port", slug: "hoodie", color: "atlantique", bg: "#E2E2DE" },
-];
+/** Fitting room: tops and shoes the customer combines (recomputed by refreshDerived). */
+export const FITTING_TOPS: { slug: string; color: ColorId }[] = [];
+export const FITTING_SHOES: { slug: string; color: ColorId }[] = [];
 
-/** New collection: 7 silhouettes (top + joggers). */
-export const LOOKS: { top: { slug: string; color: ColorId }; bottom: { slug: string; color: ColorId }; skin: string }[] = [
-  { top: { slug: "hoodie", color: "brume" }, bottom: { slug: "jogging-lourd", color: "encre" }, skin: "#B98A68" },
-  { top: { slug: "t-shirt", color: "ecume" }, bottom: { slug: "jogging-lourd", color: "ardoise" }, skin: "#8A5E44" },
-  { top: { slug: "veste-coach", color: "nuit" }, bottom: { slug: "jogging-lourd", color: "gris-chine" }, skin: "#D2A584" },
-  { top: { slug: "hoodie", color: "atlantique" }, bottom: { slug: "jogging-lourd", color: "brume-bleue" }, skin: "#A87556" },
-  { top: { slug: "hoodie", color: "sauge" }, bottom: { slug: "jogging-lourd", color: "sable" }, skin: "#C39272" },
-  { top: { slug: "hoodie", color: "fuchsia" }, bottom: { slug: "jogging-lourd", color: "ecru" }, skin: "#7A5038" },
-  { top: { slug: "t-shirt", color: "cacao" }, bottom: { slug: "jogging-lourd", color: "encre" }, skin: "#B98A68" },
-];
+const fill = <T,>(target: T[], items: T[]) => target.splice(0, target.length, ...items);
+export function refreshDerived() {
+  fill(CATEGORIES, (Object.keys(CATEGORY_LABEL) as Category[]).filter((c) => PRODUCTS.some((p) => p.category === c)));
+  fill(BRANDS, [...new Set(PRODUCTS.flatMap((p) => (p.brand ? [p.brand] : [])))].sort());
+  const variants = (f: (p: Product) => boolean) => PRODUCTS.filter(f).flatMap((p) => p.colors.filter((c) => p.photos[c]).map((color) => ({ slug: p.slug, color })));
+  fill(FITTING_TOPS, variants((p) => TOP_CATEGORIES.includes(p.category)));
+  fill(FITTING_SHOES, variants((p) => p.category === "sneakers"));
+}
+refreshDerived();
 
-/** Delivery (sample fees, DH) and free-delivery threshold. Cash on delivery only. */
+/** Fresh copies of the seed (store.ts builds the admin data from them). */
+export const seedCatalog = () => ({ products: clone(SEED_PRODUCTS), rack: clone(SEED_RACK), colors: clone(SEED_COLORS) as Record<string, Color> });
+
+/** Called by live.ts with the admin data (visible products only). */
+export function setCatalog(d: { products: Product[]; rack: { slug: string; color: string }[]; colors: Record<string, Color>; prices: Record<string, number | null>; sales: Record<string, number>; stock: Record<string, number> }) {
+  Object.assign(COLORS, d.colors);
+  fill(PRODUCTS, d.products);
+  fill(
+    RACK,
+    d.rack.filter((r) => PRODUCTS.some((p) => p.slug === r.slug && (p.colors as string[]).includes(r.color) && p.photos[r.color as ColorId])) as { slug: string; color: ColorId }[],
+  );
+  for (const k of Object.keys(PRICES)) delete PRICES[k];
+  for (const [k, v] of Object.entries(d.prices)) PRICES[k] = v === null ? TODO : v;
+  for (const k of Object.keys(SALES)) delete SALES[k];
+  Object.assign(SALES, d.sales);
+  for (const k of Object.keys(STOCK)) delete STOCK[k];
+  Object.assign(STOCK, d.stock);
+  refreshDerived();
+}
+
+/** Delivery: cash on delivery only. Fees per city come from shop.ts (null = to be confirmed). */
 export const CITIES = ["tanger", "tetouan", "rabat", "casablanca", "marrakech", "fes", "agadir", "autre"] as const;
 export type City = (typeof CITIES)[number];
-export const SHIPPING_FEES: Record<City, number> = { tanger: 20, tetouan: 30, rabat: 35, casablanca: 35, marrakech: 40, fes: 40, agadir: 45, autre: 50 };
-export const FREE_SHIPPING_FROM = 800;
+export const CITY_LABEL: Record<City, string> = { tanger: "Tanger", tetouan: "Tétouan", rabat: "Rabat", casablanca: "Casablanca", marrakech: "Marrakech", fes: "Fès", agadir: "Agadir", autre: "Autre ville" };
+export function setShipping(fees: Record<City, number | null>) {
+  for (const c of CITIES) SHIPPING_FEES[c] = fees[c] ?? TODO;
+}
+export function shippingFee(city: City): number | null {
+  const v = SHIPPING_FEES[city];
+  return isSet(v) ? v : null;
+}

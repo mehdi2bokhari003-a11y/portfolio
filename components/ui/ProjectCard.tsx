@@ -105,6 +105,17 @@ export function ProjectCard({ project, index, total, embeddable, playing, live, 
               <span className="sr-only"> — {title}</span>
             </a>
           )}
+          {project.extraLink && (
+            <a
+              href={project.extraLink.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="relative z-20 mt-4 ml-3 inline-flex min-h-11 items-center gap-2 rounded-full border border-cream/30 px-5 text-sm font-semibold text-cream transition-colors hover:border-accent hover:text-accent md:mt-6 md:ml-0"
+            >
+              {project.extraLink.label} <span aria-hidden="true">↗</span>
+              <span className="sr-only"> — {title}</span>
+            </a>
+          )}
         </div>
       </div>
 

@@ -1,33 +1,30 @@
 "use client";
 /**
- * BRUME shop state, shared by the home page, product pages and the collection:
- * - language (FR default, FR/EN button, ?lang=en|fr; remembered, except in attract mode)
- * - the bag: kept in localStorage (try/catch, sanitised), never written in attract mode
- * - the bag drawer (cart → delivery → confirmation)
- * - attract mode flag (?attract=1: portfolio card preview)
+ * Shop state of the BRUME demo, shared by the home page, product pages and the fitting room:
+ * the bag (localStorage, sanitised) and the bag drawer (cart → delivery → WhatsApp).
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { addLine, type CartLine, count, sanitize, setQty as setLineQty } from "@/lib/demos/brume/cart";
-import { DICTS, type Dict, type Lang } from "@/lib/demos/brume/i18n";
+import { type Dict, T } from "@/lib/demos/brume/i18n";
+import { applyData } from "@/lib/demos/brume/live";
+import { PORTFOLIO_URL } from "@/lib/demos/brume/shop";
+import { load, subscribe } from "@/lib/demos/brume/store";
 import { CartDrawer } from "./CartDrawer";
 
 const CART_KEY = "brume-cart";
-const LANG_KEY = "brume-lang";
 
 type Ctx = {
-  lang: Lang;
   t: Dict;
-  toggleLang: () => void;
-  attract: boolean;
   lines: CartLine[];
   count: number;
-  /** Returns false when nothing could be added (size sold out / stock reached). */
   add: (item: Omit<CartLine, "qty">, qty?: number) => boolean;
   setQty: (item: Omit<CartLine, "qty">, qty: number) => void;
   clear: () => void;
   openCart: () => void;
   /** Increments each time something is added: the bag badge grows for a moment. */
   pulse: number;
+  /** Increments each time the admin data is applied (catalogue, prices, stock, texts changed). */
+  ver: number;
 };
 
 const ShopContext = createContext<Ctx | null>(null);
@@ -38,107 +35,80 @@ export function useShop() {
 }
 
 export function Shop({ children }: { children: React.ReactNode }) {
-  const [lang, setLang] = useState<Lang>("fr");
   const [lines, setLines] = useState<CartLine[]>([]);
-  const [attract, setAttract] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const [pulse, setPulse] = useState(0);
   const loaded = useRef(false);
-  const attractRef = useRef(false);
-  const linesRef = useRef<CartLine[]>([]); // always the current bag (for add() to answer right away)
+  const [ver, setVer] = useState(0);
+
+  // Admin data (this browser), applied after hydration, then followed live (also from another tab)
+  useEffect(() => {
+    const apply = () => {
+      applyData(load());
+      setVer((v) => v + 1);
+    };
+    queueMicrotask(apply);
+    return subscribe(apply);
+  }, []);
+  const linesRef = useRef<CartLine[]>([]);
 
   const commit = useCallback((next: CartLine[]) => {
     linesRef.current = next;
     setLines(next);
   }, []);
 
-  // Read the URL and the saved state once, after hydration (the static HTML is French, empty bag)
+  // Saved bag, read once after hydration (the static HTML has an empty bag)
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const isAttract = params.get("attract") === "1";
-    attractRef.current = isAttract;
-    let savedLang: string | null = null;
-    let savedCart: CartLine[] = [];
-    if (!isAttract)
-      try {
-        savedLang = localStorage.getItem(LANG_KEY);
-        savedCart = sanitize(JSON.parse(localStorage.getItem(CART_KEY) || "[]"));
-      } catch {}
-    const p = params.get("lang");
-    const pick: Lang = p === "en" || p === "fr" ? p : savedLang === "en" ? "en" : "fr";
-    // ?lang= is kept for the next pages of the visit (links carry no query), except in attract mode
-    if (!isAttract && (p === "en" || p === "fr"))
-      try {
-        localStorage.setItem(LANG_KEY, p);
-      } catch {}
+    let saved: CartLine[] = [];
+    try {
+      applyData(load());
+      saved = sanitize(JSON.parse(localStorage.getItem(CART_KEY) || "[]"));
+    } catch {}
     queueMicrotask(() => {
-      setAttract(isAttract);
-      setLang(pick);
-      commit(savedCart);
+      commit(saved);
       loaded.current = true;
     });
   }, [commit]);
 
-  // Save the bag (never in attract mode)
   useEffect(() => {
-    if (!loaded.current || attractRef.current) return;
+    if (!loaded.current) return;
     try {
       localStorage.setItem(CART_KEY, JSON.stringify(lines));
     } catch {}
   }, [lines]);
 
-  useEffect(() => {
-    document.documentElement.lang = lang;
-  }, [lang]);
-
-  const toggleLang = useCallback(() => {
-    setLang((l) => {
-      const next = l === "fr" ? "en" : "fr";
-      if (!attractRef.current)
-        try {
-          localStorage.setItem(LANG_KEY, next);
-        } catch {}
-      return next;
-    });
-  }, []);
-
   const add = useCallback(
     (item: Omit<CartLine, "qty">, qty = 1) => {
       const next = addLine(linesRef.current, item, qty);
-      if (count(next) === count(linesRef.current)) return false; // sold out or stock reached
+      if (count(next) === count(linesRef.current)) return false;
       commit(next);
       setPulse((p) => p + 1);
       return true;
     },
     [commit],
   );
-
-  // Stable functions: components (e.g. the attract tour) can depend on them without restarting
   const setQty = useCallback((item: Omit<CartLine, "qty">, qty: number) => commit(setLineQty(linesRef.current, item, qty)), [commit]);
   const clear = useCallback(() => commit([]), [commit]);
   const openCart = useCallback(() => setCartOpen(true), []);
 
-  const value = useMemo<Ctx>(
-    () => ({
-      lang,
-      t: DICTS[lang],
-      toggleLang,
-      attract,
-      lines,
-      count: count(lines),
-      add,
-      setQty,
-      clear,
-      openCart,
-      pulse,
-    }),
-    [lang, toggleLang, attract, lines, add, setQty, clear, openCart, pulse],
-  );
+  const value = useMemo<Ctx>(() => ({ t: T, lines, count: count(lines), add, setQty, clear, openCart, pulse, ver }), [lines, add, setQty, clear, openCart, pulse, ver]);
 
   return (
     <ShopContext.Provider value={value}>
       {children}
       <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
+      {/* Portfolio demo: small strip at the bottom of every page, back to the portfolio */}
+      <div className="br-attract-hide pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center px-3 pb-2">
+        <p className="pointer-events-auto m-0 flex items-center gap-2.5 rounded-full bg-br-ink/85 py-1 pr-1 pl-3.5 text-[11px] text-br-bg shadow-[0_6px_18px_rgba(0,0,0,.18)] backdrop-blur">
+          <span>{T.concept}</span>
+          <a href="/demos/brume-admin" target="_blank" rel="noopener" className="inline-flex min-h-8 items-center px-1 text-br-bg underline underline-offset-2">
+            {T.admin}
+          </a>
+          <a href={PORTFOLIO_URL} className="inline-flex min-h-8 items-center rounded-full bg-br-bg/15 px-3 text-br-bg no-underline hover:bg-br-bg/25">
+            {T.back}
+          </a>
+        </p>
+      </div>
     </ShopContext.Provider>
   );
 }
