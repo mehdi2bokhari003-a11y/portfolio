@@ -118,7 +118,7 @@ export function FleetList({
                   <img
                     src={
                       c === "all"
-                        ? "/demos/straitdrive/photos/hero-morning-1280.webp"
+                        ? "/demos/straitdrive/photos/hero-drive-1280.webp"
                         : `/demos/straitdrive/photos/cat-${c}-480.webp`
                     }
                     alt=""

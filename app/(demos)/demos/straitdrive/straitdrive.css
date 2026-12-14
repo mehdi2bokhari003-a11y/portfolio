@@ -41,17 +41,36 @@
   }
 }
 
-/* ---------- Hero photo: the one of the current mood (data-sd-sky on <html>), cross-faded ---------- */
-.sd-hero-photo {
-  opacity: 0;
-  transition: opacity 900ms ease;
+/* ---------- Hero: two photos taking turns (16 s), each slowly zooming in ---------- */
+@keyframes sd-hero-zoom {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.08);
+  }
 }
-:root:not([data-sd-sky]) .sd-hero-photo[data-sky="afternoon"],
-:root[data-sd-sky="morning"] .sd-hero-photo[data-sky="morning"],
-:root[data-sd-sky="afternoon"] .sd-hero-photo[data-sky="afternoon"],
-:root[data-sd-sky="sunset"] .sd-hero-photo[data-sky="sunset"],
-:root[data-sd-sky="night"] .sd-hero-photo[data-sky="night"] {
-  opacity: 1;
+@keyframes sd-hero-swap {
+  0%,
+  42% {
+    opacity: 0;
+  }
+  50%,
+  92% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.sd-hero-photo {
+  animation: sd-hero-zoom 8s ease-out infinite alternate;
+}
+.sd-hero-photo[data-i="1"] {
+  opacity: 0;
+  animation:
+    sd-hero-zoom 8s ease-out infinite alternate,
+    sd-hero-swap 16s ease-in-out infinite;
 }
 
 /* ---------- Dialogs (booking, 3D) ---------- */
@@ -100,7 +119,7 @@ html.demo-attract .sd-whatsapp {
   display: none;
 }
 
-/* Reduced motion: nothing moves (the photo changes without fading) */
+/* Reduced motion: nothing moves (the hero keeps its first photo) */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

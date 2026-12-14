@@ -1,16 +1,13 @@
 "use client";
 /**
- * StraitDrive hero: a full-screen photo of a coastal road that follows the pick-up time chosen in
- * the form (morning, afternoon, sunset, night: the 4 moods of themes.ts), with the search form.
- *
- * The 4 photos are stacked; the visible one is picked by CSS from `data-sd-sky` on <html>
- * (set before the first paint by SKY_SCRIPT, then by the form), so there is no flash and the
- * change is a cross-fade. A dark veil keeps the white text readable on every photo.
+ * StraitDrive hero: two night photos of a car on the road that slowly take turns full screen
+ * (CSS only, see .sd-hero-photo; with reduced motion the first one stays), a dark veil so the
+ * white text reads, and the search form.
  */
 import { MIN_PRICE } from "@/lib/demos/straitdrive/fleet";
 import { formatDH, LOCATIONS, type Location } from "@/lib/demos/straitdrive/pricing";
 import { PORTFOLIO_URL } from "@/lib/demos/straitdrive/site";
-import { HOUR_PRESETS, SKIES } from "@/lib/demos/straitdrive/themes";
+import { HOUR_PRESETS } from "@/lib/demos/straitdrive/themes";
 import { useI18n } from "./I18n";
 import { Logo } from "./Logo";
 import { useClient } from "./useClient";
@@ -24,7 +21,8 @@ type Props = {
   attract: boolean;
 };
 
-const photo = (sky: string, w: 1280 | 2400) => `/demos/straitdrive/photos/hero-${sky}-${w}.webp`;
+const PHOTOS = ["drive", "lights"] as const;
+const photo = (name: string, w: 1280 | 2400) => `/demos/straitdrive/photos/hero-${name}-${w}.webp`;
 
 export function Hero({ search, onSearch, onSubmit, attract }: Props) {
   const { t, toggle } = useI18n();
@@ -37,18 +35,19 @@ export function Hero({ search, onSearch, onSubmit, attract }: Props) {
 
   return (
     <section id="top" aria-label={t.hero.label} className="relative isolate overflow-hidden bg-sd-ink text-white md:min-h-[max(680px,92svh)]">
-      {/* The photo of the chosen time of day */}
+      {/* Two night photos taking turns */}
       <div aria-hidden="true" className="absolute inset-0 -z-10">
-        {SKIES.map((sky) => (
-          // eslint-disable-next-line @next/next/no-img-element -- pre-sized WebP, picked by CSS
+        {PHOTOS.map((name, i) => (
+          // eslint-disable-next-line @next/next/no-img-element -- pre-sized WebP
           <img
-            key={sky}
-            src={photo(sky, 1280)}
-            srcSet={`${photo(sky, 1280)} 1280w, ${photo(sky, 2400)} 2400w`}
+            key={name}
+            src={photo(name, 1280)}
+            srcSet={`${photo(name, 1280)} 1280w, ${photo(name, 2400)} 2400w`}
             sizes="100vw"
             alt=""
             decoding="async"
-            data-sky={sky}
+            fetchPriority={i === 0 ? "high" : "low"}
+            data-i={i}
             className="sd-hero-photo absolute inset-0 size-full object-cover"
           />
         ))}
@@ -132,7 +131,7 @@ export function Hero({ search, onSearch, onSubmit, attract }: Props) {
             </div>
             <div>
               <p id="sd-hour" className="m-0 mb-1.5 text-[13px] font-semibold text-sd-mute">
-                {t.hero.hour} <span className="font-normal">{t.hero.hourHint}</span>
+                {t.hero.hour}
               </p>
               <div role="radiogroup" aria-labelledby="sd-hour" className="grid grid-cols-4 gap-1.5">
                 {HOUR_PRESETS.map((h, i) => {

@@ -9,10 +9,8 @@ export type PhotoCredit = { file: string; subject: string; author: string; autho
 export const PEXELS_LICENSE = "https://www.pexels.com/license/";
 
 export const PHOTO_CREDITS: PhotoCredit[] = [
-  { file: "hero-morning", subject: "Haut de page, le matin", author: "UMUT RAW", authorUrl: "https://www.pexels.com/@umudicreative/", url: "https://www.pexels.com/photo/scenic-coastal-road-with-sea-view-and-cars-31881091/" },
-  { file: "hero-afternoon", subject: "Haut de page, l'après-midi", author: "Domenico Adornato", authorUrl: "https://www.pexels.com/@dome2906/", url: "https://www.pexels.com/photo/scenic-coastal-view-in-sardegna-italy-36796782/" },
-  { file: "hero-sunset", subject: "Haut de page, au coucher du soleil", author: "Toni Clavel", authorUrl: "https://www.pexels.com/@toni-clavel-62572784/", url: "https://www.pexels.com/photo/scenic-coastal-road-at-sunset-with-car-39230979/" },
-  { file: "hero-night", subject: "Haut de page, le soir", author: "Alex wolf mx", authorUrl: "https://www.pexels.com/@alexwolfmx/", url: "https://www.pexels.com/photo/cars-on-the-road-during-dusk-13796670/" },
+  { file: "hero-drive", subject: "Haut de page, voiture de nuit", author: "Emre Mavi", authorUrl: "https://www.pexels.com/@emre-mavi-760830358/", url: "https://www.pexels.com/photo/dynamic-night-scene-of-car-splashing-water-34261210/" },
+  { file: "hero-lights", subject: "Haut de page, phares dans la nuit", author: "Ricardo Martínez González", authorUrl: "https://www.pexels.com/@ricardo-martinez-gonzalez-214380188/", url: "https://www.pexels.com/photo/bright-lights-from-a-car-driving-on-a-dark-road-11914217/" },
   { file: "cat-city", subject: "Catégorie citadine", author: "Fredrick Eankels", authorUrl: "https://www.pexels.com/@fredrick/", url: "https://www.pexels.com/photo/off-road-car-parked-near-sea-on-sunny-day-4082566/" },
   { file: "cat-sedan", subject: "Catégorie berline", author: "Sahil Singh", authorUrl: "https://www.pexels.com/@sahilcaptures/", url: "https://www.pexels.com/photo/white-hyundai-elantra-12206292/" },
   { file: "cat-suv", subject: "Catégorie SUV", author: "Matheus Bertelli", authorUrl: "https://www.pexels.com/@bertellifotografia/", url: "https://www.pexels.com/photo/dacia-duster-on-dirt-road-19923014/" },

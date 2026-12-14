@@ -2,13 +2,13 @@
 /**
  * StraitDrive — fictitious car rental agency in Tangier (portfolio live demo).
  *
- * A photo hero that follows the pick-up time, the agency's guarantees, the cars (the categories
+ * A night photo hero with the search form, the agency's guarantees, the cars (the categories
  * in photos filter the list), then how it works, conditions, contact.
  * Booking (calendar, live price, WhatsApp message) opens in a sheet, filled in from the hero
  * form. 3D models load only when their sheet opens.
  *
  * ?voiture=<slug> opens the booking of that car. ?attract=1 (portfolio card preview) plays a
- * ~16 s scene in a loop: the 4 photos of the day, then the cars filtered by SUV, then prestige; nothing
+ * ~16 s scene in a loop: the two hero photos, then the cars filtered by SUV, then prestige; nothing
  * can be submitted, the URL never changes, and it pauses while the tab is hidden.
  */
 import dynamic from "next/dynamic";
@@ -184,11 +184,6 @@ function Page() {
   const [car3d, setCar3d] = useState<Car | null>(null);
   const fleetHeading = useRef<HTMLHeadingElement>(null);
 
-  // The hero photo follows the pick-up time
-  useEffect(() => {
-    if (search.time) document.documentElement.dataset.sdSky = skyForHour(Number.parseInt(search.time, 10));
-  }, [search.time]);
-
   /** Booking filled in from the hero form. */
   const initFrom = (): BookingInit => ({ pickup: search.pickup, start: parseDay(search.start) ?? undefined, end: parseDay(search.end) ?? undefined, time: search.time || undefined });
 
@@ -210,15 +205,11 @@ function Page() {
     if (!attract) return;
     const ctrl = new AbortController();
     const wait = (ms: number) => visibleWait(ms, ctrl.signal);
-    const setTime = (sky: Sky) => setEdits((e) => ({ ...e, time: timeOf(sky) }));
     (async () => {
       for (;;) {
         window.scrollTo({ top: 0 });
         setCategory("all");
-        for (const sky of ["morning", "afternoon", "sunset", "night"] as const) {
-          setTime(sky);
-          await wait(2200);
-        }
+        await wait(9000); // the two hero photos take turns
         scrollToId("flotte");
         await wait(2200);
         setCategory("suv");

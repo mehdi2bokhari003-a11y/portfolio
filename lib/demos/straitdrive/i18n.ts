@@ -29,7 +29,6 @@ const fr = {
     start: "Départ",
     end: "Retour",
     hour: "Heure de départ",
-    hourHint: "· la photo suit votre choix",
     sky: { morning: "matin", afternoon: "après-midi", sunset: "coucher du soleil", night: "nuit" } satisfies Record<Sky, string>,
     hourLabel: (time: string) => time.replace(":00", "h"),
     submit: "Voir les voitures disponibles",
@@ -189,7 +188,6 @@ const en: Dict = {
     start: "Start",
     end: "Return",
     hour: "Pick-up time",
-    hourHint: "· the photo follows your choice",
     sky: { morning: "morning", afternoon: "afternoon", sunset: "sunset", night: "night" },
     hourLabel: (time: string) => {
       const h = Number.parseInt(time, 10);
