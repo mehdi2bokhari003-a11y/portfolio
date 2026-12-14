@@ -1,10 +1,9 @@
 "use client";
 /**
- * "All our cars": the same cars as on the road, without animation (keyboard and screen-reader
- * friendly). Category filter; with the hero's dates, each car says whether it is free
+ * "All our cars". Category filter (also set by the category tiles above); with the hero's dates, each car says whether it is free
  * (same booked days as the booking calendar).
  */
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { bodyOf, type Car, CATEGORIES, type Category, FLEET } from "@/lib/demos/straitdrive/fleet";
 import { formatDH } from "@/lib/demos/straitdrive/pricing";
 import { dayStart, isBooked } from "./Calendar";
@@ -14,6 +13,8 @@ import { useI18n } from "./I18n";
 type Props = {
   start: Date | null;
   end: Date | null;
+  category: Category | "all";
+  onCategory: (c: Category | "all") => void;
   onBook: (car: Car) => void;
   on3d: (car: Car) => void;
   headingRef?: React.Ref<HTMLHeadingElement>;
@@ -26,9 +27,8 @@ function freeOn(car: Car, start: Date, end: Date, today: Date) {
   return true;
 }
 
-export function FleetList({ start, end, onBook, on3d, headingRef }: Props) {
+export function FleetList({ start, end, category: cat, onCategory: setCat, onBook, on3d, headingRef }: Props) {
   const { t } = useI18n();
-  const [cat, setCat] = useState<Category | "all">("all");
   const cars = FLEET.filter((c) => cat === "all" || c.category === cat);
   const money = (v: number) => formatDH(v, t.locale);
   const fmt = (d: Date) => d.toLocaleDateString(t.locale, { weekday: "short", day: "numeric", month: "short" });

@@ -1,6 +1,6 @@
 /* StraitDrive demo only (loaded by its layout, never by the portfolio).
-   The Tangier corniche: warm cream page, plum ink, one accent (bougainvillea pink).
-   The sky colours (--sd-s1, --sd-sea1…) come from lib/demos/straitdrive/themes.ts. */
+   Warm cream page, plum ink, one accent (bougainvillea pink). The hero photo follows the
+   mood of the pick-up time (data-sd-sky, lib/demos/straitdrive/themes.ts). */
 @import "tailwindcss" source(none);
 @source "../../../../components/demos/straitdrive";
 @source "../../../../lib/demos/straitdrive";
@@ -41,91 +41,17 @@
   }
 }
 
-/* ---------- Sky: every colour eases to the new mood ---------- */
-.sd-sky * {
-  transition:
-    fill 600ms ease,
-    stop-color 600ms ease,
-    opacity 600ms ease,
-    transform 600ms ease;
+/* ---------- Hero photo: the one of the current mood (data-sd-sky on <html>), cross-faded ---------- */
+.sd-hero-photo {
+  opacity: 0;
+  transition: opacity 900ms ease;
 }
-.sd-hero-text {
-  color: var(--sd-text);
-  transition: color 600ms ease;
-}
-/* Veil behind the hero copy (AA in every mood, see themes.ts "scrim") */
-.sd-hero-copy {
-  position: relative;
-  isolation: isolate;
-}
-.sd-hero-copy::before {
-  content: "";
-  position: absolute;
-  inset: -36px -56px -36px -72px;
-  z-index: -1;
-  border-radius: 48px;
-  background: var(--sd-scrim);
-  filter: blur(28px);
-  transition: background-color 600ms ease;
-  pointer-events: none;
-}
-.sd-beam {
-  opacity: var(--sd-beam);
-  transition: opacity 600ms ease;
-}
-
-/* ---------- Road: lane marking + traffic ---------- */
-@keyframes sd-lane {
-  to {
-    stroke-dashoffset: -120;
-  }
-}
-.sd-lane {
-  animation: sd-lane 0.9s linear infinite;
-}
-/* Each car crosses its lane's loop (--sd-loop wide) in --sd-dur; the delay spaces them out */
-@keyframes sd-drive {
-  from {
-    transform: translateX(calc(-1 * var(--sd-car-w)));
-  }
-  to {
-    transform: translateX(calc(var(--sd-loop) - var(--sd-car-w)));
-  }
-}
-@keyframes sd-drive-back {
-  from {
-    transform: translateX(calc(var(--sd-loop) - var(--sd-car-w)));
-  }
-  to {
-    transform: translateX(calc(-1 * var(--sd-car-w)));
-  }
-}
-.sd-car {
-  animation: sd-drive var(--sd-dur) linear infinite;
-  animation-delay: var(--sd-delay);
-  transition: opacity 400ms ease;
-}
-.sd-car[data-back] {
-  animation-name: sd-drive-back;
-}
-.sd-traffic[data-paused] .sd-car,
-.sd-traffic[data-paused] .sd-lane,
-.sd-traffic:focus-within .sd-car,
-.sd-traffic:has(.sd-car:hover) .sd-car {
-  animation-play-state: paused;
-}
-@keyframes sd-stop-in {
-  from {
-    transform: translateX(-160px) scale(0.9);
-    opacity: 0;
-  }
-  to {
-    transform: none;
-    opacity: 1;
-  }
-}
-.sd-stop-in {
-  animation: sd-stop-in 650ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+:root:not([data-sd-sky]) .sd-hero-photo[data-sky="afternoon"],
+:root[data-sd-sky="morning"] .sd-hero-photo[data-sky="morning"],
+:root[data-sd-sky="afternoon"] .sd-hero-photo[data-sky="afternoon"],
+:root[data-sd-sky="sunset"] .sd-hero-photo[data-sky="sunset"],
+:root[data-sd-sky="night"] .sd-hero-photo[data-sky="night"] {
+  opacity: 1;
 }
 
 /* ---------- Dialogs (booking, 3D) ---------- */
@@ -170,12 +96,11 @@ html.demo-attract::-webkit-scrollbar {
   display: none;
 }
 html.demo-attract .sd-banner,
-html.demo-attract .sd-whatsapp,
-html.demo-attract .sd-pause {
+html.demo-attract .sd-whatsapp {
   display: none;
 }
 
-/* Reduced motion: cars parked along the kerb (scroll sideways), nothing moves */
+/* Reduced motion: nothing moves (the photo changes without fading) */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -183,15 +108,6 @@ html.demo-attract .sd-pause {
     transition: none !important;
     animation: none !important;
     scroll-behavior: auto !important;
-  }
-  .sd-lanes {
-    overflow-x: auto;
-  }
-  .sd-car {
-    transform: translateX(var(--sd-park-x)) !important;
-  }
-  .sd-pause {
-    display: none;
   }
 }
 

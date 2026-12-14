@@ -2,24 +2,25 @@
 /**
  * StraitDrive — fictitious car rental agency in Tangier (portfolio live demo).
  *
- * The corniche hero (the sky follows the pick-up time, the passing cars are the menu), all the
- * cars in a list, then how it works, conditions, contact.
+ * A photo hero that follows the pick-up time, the agency's guarantees, the categories in photos,
+ * all the cars in a list, then how it works, conditions, contact.
  * Booking (calendar, live price, WhatsApp message) opens in a sheet, filled in from the hero
  * form. 3D models load only when their sheet opens.
  *
  * ?voiture=<slug> opens the booking of that car. ?attract=1 (portfolio card preview) plays a
- * ~12 s scene in a loop: night → sunset, a car stops, then the list of cars; nothing
+ * ~14 s scene in a loop: the 4 photos of the day, the categories, then the prestige cars; nothing
  * can be submitted, the URL never changes, and it pauses while the tab is hidden.
  */
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { type Car, carBySlug } from "@/lib/demos/straitdrive/fleet";
+import { type Car, carBySlug, type Category } from "@/lib/demos/straitdrive/fleet";
 import { formatDH } from "@/lib/demos/straitdrive/pricing";
 import { HOUR_PRESETS, type Sky, skyForHour, tangierHour } from "@/lib/demos/straitdrive/themes";
 import type { BookingInit } from "./CarDetail";
 import { CarSideDefs } from "./CarSide";
-import { addDays, Corniche, isoDay, type Search } from "./Corniche";
+import { Categories } from "./Categories";
+import { addDays, Hero, isoDay, type Search } from "./Hero";
 import { Dialog } from "./Dialog";
 import { FleetList } from "./FleetList";
 import { I18nProvider, useI18n } from "./I18n";
@@ -175,11 +176,11 @@ function Page() {
   const fromUrl = !attract && urlCar ? carBySlug(urlCar) : undefined;
   const booking = bookingState === undefined ? (fromUrl ? { car: fromUrl, init: {} } : null) : bookingState;
 
-  const [selected, setSelected] = useState<string | null>(null);
+  const [category, setCategory] = useState<Category | "all">("all");
   const [car3d, setCar3d] = useState<Car | null>(null);
   const fleetHeading = useRef<HTMLHeadingElement>(null);
 
-  // The sky follows the pick-up time
+  // The hero photo follows the pick-up time
   useEffect(() => {
     if (search.time) document.documentElement.dataset.sdSky = skyForHour(Number.parseInt(search.time, 10));
   }, [search.time]);
@@ -199,6 +200,10 @@ function Page() {
     scrollToId("flotte");
     fleetHeading.current?.focus({ preventScroll: true });
   };
+  const pickCategory = (cat: Category) => {
+    setCategory(cat);
+    toFleet();
+  };
 
   // Attract mode: a short looping scene for the portfolio card preview
   useEffect(() => {
@@ -209,16 +214,16 @@ function Page() {
     (async () => {
       for (;;) {
         window.scrollTo({ top: 0 });
-        setSelected(null);
-        setTime("night");
-        await wait(2000);
-        setTime("sunset");
-        await wait(3000); // two cars go by
-        setSelected("porsche-911");
-        await wait(3500);
-        setSelected(null);
+        setCategory("all");
+        for (const sky of ["morning", "afternoon", "sunset", "night"] as const) {
+          setTime(sky);
+          await wait(2200);
+        }
+        scrollToId("categories");
+        await wait(2600);
+        setCategory("prestige");
         scrollToId("flotte");
-        await wait(3500);
+        await wait(3000);
       }
     })().catch(() => {});
     return () => ctrl.abort();
@@ -230,8 +235,9 @@ function Page() {
   return (
     <main>
       <CarSideDefs />
-      <Corniche search={search} onSearch={setEdits} onSubmit={toFleet} selected={selected} onSelect={setSelected} onBook={book} on3d={open3d} attract={attract} />
-      <FleetList start={start} end={end} onBook={book} on3d={open3d} headingRef={fleetHeading} />
+      <Hero search={search} onSearch={setEdits} onSubmit={toFleet} attract={attract} />
+      <Categories onPick={pickCategory} />
+      <FleetList start={start} end={end} category={category} onCategory={setCategory} onBook={book} on3d={open3d} headingRef={fleetHeading} />
       <Sections />
 
       <Dialog open={!!booking} onClose={() => setBooking(null)} labelledBy="sd-book-title" closeLabel={t.detail.close}>

@@ -77,15 +77,15 @@ export const projects: Project[] = [
     title: "StraitDrive",
     category: "Car rental platform · Concept project",
     description:
-      "A booking site for a fictional car rental agency in Tangier: coastal road hero, time-of-day sky, cars as the menu, 3D models. Stop a passing car, turn it around in 3D, then book it with a live price and a pre-filled WhatsApp message.",
+      "A booking site for a fictional car rental agency in Tangier: a full-screen coastal photo that follows the chosen pick-up time, categories in photos, 3D models. Pick a car, turn it around in 3D, then book it with a live price and a pre-filled WhatsApp message.",
     features: [
-      "Coastal road hero: the sky follows the chosen pick-up time (morning, afternoon, sunset, night)",
-      "Cars as the menu: click a passing car to stop it and see its card",
+      "Photo hero that follows the chosen pick-up time (morning, afternoon, sunset, night)",
+      "Categories in photos with their lowest price, filtering the list of cars",
       "3D models with colour swatches and augmented reality",
       "Live price calculator and booking on WhatsApp, French / English",
     ],
     tags: ["Next.js", "TypeScript", "TailwindCSS", "SVG", "3D / model-viewer"],
-    image: { src: "/projects/straitdrive.webp", alt: "StraitDrive website: the Tangier corniche at sunset, cars driving along the coastal road with their daily price", width: 1600, height: 1000 },
+    image: { src: "/projects/straitdrive.webp", alt: "StraitDrive website: a coastal road at sunset behind the car search form", width: 1600, height: 1000 },
     // A route of this portfolio: app/(demos)/demos/straitdrive
     liveUrl: "/demos/straitdrive",
     preview: { kind: "live", url: "/demos/straitdrive?attract=1&lang=en", poster: "/projects/straitdrive.webp" },

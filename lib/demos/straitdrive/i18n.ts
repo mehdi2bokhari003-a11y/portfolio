@@ -17,33 +17,40 @@ const fr = {
   locale: "fr-FR",
   meta: { title: "StraitDrive — Location de voitures à Tanger" },
   banner: { text: "Concept project · StraitDrive est une agence fictive, données d'exemple", back: "← Portfolio" },
-  nav: { label: "StraitDrive", cars: "Nos voitures", conditions: "Conditions", contact: "Contact", switchTo: "EN", switchLabel: "Switch to English", home: "StraitDrive, haut de page" },
+  nav: { label: "StraitDrive", categories: "Catégories", cars: "Nos voitures", conditions: "Conditions", contact: "Contact", switchTo: "EN", switchLabel: "Switch to English", home: "StraitDrive, haut de page" },
   hero: {
-    label: "La corniche de Tanger : les voitures qui passent sont le menu",
+    label: "Louer une voiture à Tanger",
     kicker: "Location de voitures · Tanger",
     title: ["Tanger,", "à votre rythme."],
-    intro: (price: string) => `Votre voiture dès ${price}/jour, livrée à l'aéroport, au port ou à la gare. Cliquez sur une voiture qui passe pour l'arrêter.`,
-    introTouch: (price: string) => `Votre voiture dès ${price}/jour, livrée à l'aéroport, au port ou à la gare. Touchez une voiture qui passe pour l'arrêter.`,
+    intro: (price: string) => `Votre voiture dès ${price}/jour, remise à l'aéroport, au port, à la gare ou en ville. Réservation en deux minutes, paiement à la remise des clés.`,
+    chips: ["Aéroport Ibn Battouta", "Port Tanger Ville", "Gare TGV", "Centre-ville"],
     form: "Rechercher une voiture",
     pickup: "Prise en charge",
     start: "Départ",
     end: "Retour",
     hour: "Heure de départ",
-    hourHint: "· le ciel suit votre choix",
+    hourHint: "· la photo suit votre choix",
     sky: { morning: "matin", afternoon: "après-midi", sunset: "coucher du soleil", night: "nuit" } satisfies Record<Sky, string>,
     hourLabel: (time: string) => time.replace(":00", "h"),
     submit: "Voir les voitures disponibles",
-    road: "Voitures sur la corniche",
-    flag: (short: string, price: string) => `${short} · ${price}/j`,
-    carLabel: (model: string) => `arrêter la ${model}`,
-    pause: "Mettre la circulation en pause",
-    play: "Relancer la circulation",
-    skip: "Aller à la liste des voitures",
+  },
+  trust: {
+    label: "Nos engagements",
+    items: [
+      { title: "Remise où vous arrivez", text: "Aéroport, port, gare ou en ville, à l'heure de votre vol ou de votre bateau." },
+      { title: "Caution annoncée", text: "Son montant est indiqué sur chaque voiture, rendu au retour." },
+      { title: "Paiement sur place", text: "Ni compte ni paiement en ligne : vous réglez à la remise des clés." },
+      { title: "Une question ?", text: "Un message WhatsApp suffit, 7 jours sur 7." },
+    ],
+  },
+  cats: {
+    kick: "Nos catégories",
+    title: "La voiture qu'il vous faut.",
+    count: (n: number) => (n > 1 ? `${n} voitures` : `${n} voiture`),
+    from: "dès",
   },
   card: {
     view3d: "Voir en 3D",
-    book: "Réserver",
-    release: "Repartir",
     specs: (gear: string, fuel: string, seats: number) => `${gear} · ${fuel} · ${seats} places`,
   },
   fleet: {
@@ -132,7 +139,7 @@ const fr = {
     kick: "Comment ça marche",
     title: "Trois étapes, zéro paperasse inutile.",
     steps: [
-      { title: "Choisissez", text: "Arrêtez une voiture sur la corniche ou parcourez la liste, puis ouvrez celle qui vous plaît." },
+      { title: "Choisissez", text: "Une catégorie, puis la voiture qui vous plaît : prix, caution et disponibilités sont affichés." },
       { title: "Réservez sur WhatsApp", text: "Dates, lieu et options : le total s'affiche en direct, le message part tout prêt." },
       { title: "Récupérez les clés", text: "À l'aéroport, au port, à la gare ou en ville. On vous attend à l'heure dite." },
     ],
@@ -163,7 +170,7 @@ const fr = {
     explain: "Sur le vrai site, ce message arrive directement sur le WhatsApp de l'agence, qui confirme la voiture et le prix. Ici c'est une démo : rien n'est envoyé.",
     open: "L'ouvrir quand même dans WhatsApp",
   },
-  footer: { rights: "© StraitDrive — agence fictive", credit: "Site de démonstration réalisé par", portfolio: "BKR", credits: "Crédits 3D" },
+  footer: { rights: "© StraitDrive — agence fictive", credit: "Site de démonstration réalisé par", portfolio: "BKR", credits: "Crédits photos et 3D" },
 };
 
 export type Dict = typeof fr;
@@ -172,36 +179,43 @@ const en: Dict = {
   locale: "en-US",
   meta: { title: "StraitDrive — Car rental in Tangier" },
   banner: { text: "Concept project · StraitDrive is a fictional company, sample data", back: "← Portfolio" },
-  nav: { label: "StraitDrive", cars: "Our cars", conditions: "Conditions", contact: "Contact", switchTo: "FR", switchLabel: "Passer en français", home: "StraitDrive, top of the page" },
+  nav: { label: "StraitDrive", categories: "Categories", cars: "Our cars", conditions: "Conditions", contact: "Contact", switchTo: "FR", switchLabel: "Passer en français", home: "StraitDrive, top of the page" },
   hero: {
-    label: "The Tangier corniche: the passing cars are the menu",
+    label: "Rent a car in Tangier",
     kicker: "Car rental · Tangier",
     title: ["Tangier,", "at your own pace."],
-    intro: (price: string) => `Your car from ${price}/day, delivered to the airport, the port or the station. Click a passing car to stop it.`,
-    introTouch: (price: string) => `Your car from ${price}/day, delivered to the airport, the port or the station. Tap a passing car to stop it.`,
+    intro: (price: string) => `Your car from ${price}/day, handed over at the airport, the port, the station or in town. Book in two minutes, pay when you collect the keys.`,
+    chips: ["Ibn Battouta airport", "Tanger Ville port", "High-speed train station", "City centre"],
     form: "Find a car",
     pickup: "Pick-up",
     start: "Start",
     end: "Return",
     hour: "Pick-up time",
-    hourHint: "· the sky follows your choice",
+    hourHint: "· the photo follows your choice",
     sky: { morning: "morning", afternoon: "afternoon", sunset: "sunset", night: "night" },
     hourLabel: (time: string) => {
       const h = Number.parseInt(time, 10);
       return `${h % 12 || 12} ${h < 12 ? "am" : "pm"}`;
     },
     submit: "See available cars",
-    road: "Cars on the corniche",
-    flag: (short: string, price: string) => `${short} · ${price}/day`,
-    carLabel: (model: string) => `stop the ${model}`,
-    pause: "Pause the traffic",
-    play: "Restart the traffic",
-    skip: "Skip to the list of cars",
+  },
+  trust: {
+    label: "What we promise",
+    items: [
+      { title: "Handed over where you land", text: "Airport, port, station or in town, when your flight or ferry arrives." },
+      { title: "Deposit shown upfront", text: "The amount is on every car, given back on return." },
+      { title: "Pay at the desk", text: "No account, no online payment: you pay when you collect the keys." },
+      { title: "A question?", text: "Just send a WhatsApp message, 7 days a week." },
+    ],
+  },
+  cats: {
+    kick: "Our categories",
+    title: "The car you need.",
+    count: (n: number) => (n > 1 ? `${n} cars` : `${n} car`),
+    from: "from",
   },
   card: {
     view3d: "View in 3D",
-    book: "Book",
-    release: "Let it go",
     specs: (gear: string, fuel: string, seats: number) => `${gear} · ${fuel} · ${seats} seats`,
   },
   fleet: {
@@ -290,7 +304,7 @@ const en: Dict = {
     kick: "How it works",
     title: "Three steps, no useless paperwork.",
     steps: [
-      { title: "Choose", text: "Stop a car on the corniche or browse the list, then open the one you like." },
+      { title: "Choose", text: "A category, then the car you like: price, deposit and availability are shown." },
       { title: "Book on WhatsApp", text: "Dates, place and options: the total updates live, the message is ready to send." },
       { title: "Pick up the keys", text: "At the airport, the port, the station or in town. We'll be there on time." },
     ],
@@ -321,7 +335,7 @@ const en: Dict = {
     explain: "On the real site, this message goes straight to the agency's WhatsApp, which confirms the car and the price. This is a demo: nothing is sent.",
     open: "Open it in WhatsApp anyway",
   },
-  footer: { rights: "© StraitDrive — fictional agency", credit: "Demo website made by", portfolio: "BKR", credits: "3D credits" },
+  footer: { rights: "© StraitDrive — fictional agency", credit: "Demo website made by", portfolio: "BKR", credits: "Photo & 3D credits" },
 };
 
 export const DICTS: Record<Lang, Dict> = { fr, en };
