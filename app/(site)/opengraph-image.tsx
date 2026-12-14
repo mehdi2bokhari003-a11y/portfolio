@@ -5,7 +5,7 @@
 import { ImageResponse } from "next/og";
 import { site } from "@/data/site";
 
-export const alt = `${site.name} — ${site.role}`;
+export const alt = `${site.brand} — ${site.role}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -21,13 +21,13 @@ export default function OpengraphImage() {
           </span>
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>
-          <span style={{ fontSize: 104, fontWeight: 800, lineHeight: 1, textTransform: "uppercase", letterSpacing: -2 }}>{site.name}</span>
+          <span style={{ fontSize: 104, fontWeight: 800, lineHeight: 1, textTransform: "uppercase", letterSpacing: -2 }}>{site.brand}</span>
           <span style={{ fontSize: 56, fontWeight: 800, lineHeight: 1.1, textTransform: "uppercase", color: "#ff3b1f", marginTop: 12 }}>
             {site.role}
           </span>
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 26, color: "rgba(242,239,233,0.75)" }}>
-          <span>Next.js · NestJS · PostgreSQL</span>
+          <span>{site.name}</span>
           <span>{site.location}</span>
         </div>
       </div>

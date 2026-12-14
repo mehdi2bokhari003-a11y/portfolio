@@ -1,6 +1,6 @@
-# Mehdi Bokhari — Portfolio
+# Novaline Studio — Portfolio
 
-Portfolio and freelance website of **Mehdi Bokhari Khomsi**, full-stack developer and State Engineer in Computer Science (ENSI Tangier, 2026), building websites and web applications for businesses in Tangier, Morocco.
+Portfolio and freelance website of **Novaline Studio**, the studio of **Mehdi Bokhari Khomsi**, full-stack developer and State Engineer in Computer Science (ENSI Tangier, 2026), building websites and web applications for businesses in Tangier, Morocco.
 
 **Live:** https://mehdi-bokhari.vercel.app — Les Voiles demo: https://mehdi-bokhari.vercel.app/demos/les-voiles
 

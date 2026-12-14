@@ -16,7 +16,7 @@ export function Preloader() {
     <div aria-hidden="true" className="preloader fixed inset-0 z-[100] flex-col justify-between bg-ink p-6 text-cream md:p-10">
       <span className="font-mono text-xs tracking-[0.3em] text-cream/65 uppercase">Portfolio — {site.graduationYear}</span>
       <span className="text-center font-display text-[7vw] leading-none tracking-[0.35em] uppercase md:text-[4.5vw]">
-        {site.shortName}
+        {site.brand}
       </span>
       <span className="self-end font-mono text-5xl tabular-nums md:text-7xl">
         <span className="preloader-count" />

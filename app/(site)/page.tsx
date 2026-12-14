@@ -43,7 +43,8 @@ const person = {
 
 const service = {
   "@type": "ProfessionalService",
-  name: `${site.shortName} — Web developer in Tangier`,
+  name: site.brand,
+  alternateName: `${site.brand} — Web developer in Tangier`,
   url: `${siteUrl}/`,
   email: site.email,
   telephone: `+${site.whatsapp}`,

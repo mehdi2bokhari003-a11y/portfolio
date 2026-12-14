@@ -5,8 +5,8 @@ import { legal } from "@/data/legal";
 import { site } from "@/data/site";
 
 export const metadata: Metadata = {
-  title: `Privacy policy — ${site.shortName}`,
-  description: `How ${site.shortName} handles your personal data (Moroccan law 09-08).`,
+  title: `Privacy policy — ${site.brand}`,
+  description: `How ${site.brand} handles your personal data (Moroccan law 09-08).`,
   alternates: { canonical: "/privacy" },
 };
 
@@ -23,7 +23,7 @@ export default function Privacy() {
         <section>
           <h2>Data controller</h2>
           <p>
-            {site.name}, {site.location}. Contact: <a href={`mailto:${site.email}`}>{site.email}</a>.
+            {site.name} ({site.brand}), {site.location}. Contact: <a href={`mailto:${site.email}`}>{site.email}</a>.
           </p>
         </section>
         <section>

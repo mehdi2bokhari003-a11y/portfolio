@@ -49,7 +49,7 @@ export function Navbar() {
     >
       <nav aria-label="Main" className="mx-auto flex max-w-[1800px] items-center justify-between px-5 py-2 md:px-10 md:py-3">
         <AnchorLink href="#top" className="inline-flex min-h-11 items-center font-display text-xl leading-[0.95] tracking-wide text-cream uppercase">
-          {site.shortName}
+          {site.brand}
         </AnchorLink>
         <ul className="flex gap-1 font-mono text-xs tracking-[0.15em] text-cream uppercase sm:gap-3 md:gap-7">
           {links.map((l) => (

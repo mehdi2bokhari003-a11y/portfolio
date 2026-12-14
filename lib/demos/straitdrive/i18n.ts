@@ -167,7 +167,7 @@ const fr = {
     explain: "Sur le vrai site, ce message arrive directement sur le WhatsApp de l'agence, qui confirme la voiture et le prix. Ici c'est une démo : rien n'est envoyé.",
     open: "L'ouvrir quand même dans WhatsApp",
   },
-  footer: { rights: "© StraitDrive — agence fictive", credit: "Site de démonstration réalisé par", portfolio: "BKR", credits: "Crédits photos et 3D" },
+  footer: { rights: "© StraitDrive — agence fictive", credit: "Site de démonstration réalisé par", portfolio: "Novaline Studio", credits: "Crédits photos et 3D" },
 };
 
 export type Dict = typeof fr;
@@ -329,7 +329,7 @@ const en: Dict = {
     explain: "On the real site, this message goes straight to the agency's WhatsApp, which confirms the car and the price. This is a demo: nothing is sent.",
     open: "Open it in WhatsApp anyway",
   },
-  footer: { rights: "© StraitDrive — fictional agency", credit: "Demo website made by", portfolio: "BKR", credits: "Photo & 3D credits" },
+  footer: { rights: "© StraitDrive — fictional agency", credit: "Demo website made by", portfolio: "Novaline Studio", credits: "Photo & 3D credits" },
 };
 
 export const DICTS: Record<Lang, Dict> = { fr, en };

@@ -5,6 +5,9 @@
 import { TODO } from "@/lib/todo";
 
 export const site = {
+  /** The studio name: shown in the menu, titles, footer and share image. */
+  brand: "Novaline Studio",
+  /** The person behind it (legal notice, structured data, "About"). */
   name: "Mehdi Bokhari Khomsi",
   shortName: "Mehdi Bokhari",
   role: "Full-stack developer",
@@ -34,11 +37,11 @@ export const site = {
   cv: "/cv/Mehdi-Bokhari-CV.pdf",
 
   seo: {
-    title: "Mehdi Bokhari — Web developer in Tangier · Websites & web apps for businesses",
+    title: "Novaline Studio — Web developer in Tangier · Websites & web apps for businesses",
     description:
       "Website design in Tangier: State Engineer in Computer Science (ENSI Tanger, 2026), I build fast websites and web applications for businesses in Tangier and across Morocco. Free mockup, one-page sites from 3,500 DH.",
     /** French version, exposed as the fr_MA Open Graph alternate. */
-    titleFr: "Mehdi Bokhari — Création de sites internet à Tanger",
+    titleFr: "Novaline Studio — Création de sites internet à Tanger",
     descriptionFr:
       "Création site internet Tanger : ingénieur d'État en informatique (ENSI Tanger, 2026), je crée des sites et des applications web rapides pour les entreprises de Tanger et du Maroc. Maquette gratuite, site 1 page à partir de 3 500 DH.",
   },
