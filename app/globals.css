@@ -155,3 +155,20 @@ html[data-preloader="on"] .fade-in-late {
     opacity: 1 !important;
   }
 }
+
+/* =========================================================
+   CLIENT / RECRUITER VIEW — html[data-mode] is set before the first
+   paint (lib/mode.ts); each block says for whom it is.
+   ========================================================= */
+html:not([data-mode="recruiter"]) .for-recruiter,
+html[data-mode="recruiter"] .for-client {
+  display: none !important;
+}
+/* Section numbers count only the sections that are shown */
+main {
+  counter-reset: section;
+}
+.sec-num::before {
+  counter-increment: section;
+  content: "(" counter(section, decimal-leading-zero) ") — ";
+}

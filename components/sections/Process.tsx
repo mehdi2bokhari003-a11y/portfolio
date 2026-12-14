@@ -5,7 +5,7 @@ export function Process() {
   return (
     <section id="process" aria-labelledby="process-title" className="px-5 py-24 md:px-10 md:py-40">
       <div className="mx-auto max-w-[1800px]">
-        <p className="font-mono text-xs tracking-[0.2em] text-cream/65 uppercase">(04) — Process</p>
+        <p className="sec-num font-mono text-xs tracking-[0.2em] text-cream/65 uppercase">Process</p>
         <h2 id="process-title" className="mt-4 font-display text-6xl leading-[0.9] uppercase md:text-8xl">
           How we <span className="text-accent">work</span>
         </h2>

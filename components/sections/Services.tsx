@@ -96,7 +96,7 @@ export function Services() {
       <div className="mx-auto max-w-[1800px]">
         <div className="grid gap-5 md:grid-cols-12 md:items-end md:gap-6">
           <div className="md:col-span-7">
-            <p className="font-mono text-xs tracking-[0.2em] uppercase">(03) — Services &amp; pricing</p>
+            <p className="sec-num font-mono text-xs tracking-[0.2em] uppercase">Services &amp; pricing</p>
             <h2 id="services-title" className="mt-4 font-display text-5xl leading-[0.9] uppercase sm:text-6xl md:text-8xl">
               Websites for <span className="text-accent">businesses</span>
             </h2>

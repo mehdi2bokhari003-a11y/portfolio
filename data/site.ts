@@ -30,7 +30,7 @@ export const site = {
 
   links: {
     github: TODO, // e.g. "https://github.com/your-username"
-    linkedin: TODO, // e.g. "https://www.linkedin.com/in/your-profile"
+    linkedin: "https://www.linkedin.com/in/mehdi-bokhari-khomsi-b9062b391",
   },
 
   /** The PDF goes in public/cv/Mehdi-Bokhari-CV.pdf. Until it exists, the "Download CV" button is hidden. */

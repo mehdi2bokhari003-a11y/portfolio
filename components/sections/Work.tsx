@@ -142,7 +142,7 @@ export function Work({ embeddable }: { embeddable: Record<string, boolean> }) {
         <span aria-hidden="true" className="text-outline pointer-events-none absolute -top-[4vw] left-0 font-display text-[18vw] leading-none uppercase select-none">
           Selected
         </span>
-        <p className="relative font-mono text-xs tracking-[0.2em] text-cream/65 uppercase">(02) — Selected projects</p>
+        <p className="sec-num relative font-mono text-xs tracking-[0.2em] text-cream/65 uppercase">Selected projects</p>
         <h2 id="work-title" className="relative mt-4 font-display text-[18vw] leading-[0.85] uppercase md:text-[12vw]">
           My <span className="text-accent">work</span>
         </h2>

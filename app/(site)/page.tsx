@@ -68,19 +68,28 @@ export default async function Home() {
     ),
   );
 
+  const hasCv = existsSync(join(process.cwd(), "public", site.cv));
+
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <main id="main">
-        <Hero />
+        <Hero hasCv={hasCv} />
         <About />
         <Work embeddable={embeddable} />
-        <Services />
-        <Process />
-        <Skills />
-        <Experience />
-        <Faq />
-        <Contact hasCv={existsSync(join(process.cwd(), "public", site.cv))} />
+        {/* Client view: what I offer and how it goes. Recruiter view: skills and the path. */}
+        <div className="for-client">
+          <Services />
+          <Process />
+        </div>
+        <div className="for-recruiter">
+          <Skills />
+          <Experience hasCv={hasCv} />
+        </div>
+        <div className="for-client">
+          <Faq />
+        </div>
+        <Contact hasCv={hasCv} />
       </main>
       <Footer />
     </>

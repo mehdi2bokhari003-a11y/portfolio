@@ -33,7 +33,7 @@ export function Contact({ hasCv }: { hasCv: boolean }) {
   return (
     <section id="contact" aria-labelledby="contact-title" className="relative overflow-hidden bg-cream px-5 pt-24 pb-16 text-ink md:px-10 md:pt-40">
       <div className="mx-auto max-w-[1800px]">
-        <p className="font-mono text-xs tracking-[0.2em] uppercase">(08) — Contact</p>
+        <p className="sec-num font-mono text-xs tracking-[0.2em] uppercase">Contact</p>
         <h2 id="contact-title" className="mt-6 font-display text-[17vw] leading-[0.85] uppercase md:text-[12.5vw]">
           Let&apos;s work <span className="text-accent">together</span>
         </h2>
@@ -98,7 +98,7 @@ export function Contact({ hasCv }: { hasCv: boolean }) {
               </ul>
             )}
             {hasCv && (
-            <MagneticButton>
+            <MagneticButton className="for-recruiter">
               <a
                 href={site.cv}
                 download

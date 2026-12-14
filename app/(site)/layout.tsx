@@ -1,3 +1,4 @@
+import { MODE_SCRIPT } from "@/lib/mode-script";
 import type { Metadata, Viewport } from "next";
 import { Anton, Inter_Tight, JetBrains_Mono } from "next/font/google";
 import { Cursor } from "@/components/layout/Cursor";
@@ -37,11 +38,13 @@ export const viewport: Viewport = { themeColor: "#0a0a0a", colorScheme: "dark", 
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    // suppressHydrationWarning: the inline script below adds data-preloader before React starts
+    // suppressHydrationWarning: the inline scripts below add data-preloader / data-mode before React starts
     <html lang="en" className={`${anton.variable} ${interTight.variable} ${jetbrains.variable}`} suppressHydrationWarning>
       <head>
         {/* Runs before the first paint: preloader only on the first visit of the session */}
         <script dangerouslySetInnerHTML={{ __html: PRELOADER_SCRIPT }} />
+        {/* Client or recruiter view (lib/mode.ts), before the first paint too */}
+        <script dangerouslySetInnerHTML={{ __html: MODE_SCRIPT }} />
       </head>
       <body>
         <a

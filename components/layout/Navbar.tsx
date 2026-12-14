@@ -11,13 +11,14 @@ import { AnchorLink } from "@/components/ui/AnchorLink";
 import { site } from "@/data/site";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 
-const links = [
+/** for: shown only in that view (lib/mode.ts). */
+const links: { href: `#${string}`; label: string; for?: "client" | "recruiter" }[] = [
   { href: "#work", label: "Work" },
-  { href: "#services", label: "Services" },
+  { href: "#services", label: "Services", for: "client" },
   { href: "#about", label: "About" },
-  { href: "#experience", label: "Experience" },
+  { href: "#experience", label: "Experience", for: "recruiter" },
   { href: "#contact", label: "Contact" },
-] as const;
+];
 
 export function Navbar() {
   const ref = useRef<HTMLElement>(null);
@@ -48,12 +49,12 @@ export function Navbar() {
       className="fixed inset-x-0 top-0 z-50 border-b border-transparent transition-[background-color,border-color,backdrop-filter] duration-300 data-[scrolled=true]:border-cream/10 data-[scrolled=true]:bg-black/70 data-[scrolled=true]:backdrop-blur-md"
     >
       <nav aria-label="Main" className="mx-auto flex max-w-[1800px] items-center justify-between px-5 py-2 md:px-10 md:py-3">
-        <AnchorLink href="#top" className="inline-flex min-h-11 items-center font-display text-xl leading-[0.95] tracking-wide text-cream uppercase">
+        <AnchorLink href="#top" className="inline-flex min-h-11 items-center font-display text-xl leading-[0.95] tracking-wide whitespace-nowrap text-cream uppercase">
           {site.brand}
         </AnchorLink>
         <ul className="flex gap-1 font-mono text-xs tracking-[0.15em] text-cream uppercase sm:gap-3 md:gap-7">
           {links.map((l) => (
-            <li key={l.href} className={l.href === "#about" || l.href === "#experience" ? "hidden sm:block" : undefined}>
+            <li key={l.href} className={[l.href === "#about" || l.href === "#experience" ? "hidden sm:block" : "", l.for ? `for-${l.for}` : ""].join(" ").trim() || undefined}>
               <AnchorLink href={l.href} className="group/link inline-flex min-h-11 min-w-11 items-center justify-center px-1.5">
                 <span className="relative after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform group-hover/link:after:scale-x-100">
                   {l.label}

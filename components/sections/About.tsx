@@ -55,7 +55,7 @@ export function About() {
     <section ref={ref} id="about" aria-labelledby="about-title" className="bg-cream px-5 py-24 text-ink md:px-10 md:py-40">
       <div className="mx-auto grid max-w-[1800px] gap-12 md:grid-cols-12">
         <div className="md:col-span-3">
-          <p className="font-mono text-xs tracking-[0.2em] uppercase">(01) — About</p>
+          <p className="sec-num font-mono text-xs tracking-[0.2em] uppercase">About</p>
           <h2 id="about-title" className="mt-4 font-display text-6xl leading-none uppercase md:text-7xl">
             About <span className="text-accent">me</span>
           </h2>

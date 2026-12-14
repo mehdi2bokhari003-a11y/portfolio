@@ -66,7 +66,7 @@ export function Skills() {
   return (
     <section ref={ref} aria-labelledby="skills-title" className="border-y border-cream/10 py-16 md:py-24">
       <div className="mb-10 px-5 md:px-10">
-        <p className="font-mono text-xs tracking-[0.2em] text-cream/65 uppercase">(05) — Toolbox</p>
+        <p className="sec-num font-mono text-xs tracking-[0.2em] text-cream/65 uppercase">Toolbox</p>
         <h2 id="skills-title" className="mt-3 font-display text-4xl uppercase md:text-5xl">
           Skills &amp; technologies
         </h2>
