@@ -12,8 +12,7 @@ import { gsap, MQ, ScrollTrigger, useGSAP } from "@/lib/gsap";
 const START = "top 80%"; // when the top of the text reaches 80 % of the screen height
 const END = "bottom 55%"; // fully lit when its bottom reaches 55 %
 
-const TEXT =
-  "I'm a State Engineer in Computer Science, graduated from E.N.S.I Tangier. I build websites and web applications for businesses and individuals in Tangier, including a physiotherapy clinic, a combat sports club and an insurance agency. Every project starts with a meeting to understand your needs, and we agree on the price together.";
+const TEXT = `I'm ${site.name}, a computer engineer from ENSI Tangier, and ${site.brand} is where I build websites and web apps for businesses. A physiotherapy clinic, a combat sports club and an insurance agency already use them every day. Every project starts with a conversation about your needs and a free mockup, so you see your site before any work begins.`;
 
 const facts = [
   { label: "Based in", value: site.location },
