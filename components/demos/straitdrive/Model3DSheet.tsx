@@ -1,7 +1,8 @@
 "use client";
 /**
- * "View in 3D" sheet: the model (loaded only now, never with the page), colour swatches when the
- * body paint can be found, the credit of the model (as in models/CREDITS.txt) and "Book".
+ * "View in 3D" sheet: the model (loaded only now, never with the page), the car's own colours
+ * (the same as in its booking; the first one is the model's paint) when the body paint can be
+ * found, the credit of the model (as in models/CREDITS.txt) and "Book".
  */
 import dynamic from "next/dynamic";
 import { useCallback, useState } from "react";
@@ -9,7 +10,6 @@ import type { Car } from "@/lib/demos/straitdrive/fleet";
 import { formatDH } from "@/lib/demos/straitdrive/pricing";
 import { Dialog } from "./Dialog";
 import { useI18n } from "./I18n";
-import { SWATCHES, type SwatchId } from "./swatches";
 
 const Viewer3D = dynamic(() => import("./Viewer3D"), {
   ssr: false,
@@ -40,12 +40,12 @@ type Props = { car: Car | null; onClose: () => void; onBook: (car: Car) => void 
 
 export function Model3DSheet({ car, onClose, onBook }: Props) {
   const { t } = useI18n();
-  const [swatch, setSwatch] = useState<SwatchId>("origin");
+  const [colorIdx, setColorIdx] = useState(0);
   const [paintable, setPaintable] = useState<boolean | null>(null);
   const onPaintable = useCallback((p: boolean) => setPaintable(p), []);
   const close = () => {
     onClose();
-    setSwatch("origin");
+    setColorIdx(0);
     setPaintable(null);
   };
   const m = car?.model3d;
@@ -61,34 +61,35 @@ export function Model3DSheet({ car, onClose, onBook }: Props) {
           <p className="mt-1 mb-4 text-sd-mute">
             <b className="font-sd-display text-xl text-sd-ink">{formatDH(car.price, t.locale)}</b> {t.perDay}
           </p>
-          <Viewer3D key={car.slug} model={m} alt={car.model} swatch={swatch} onPaintable={onPaintable} labels={{ loading: t.model3d.loading, error: t.model3d.error, ar: t.model3d.ar }} />
+          <Viewer3D key={car.slug} model={m} alt={car.model} paintHex={colorIdx > 0 ? car.colors[colorIdx] : null} onPaintable={onPaintable} labels={{ loading: t.model3d.loading, error: t.model3d.error, ar: t.model3d.ar }} />
           <p className="mt-3 mb-0 text-sm text-sd-mute">{t.model3d.hint}</p>
 
           <div className="mt-5 flex flex-wrap items-end justify-between gap-4">
-            {m.paint && paintable !== false ? (
+            {m.paint && car.colors.length > 1 && paintable !== false ? (
               <fieldset className="m-0 border-0 p-0" disabled={!paintable}>
                 <legend className="text-sm font-semibold text-sd-mute">{t.model3d.colors}</legend>
                 <div className="mt-2 flex flex-wrap gap-2">
-                  {SWATCHES.map((s) => (
+                  {car.colors.map((hex, i) => (
                     <button
-                      key={s.id}
+                      key={hex}
                       type="button"
-                      onClick={() => setSwatch(s.id)}
-                      aria-pressed={swatch === s.id}
-                      className={`inline-flex min-h-11 items-center gap-2 rounded-full border-2 bg-white pr-3.5 pl-1.5 text-sm font-medium disabled:opacity-50 ${swatch === s.id ? "border-sd-accent" : "border-sd-line"}`}
+                      onClick={() => setColorIdx(i)}
+                      aria-pressed={colorIdx === i}
+                      className={`inline-flex min-h-11 items-center gap-2 rounded-full border-2 bg-white pr-3.5 pl-1.5 text-sm font-medium disabled:opacity-50 ${colorIdx === i ? "border-sd-accent" : "border-sd-line"}`}
                     >
-                      <span
-                        aria-hidden="true"
-                        className="size-7 rounded-full border border-sd-ink/20"
-                        style={{ background: s.hex ?? "conic-gradient(#c2507a, #e8b400, #2e7d4f, #1f4e9a, #c2507a)" }}
-                      />
-                      {t.model3d.color[s.id]}
+                      <span aria-hidden="true" className="size-7 rounded-full border border-sd-ink/20" style={{ background: hex }} />
+                      {t.detail.colorName(hex)}
                     </button>
                   ))}
                 </div>
               </fieldset>
             ) : (
-              <p className="m-0 text-sm text-sd-mute">{t.model3d.noColors}</p>
+              <p className="m-0 flex items-center gap-2 text-sm text-sd-mute">
+                <span aria-hidden="true" className="size-7 rounded-full border border-sd-ink/20" style={{ background: car.colors[0] }} />
+                <span>
+                  <b className="text-sd-ink">{t.detail.colorName(car.colors[0])}</b> · {t.detail.oneColor}
+                </span>
+              </p>
             )}
             <button type="button" onClick={() => onBook(car)} className="min-h-12 rounded-xl bg-sd-ink px-6 font-semibold text-white">
               {t.model3d.book}

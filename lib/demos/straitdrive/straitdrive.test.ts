@@ -59,7 +59,12 @@ describe("availability", () => {
   it("booked days are seeded (always the same) and a rented car is out from today", () => {
     const tucson = carBySlug("hyundai-tucson")!;
     expect([...bookedDays(tucson, 31, 10)]).toEqual([...bookedDays(tucson, 31, 10)]);
-    for (const day of [10, 11, 12]) expect(bookedDays(tucson, 31, 10).has(day)).toBe(true);
+    for (const day of [10, 11, 12, 13, 14, 15]) expect(bookedDays(tucson, 31, 10).has(day)).toBe(true);
+  });
+  it("the coming week is free for the cars on the road (the default search finds them)", () => {
+    for (const today of [1, 9, 15, 20])
+      for (const car of FLEET.filter((c) => c.status === "available"))
+        for (let d = today; d <= today + 8; d++) expect(bookedDays(car, 31, today).has(d)).toBe(false);
   });
 });
 
@@ -74,7 +79,7 @@ describe("fleet", () => {
   it("the starting price is the cheapest car", () => expect(MIN_PRICE).toBe(Math.min(...FLEET.map((c) => c.price))));
   it("slugs are unique", () => expect(new Set(FLEET.map((c) => c.slug)).size).toBe(FLEET.length));
   it("every car has a side-view silhouette", () => {
-    for (const c of FLEET) expect(["city", "sedan", "suv", "coupe"]).toContain(bodyOf(c));
+    for (const c of FLEET) expect(["city", "sedan", "suv", "van", "hothatch", "coupe", "supersuv"]).toContain(bodyOf(c));
   });
   it("3D models: the Porsche, the Urus and the A45, each credited", () => {
     const with3d = FLEET.filter((c) => c.model3d);

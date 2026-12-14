@@ -35,7 +35,9 @@ type Props = {
 };
 
 /* Traffic layout: near lane drives right, far lane drives left (smaller, behind) */
-const LANES = [FLEET.filter((_, i) => i % 2 === 0), FLEET.filter((_, i) => i % 2 === 1)];
+/** Cars on the road: not the ones in the workshop. */
+const ON_ROAD = FLEET.filter((c) => c.status !== "maintenance");
+const LANES = [ON_ROAD.filter((_, i) => i % 2 === 0), ON_ROAD.filter((_, i) => i % 2 === 1)];
 
 function useViewportWidth() {
   const [w, setW] = useState(1440);
@@ -175,11 +177,11 @@ export function Corniche({ search, onSearch, onSubmit, selected, onSelect, onBoo
             <div className="grid grid-cols-2 gap-2.5">
               <label className={label}>
                 {t.hero.start}
-                <input type="date" className={field} value={search.start} min={minDay} onChange={(e) => onSearch({ ...search, start: e.target.value, end: search.end && search.end <= e.target.value ? addDays(e.target.value, 3) : search.end })} />
+                <DateField value={search.start} min={minDay} locale={t.locale} className={field} onChange={(v) => onSearch({ ...search, start: v, end: search.end && search.end <= v ? addDays(v, 3) : search.end })} />
               </label>
               <label className={label}>
                 {t.hero.end}
-                <input type="date" className={field} value={search.end} min={search.start || minDay} onChange={(e) => onSearch({ ...search, end: e.target.value })} />
+                <DateField value={search.end} min={search.start || minDay} locale={t.locale} className={field} onChange={(v) => onSearch({ ...search, end: v })} />
               </label>
             </div>
             <div>
@@ -325,6 +327,35 @@ export function Corniche({ search, onSearch, onSubmit, selected, onSelect, onBoo
         </div>
       )}
     </section>
+  );
+}
+
+/**
+ * Native date input (its own calendar on every device), shown in the page's language: the
+ * browser draws the date in the language of the device (12/17/2026 on an English phone), so the
+ * input's own text is hidden and the date is written on top ("mer. 17 déc.").
+ */
+function DateField({ value, min, locale, className, onChange }: { value: string; min?: string; locale: string; className: string; onChange: (v: string) => void }) {
+  const [y, m, d] = value.split("-").map(Number);
+  const shown = value ? new Date(y, m - 1, d).toLocaleDateString(locale, { weekday: "short", day: "numeric", month: "short" }) : "";
+  return (
+    <span className="relative block">
+      <input
+        type="date"
+        className={`${className} text-transparent [&::-webkit-datetime-edit]:opacity-0`}
+        value={value}
+        min={min}
+        onClick={(e) => {
+          try {
+            e.currentTarget.showPicker();
+          } catch {}
+        }}
+        onChange={(e) => e.target.value && onChange(e.target.value)}
+      />
+      <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-3 mt-1 flex items-center text-base font-normal text-sd-ink first-letter:uppercase">
+        {shown}
+      </span>
+    </span>
   );
 }
 

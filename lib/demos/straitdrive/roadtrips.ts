@@ -1,5 +1,5 @@
 /**
- * "Where to go with your car?": road trip from Tangier along the coast (data from the mock-up;
+ * "Where to go with your car?": road trip from Tangier along the coast, then inland to the Rif (data from the mock-up;
  * names and texts are in i18n.ts).
  * Distances and times are approximate, from the centre of Tangier. The price for 3 days comes
  * from fleet.ts (recommended car × 3 days), so it follows the fleet's prices.

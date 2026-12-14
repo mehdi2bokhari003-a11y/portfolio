@@ -11,7 +11,6 @@
 import "@google/model-viewer";
 import { useEffect, useRef, useState } from "react";
 import type { Model3D } from "@/lib/demos/straitdrive/fleet";
-import { SWATCHES, type SwatchId } from "./swatches";
 
 type RGBA = [number, number, number, number];
 type Material = { name: string; pbrMetallicRoughness: { baseColorFactor: RGBA; setBaseColorFactor: (c: RGBA | string) => void } };
@@ -35,13 +34,14 @@ export function paintMaterials(materials: Material[], rule: Model3D["paint"]): M
 type Props = {
   model: Model3D;
   alt: string;
-  swatch: SwatchId;
+  /** Body colour (hex), or null for the model's own paint. */
+  paintHex: string | null;
   /** Called once loaded: can the paint be re-coloured? */
   onPaintable: (paintable: boolean) => void;
   labels: { loading: string; error: string; ar: string };
 };
 
-export default function Viewer3D({ model, alt, swatch, onPaintable, labels }: Props) {
+export default function Viewer3D({ model, alt, paintHex, onPaintable, labels }: Props) {
   const ref = useRef<ModelViewerElement>(null);
   const paint = useRef<{ mat: Material; origin: RGBA }[]>([]);
   const [progress, setProgress] = useState(0);
@@ -71,9 +71,8 @@ export default function Viewer3D({ model, alt, swatch, onPaintable, labels }: Pr
 
   useEffect(() => {
     if (!loaded) return;
-    const hex = SWATCHES.find((s) => s.id === swatch)?.hex;
-    for (const { mat, origin } of paint.current) mat.pbrMetallicRoughness.setBaseColorFactor(hex ?? origin);
-  }, [swatch, loaded]);
+    for (const { mat, origin } of paint.current) mat.pbrMetallicRoughness.setBaseColorFactor(paintHex ?? origin);
+  }, [paintHex, loaded]);
 
   return (
     <div className="relative aspect-[4/3] w-full overflow-hidden rounded-3xl bg-[radial-gradient(70%_60%_at_50%_45%,#ffffff_0%,#f3e6d8_100%)] md:aspect-[16/9]">

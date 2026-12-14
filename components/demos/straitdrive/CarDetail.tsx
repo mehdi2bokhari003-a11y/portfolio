@@ -11,9 +11,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useI18n } from "@/components/demos/straitdrive/I18n";
 import { bodyOf, type Car, STATUS_COLOR } from "@/lib/demos/straitdrive/fleet";
 import { formatDH, LOCATIONS, type Location, ONE_WAY_FEE, OPTION_IDS, OPTIONS, type OptionId, quote, rentalDays } from "@/lib/demos/straitdrive/pricing";
-import { whatsappUrl } from "@/lib/demos/straitdrive/site";
 import { Calendar, dayStart, isBooked } from "./Calendar";
 import { CarSide } from "./CarSide";
+import { WhatsAppSend } from "./WhatsAppSend";
 
 export type BookingInit = { pickup?: Location; start?: Date; end?: Date; time?: string };
 
@@ -111,23 +111,34 @@ export function CarDetail({ car, initial = {} }: Props) {
         <div className="rounded-3xl bg-sd-sand px-4 pt-8 pb-4 md:px-10">
           <CarSide body={bodyOf(car)} color={car.colors[color]} spin={spin} shadow={0.3} label={`${car.model} — ${t.category[car.category]}`} />
         </div>
-        <fieldset className="mt-5 border-0 p-0">
-          <legend className="text-sm font-semibold text-sd-mute">{t.detail.color}</legend>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {car.colors.map((c, i) => (
-              <button
-                key={c}
-                type="button"
-                onClick={() => paint(i)}
-                aria-pressed={color === i}
-                aria-label={t.detail.colorName(i)}
-                className={`grid size-11 place-items-center rounded-full border-2 ${color === i ? "border-sd-accent" : "border-transparent"}`}
-              >
-                <span className="block size-8 rounded-full border border-sd-ink/20" style={{ background: c }} />
-              </button>
-            ))}
-          </div>
-        </fieldset>
+        {car.colors.length > 1 ? (
+          <fieldset className="mt-5 border-0 p-0">
+            <legend className="text-sm font-semibold text-sd-mute">
+              {t.detail.color} · <span className="text-sd-ink">{t.detail.colorName(car.colors[color])}</span>
+            </legend>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {car.colors.map((c, i) => (
+                <button
+                  key={c}
+                  type="button"
+                  onClick={() => paint(i)}
+                  aria-pressed={color === i}
+                  aria-label={t.detail.colorName(c)}
+                  className={`grid size-11 place-items-center rounded-full border-2 ${color === i ? "border-sd-accent" : "border-transparent"}`}
+                >
+                  <span className="block size-8 rounded-full border border-sd-ink/20" style={{ background: c }} />
+                </button>
+              ))}
+            </div>
+          </fieldset>
+        ) : (
+          <p className="mt-5 mb-0 flex items-center gap-3 text-sm font-semibold text-sd-mute">
+            <span aria-hidden="true" className="block size-8 rounded-full border border-sd-ink/20" style={{ background: car.colors[0] }} />
+            <span>
+              <span className="text-sd-ink">{t.detail.colorName(car.colors[0])}</span> · {t.detail.oneColor}
+            </span>
+          </p>
+        )}
 
         <h3 className="mt-8 font-sd-display text-lg font-bold">{t.detail.specs}</h3>
         <dl className="mt-3 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-sd-line bg-sd-line sm:grid-cols-3">
@@ -281,15 +292,7 @@ export function CarDetail({ car, initial = {} }: Props) {
           </p>
         </div>
 
-        <a
-          href={canBook ? whatsappUrl(message) : undefined}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-disabled={!canBook}
-          className={`sd-whatsapp mt-5 flex min-h-12 items-center justify-center rounded-xl font-semibold transition-opacity ${canBook ? "bg-sd-accent text-white hover:opacity-90" : "pointer-events-none bg-sd-line text-sd-mute"}`}
-        >
-          {t.booking.whatsapp} ↗︎
-        </a>
+        <WhatsAppSend message={message} label={t.booking.whatsapp} disabled={!canBook} className="mt-5" />
         <p className="mt-3 mb-0 text-xs text-sd-mute">{t.booking.note}</p>
       </form>
     </div>

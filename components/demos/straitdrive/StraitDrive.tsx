@@ -16,7 +16,6 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { type Car, carBySlug } from "@/lib/demos/straitdrive/fleet";
 import { formatDH } from "@/lib/demos/straitdrive/pricing";
-import { whatsappUrl } from "@/lib/demos/straitdrive/site";
 import { HOUR_PRESETS, type Sky, skyForHour, tangierHour } from "@/lib/demos/straitdrive/themes";
 import type { BookingInit } from "./CarDetail";
 import { CarSideDefs } from "./CarSide";
@@ -27,6 +26,7 @@ import { I18nProvider, useI18n } from "./I18n";
 import { Model3DSheet } from "./Model3DSheet";
 import { RoadTrips } from "./RoadTrips";
 import { useClient } from "./useClient";
+import { WhatsAppSend } from "./WhatsAppSend";
 
 // The booking (calendar, live price) loads when its sheet first opens, not with the page
 const CarDetail = dynamic(() => import("./CarDetail").then((m) => m.CarDetail), {
@@ -102,21 +102,15 @@ function Sections() {
             <h2 id="sd-contact" className={h2}>
               {t.contact.title}
             </h2>
-            <p className="mt-4 text-sd-soft">{t.contact.address}</p>
+            <p className="mt-4 mb-0 text-sd-soft">{t.contact.address}</p>
+            <p className="mt-1 text-sd-soft">{t.contact.airport}</p>
             <h3 className="mt-6 mb-0 font-sd-display text-lg font-bold">{t.contact.hours}</h3>
             <ul className="mt-2 list-none space-y-1 p-0 text-sd-soft">
               {t.contact.hoursList.map((h) => (
                 <li key={h}>{h}</li>
               ))}
             </ul>
-            <a
-              href={whatsappUrl(t.contact.hello)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="sd-whatsapp mt-8 inline-flex min-h-12 items-center rounded-xl bg-white px-6 font-semibold text-sd-ink hover:bg-sd-cream"
-            >
-              {t.contact.whatsapp} ↗︎
-            </a>
+            <WhatsAppSend message={t.contact.hello} label={t.contact.whatsapp} tone="light" className="mt-8 max-w-md [&>button]:w-auto" />
           </div>
           <iframe
             title={t.contact.mapTitle}

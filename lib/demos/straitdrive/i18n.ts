@@ -9,6 +9,10 @@ import type { Sky } from "./themes";
 
 export type Lang = "fr" | "en";
 
+/** Body colour names, by the hex of fleet.ts (lower case). */
+const COLOR_FR: Record<string, string> = { "#e8e4dc": "Blanc nacré", "#c0392b": "Rouge", "#2d6cdf": "Bleu", "#1f2328": "Noir", "#d9a441": "Jaune sable", "#5b6b7a": "Gris acier", "#8f9aa5": "Gris platine", "#2b4c7e": "Bleu nuit", "#7a1f2b": "Bordeaux", "#d26a1f": "Orange", "#2f4f3a": "Vert forêt", "#e9ecef": "Blanc", "#c9cdd2": "Argent", "#b0263a": "Rouge carmin", "#e8b400": "Jaune", "#2e7d4f": "Vert", "#9ea4ab": "Gris montagne" };
+const COLOR_EN: Record<string, string> = { "#e8e4dc": "Pearl white", "#c0392b": "Red", "#2d6cdf": "Blue", "#1f2328": "Black", "#d9a441": "Sand yellow", "#5b6b7a": "Steel grey", "#8f9aa5": "Platinum grey", "#2b4c7e": "Midnight blue", "#7a1f2b": "Burgundy", "#d26a1f": "Orange", "#2f4f3a": "Forest green", "#e9ecef": "White", "#c9cdd2": "Silver", "#b0263a": "Carmine red", "#e8b400": "Yellow", "#2e7d4f": "Green", "#9ea4ab": "Mountain grey" };
+
 type StopText = { name: string; desc: string; why: string };
 
 const fr = {
@@ -70,8 +74,6 @@ const fr = {
     error: "Le modèle 3D n'a pas pu être chargé.",
     hint: "Faites glisser pour tourner autour de la voiture, pincez ou molette pour zoomer.",
     colors: "Couleur de carrosserie",
-    color: { origin: "Origine", white: "Blanc", black: "Noir", grey: "Gris", red: "Rouge", blue: "Bleu" },
-    noColors: "Pas de changement de couleur pour ce modèle.",
     ar: "Voir chez moi (AR)",
     credit: "Modèle 3D",
     by: "par",
@@ -82,8 +84,8 @@ const fr = {
     kick: "Road trips au départ de Tanger",
     title: "Où aller avec votre voiture ?",
     lead: "Faites défiler : la voiture avance d'étape en étape. Distances et durées approximatives depuis le centre de Tanger.",
-    leadTouch: "Cinq étapes le long de la côte. Distances et durées approximatives depuis le centre de Tanger.",
-    coast: "Littoral · Détroit & Atlantique",
+    leadTouch: "Cinq étapes, de la côte jusqu'au Rif. Distances et durées approximatives depuis le centre de Tanger.",
+    coast: "Détroit, Atlantique et montagnes du Rif",
     step: (n: number, total: number) => `Étape ${String(n).padStart(2, "0")} / ${String(total).padStart(2, "0")}`,
     goTo: (name: string) => `Aller à l'étape ${name}`,
     distance: "Distance",
@@ -109,7 +111,8 @@ const fr = {
     prev: "Voiture précédente",
     next: "Voiture suivante",
     color: "Couleur",
-    colorName: (i: number) => `Couleur ${i + 1}`,
+    colorName: (hex: string) => COLOR_FR[hex.toLowerCase()] ?? "Couleur",
+    oneColor: "Coloris unique pour ce modèle",
     specs: "Caractéristiques",
     seats: "Places",
     bags: "Bagages",
@@ -147,7 +150,7 @@ const fr = {
     total: "Total",
     noDates: "Choisissez vos dates pour voir le total.",
     whatsapp: "Réserver sur WhatsApp",
-    note: "Démo : aucune donnée n'est enregistrée. Le message WhatsApp est prérempli, vous l'envoyez vous-même.",
+    note: "Aucun compte, aucun paiement en ligne : vous réglez à la remise des clés.",
     message: (p: { model: string; from: string; to: string; pickup: string; dropoff: string; options: string; total: string }) =>
       `Bonjour StraitDrive, je souhaite réserver la ${p.model}.\nDu ${p.from} au ${p.to}.\nPrise en charge : ${p.pickup}. Retour : ${p.dropoff}.\nOptions : ${p.options}.\nTotal estimé : ${p.total}.`,
     none: "aucune",
@@ -177,10 +180,16 @@ const fr = {
     title: "L'agence du port.",
     hours: "Horaires",
     hoursList: ["Lundi – samedi : 8 h – 21 h", "Dimanche : 9 h – 19 h", "Aéroport : remise des clés à l'arrivée de votre vol, jusqu'à 23 h"],
-    address: "Avenue Mohammed VI, Tanger (adresse fictive)",
+    address: "Gare maritime du port de Tanger Ville",
+    airport: "Comptoir aéroport : Tanger Ibn Battouta, hall des arrivées",
     mapTitle: "Plan : port de Tanger Ville",
     whatsapp: "Écrire sur WhatsApp",
     hello: "Bonjour StraitDrive, j'ai une question sur une location.",
+  },
+  wa: {
+    agency: "Agence · répond en général en 10 min",
+    explain: "Sur le vrai site, ce message arrive directement sur le WhatsApp de l'agence, qui confirme la voiture et le prix. Ici c'est une démo : rien n'est envoyé.",
+    open: "L'ouvrir quand même dans WhatsApp",
   },
   footer: { rights: "© StraitDrive — agence fictive", credit: "Site de démonstration réalisé par", portfolio: "BKR", credits: "Crédits 3D" },
 };
@@ -249,8 +258,6 @@ const en: Dict = {
     error: "The 3D model could not be loaded.",
     hint: "Drag to turn around the car, pinch or scroll to zoom.",
     colors: "Body colour",
-    color: { origin: "Original", white: "White", black: "Black", grey: "Grey", red: "Red", blue: "Blue" },
-    noColors: "No colour change for this model.",
     ar: "View in my space (AR)",
     credit: "3D model",
     by: "by",
@@ -261,8 +268,8 @@ const en: Dict = {
     kick: "Road trips from Tangier",
     title: "Where to go with your car?",
     lead: "Scroll: the car moves from stop to stop. Approximate distances and times from the centre of Tangier.",
-    leadTouch: "Five stops along the coast. Approximate distances and times from the centre of Tangier.",
-    coast: "Coast · Strait & Atlantic",
+    leadTouch: "Five stops, from the coast to the Rif. Approximate distances and times from the centre of Tangier.",
+    coast: "Strait, Atlantic and Rif mountains",
     step: (n: number, total: number) => `Stop ${String(n).padStart(2, "0")} / ${String(total).padStart(2, "0")}`,
     goTo: (name: string) => `Go to ${name}`,
     distance: "Distance",
@@ -288,7 +295,8 @@ const en: Dict = {
     prev: "Previous car",
     next: "Next car",
     color: "Colour",
-    colorName: (i: number) => `Colour ${i + 1}`,
+    colorName: (hex: string) => COLOR_EN[hex.toLowerCase()] ?? "Colour",
+    oneColor: "Only colour for this model",
     specs: "Specifications",
     seats: "Seats",
     bags: "Bags",
@@ -326,7 +334,7 @@ const en: Dict = {
     total: "Total",
     noDates: "Pick your dates to see the total.",
     whatsapp: "Book on WhatsApp",
-    note: "Demo: nothing is stored. The WhatsApp message is pre-filled, you send it yourself.",
+    note: "No account, no online payment: you pay when you collect the keys.",
     message: (p: { model: string; from: string; to: string; pickup: string; dropoff: string; options: string; total: string }) =>
       `Hello StraitDrive, I'd like to book the ${p.model}.\nFrom ${p.from} to ${p.to}.\nPick-up: ${p.pickup}. Return: ${p.dropoff}.\nOptions: ${p.options}.\nEstimated total: ${p.total}.`,
     none: "none",
@@ -356,10 +364,16 @@ const en: Dict = {
     title: "The harbour agency.",
     hours: "Opening hours",
     hoursList: ["Monday – Saturday: 8 am – 9 pm", "Sunday: 9 am – 7 pm", "Airport: keys handed over when your flight lands, until 11 pm"],
-    address: "Avenue Mohammed VI, Tangier (fictional address)",
+    address: "Ferry terminal, Tanger Ville port",
+    airport: "Airport desk: Tangier Ibn Battouta, arrivals hall",
     mapTitle: "Map: Tanger Ville port",
     whatsapp: "Message on WhatsApp",
     hello: "Hello StraitDrive, I have a question about a rental.",
+  },
+  wa: {
+    agency: "Agency · usually replies within 10 min",
+    explain: "On the real site, this message goes straight to the agency's WhatsApp, which confirms the car and the price. This is a demo: nothing is sent.",
+    open: "Open it in WhatsApp anyway",
   },
   footer: { rights: "© StraitDrive — fictional agency", credit: "Demo website made by", portfolio: "BKR", credits: "3D credits" },
 };
