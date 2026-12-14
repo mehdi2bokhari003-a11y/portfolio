@@ -128,13 +128,6 @@
   animation: sd-stop-in 650ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
-/* ---------- Road trip car ---------- */
-.sd-trip-car {
-  transition:
-    left 700ms cubic-bezier(0.65, 0, 0.35, 1),
-    top 700ms cubic-bezier(0.65, 0, 0.35, 1);
-}
-
 /* ---------- Dialogs (booking, 3D) ---------- */
 .sd-dialog {
   opacity: 0;

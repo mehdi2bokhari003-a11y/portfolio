@@ -129,9 +129,6 @@ export function Corniche({ search, onSearch, onSubmit, selected, onSelect, onBoo
           <a href="#flotte" className="hidden min-h-11 items-center px-3.5 md:inline-flex">
             {t.nav.cars}
           </a>
-          <a href="#roadtrip" className="hidden min-h-11 items-center px-3.5 md:inline-flex">
-            {t.nav.trips}
-          </a>
           <a href="#conditions" className="hidden min-h-11 items-center px-3.5 md:inline-flex">
             {t.nav.conditions}
           </a>

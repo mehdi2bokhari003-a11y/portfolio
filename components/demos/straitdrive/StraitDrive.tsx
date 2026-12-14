@@ -3,12 +3,12 @@
  * StraitDrive — fictitious car rental agency in Tangier (portfolio live demo).
  *
  * The corniche hero (the sky follows the pick-up time, the passing cars are the menu), all the
- * cars in a list, road trips from Tangier, then how it works, conditions, contact.
+ * cars in a list, then how it works, conditions, contact.
  * Booking (calendar, live price, WhatsApp message) opens in a sheet, filled in from the hero
- * form or the road trip. 3D models load only when their sheet opens.
+ * form. 3D models load only when their sheet opens.
  *
  * ?voiture=<slug> opens the booking of that car. ?attract=1 (portfolio card preview) plays a
- * ~14 s scene in a loop: night → sunset, a car stops, the road trip moves two stops; nothing
+ * ~12 s scene in a loop: night → sunset, a car stops, then the list of cars; nothing
  * can be submitted, the URL never changes, and it pauses while the tab is hidden.
  */
 import dynamic from "next/dynamic";
@@ -24,7 +24,6 @@ import { Dialog } from "./Dialog";
 import { FleetList } from "./FleetList";
 import { I18nProvider, useI18n } from "./I18n";
 import { Model3DSheet } from "./Model3DSheet";
-import { RoadTrips } from "./RoadTrips";
 import { useClient } from "./useClient";
 import { WhatsAppSend } from "./WhatsAppSend";
 
@@ -179,24 +178,19 @@ function Page() {
   const [selected, setSelected] = useState<string | null>(null);
   const [car3d, setCar3d] = useState<Car | null>(null);
   const fleetHeading = useRef<HTMLHeadingElement>(null);
-  const tripGo = useRef<((i: number) => void) | null>(null);
 
   // The sky follows the pick-up time
   useEffect(() => {
     if (search.time) document.documentElement.dataset.sdSky = skyForHour(Number.parseInt(search.time, 10));
   }, [search.time]);
 
-  /** Booking filled in from the hero form (a road trip books `days` days from the chosen start). */
-  const initFrom = (days?: number): BookingInit => {
-    const start = parseDay(search.start) ?? undefined;
-    const end = start && days ? parseDay(addDays(search.start, days))! : (parseDay(search.end) ?? undefined);
-    return { pickup: search.pickup, start, end, time: search.time || undefined };
-  };
+  /** Booking filled in from the hero form. */
+  const initFrom = (): BookingInit => ({ pickup: search.pickup, start: parseDay(search.start) ?? undefined, end: parseDay(search.end) ?? undefined, time: search.time || undefined });
 
-  const book = (car: Car, days?: number) => {
+  const book = (car: Car) => {
     if (attract) return;
     setCar3d(null);
-    setBooking({ car, init: initFrom(days) });
+    setBooking({ car, init: initFrom() });
   };
   const open3d = (car: Car) => {
     if (!attract && car.model3d) setCar3d(car);
@@ -223,12 +217,8 @@ function Page() {
         setSelected("porsche-911");
         await wait(3500);
         setSelected(null);
-        scrollToId("roadtrip");
-        await wait(1200);
-        tripGo.current?.(1);
-        await wait(2000);
-        tripGo.current?.(2);
-        await wait(2300);
+        scrollToId("flotte");
+        await wait(3500);
       }
     })().catch(() => {});
     return () => ctrl.abort();
@@ -242,7 +232,6 @@ function Page() {
       <CarSideDefs />
       <Corniche search={search} onSearch={setEdits} onSubmit={toFleet} selected={selected} onSelect={setSelected} onBook={book} on3d={open3d} attract={attract} />
       <FleetList start={start} end={end} onBook={book} on3d={open3d} headingRef={fleetHeading} />
-      <RoadTrips onBook={book} onAll={toFleet} controlRef={tripGo} attract={attract} />
       <Sections />
 
       <Dialog open={!!booking} onClose={() => setBooking(null)} labelledBy="sd-book-title" closeLabel={t.detail.close}>
@@ -256,7 +245,7 @@ function Page() {
           </>
         )}
       </Dialog>
-      <Model3DSheet car={car3d} onClose={() => setCar3d(null)} onBook={(c) => book(c)} />
+      <Model3DSheet car={car3d} onClose={() => setCar3d(null)} onBook={book} />
     </main>
   );
 }

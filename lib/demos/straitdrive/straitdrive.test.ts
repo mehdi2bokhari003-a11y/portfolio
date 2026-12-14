@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { firstConflict, isRangeAvailable } from "./availability";
 import { bodyOf, bookedDays, carBySlug, FLEET, MIN_PRICE } from "./fleet";
 import { LONG_RENTAL_DAYS, ONE_WAY_FEE, quote, rentalDays } from "./pricing";
-import { STOPS, stopCar, tripPrice } from "./roadtrips";
 import { HOUR_PRESETS, SKIES, skyForHour, THEMES } from "./themes";
 
 const picanto = carBySlug("kia-picanto")!;
@@ -126,16 +125,3 @@ describe("hero text contrast (WCAG AA, 4.5:1)", () => {
   });
 });
 
-describe("road trips", () => {
-  it("5 stops from Tangier to Chefchaouen, further and further", () => {
-    expect(STOPS.map((s) => s.id)).toEqual(["tanger", "spartel", "hercule", "asilah", "chefchaouen"]);
-    for (let i = 1; i < STOPS.length; i++) expect(STOPS[i].km).toBeGreaterThanOrEqual(STOPS[i - 1].km);
-  });
-  it("recommended cars exist and can be booked; 3 days = 3 × the price", () => {
-    for (const s of STOPS) {
-      const car = stopCar(s);
-      expect(car.status).not.toBe("maintenance");
-      expect(tripPrice(s)).toBe(3 * car.price);
-    }
-  });
-});

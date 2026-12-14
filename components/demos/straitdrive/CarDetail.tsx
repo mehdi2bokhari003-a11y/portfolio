@@ -5,7 +5,7 @@
  * options, animated summary (days × price, −10 % from 7 days, options, total in DH),
  * "Book on WhatsApp" with a pre-filled message. Nothing is stored.
  *
- * Prefilled from the hero form / the road trip (`initial`): pick-up place, dates, pick-up time.
+ * Prefilled from the hero form (`initial`): pick-up place, dates, pick-up time.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useI18n } from "@/components/demos/straitdrive/I18n";

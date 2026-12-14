@@ -4,7 +4,6 @@
  */
 import type { Category, Fuel, Gearbox, Status } from "./fleet";
 import type { Location, OptionId } from "./pricing";
-import type { StopId } from "./roadtrips";
 import type { Sky } from "./themes";
 
 export type Lang = "fr" | "en";
@@ -13,13 +12,12 @@ export type Lang = "fr" | "en";
 const COLOR_FR: Record<string, string> = { "#e8e4dc": "Blanc nacré", "#c0392b": "Rouge", "#2d6cdf": "Bleu", "#1f2328": "Noir", "#d9a441": "Jaune sable", "#5b6b7a": "Gris acier", "#8f9aa5": "Gris platine", "#2b4c7e": "Bleu nuit", "#7a1f2b": "Bordeaux", "#d26a1f": "Orange", "#2f4f3a": "Vert forêt", "#e9ecef": "Blanc", "#c9cdd2": "Argent", "#b0263a": "Rouge carmin", "#e8b400": "Jaune", "#2e7d4f": "Vert", "#9ea4ab": "Gris montagne" };
 const COLOR_EN: Record<string, string> = { "#e8e4dc": "Pearl white", "#c0392b": "Red", "#2d6cdf": "Blue", "#1f2328": "Black", "#d9a441": "Sand yellow", "#5b6b7a": "Steel grey", "#8f9aa5": "Platinum grey", "#2b4c7e": "Midnight blue", "#7a1f2b": "Burgundy", "#d26a1f": "Orange", "#2f4f3a": "Forest green", "#e9ecef": "White", "#c9cdd2": "Silver", "#b0263a": "Carmine red", "#e8b400": "Yellow", "#2e7d4f": "Green", "#9ea4ab": "Mountain grey" };
 
-type StopText = { name: string; desc: string; why: string };
 
 const fr = {
   locale: "fr-FR",
   meta: { title: "StraitDrive — Location de voitures à Tanger" },
   banner: { text: "Concept project · StraitDrive est une agence fictive, données d'exemple", back: "← Portfolio" },
-  nav: { label: "StraitDrive", cars: "Nos voitures", trips: "Road trips", conditions: "Conditions", contact: "Contact", switchTo: "EN", switchLabel: "Switch to English", home: "StraitDrive, haut de page" },
+  nav: { label: "StraitDrive", cars: "Nos voitures", conditions: "Conditions", contact: "Contact", switchTo: "EN", switchLabel: "Switch to English", home: "StraitDrive, haut de page" },
   hero: {
     label: "La corniche de Tanger : les voitures qui passent sont le menu",
     kicker: "Location de voitures · Tanger",
@@ -79,32 +77,6 @@ const fr = {
     by: "par",
     license: "Licence",
     book: "Réserver cette voiture",
-  },
-  trips: {
-    kick: "Road trips au départ de Tanger",
-    title: "Où aller avec votre voiture ?",
-    lead: "Faites défiler : la voiture avance d'étape en étape. Distances et durées approximatives depuis le centre de Tanger.",
-    leadTouch: "Cinq étapes, de la côte jusqu'au Rif. Distances et durées approximatives depuis le centre de Tanger.",
-    coast: "Détroit, Atlantique et montagnes du Rif",
-    step: (n: number, total: number) => `Étape ${String(n).padStart(2, "0")} / ${String(total).padStart(2, "0")}`,
-    goTo: (name: string) => `Aller à l'étape ${name}`,
-    distance: "Distance",
-    drive: "Trajet",
-    approx: "≈",
-    km: (n: number) => `${n.toLocaleString("fr-FR")} km`,
-    time: (min: number) => (min === 0 ? "—" : min < 60 ? `${min} min` : `${Math.floor(min / 60)} h${min % 60 ? ` ${min % 60}` : ""}`),
-    car: "Voiture conseillée",
-    allCars: "Toutes nos voitures",
-    days: "3 jours :",
-    book: "Réserver ce road trip",
-    yourCar: "Votre voiture",
-    stops: {
-      tanger: { name: "Tanger", desc: "Point de départ : récupérez votre voiture là où vous arrivez, on s’occupe du reste.", why: "Retrait à l’aéroport, au port, à la gare ou en ville." },
-      spartel: { name: "Cap Spartel", desc: "Le phare au point où se rencontrent la Méditerranée et l’Atlantique. Idéal au coucher du soleil.", why: "Route courte et facile, une citadine suffit." },
-      hercule: { name: "Grottes d’Hercule", desc: "Les grottes face à l’océan, juste après le cap, avec les plages de Robinson et d’Achakar.", why: "Parking facile, idéal en citadine." },
-      asilah: { name: "Asilah", desc: "La médina blanche et ses fresques, au bord de l’Atlantique. Parfait pour une journée.", why: "Confortable sur l’autoroute, boîte automatique." },
-      chefchaouen: { name: "Chefchaouen", desc: "La ville bleue du Rif. Partez tôt, et restez au moins une nuit.", why: "Routes de montagne : un SUV est plus à l’aise." },
-    } satisfies Record<StopId, StopText>,
   },
   detail: {
     close: "Fermer",
@@ -200,7 +172,7 @@ const en: Dict = {
   locale: "en-US",
   meta: { title: "StraitDrive — Car rental in Tangier" },
   banner: { text: "Concept project · StraitDrive is a fictional company, sample data", back: "← Portfolio" },
-  nav: { label: "StraitDrive", cars: "Our cars", trips: "Road trips", conditions: "Conditions", contact: "Contact", switchTo: "FR", switchLabel: "Passer en français", home: "StraitDrive, top of the page" },
+  nav: { label: "StraitDrive", cars: "Our cars", conditions: "Conditions", contact: "Contact", switchTo: "FR", switchLabel: "Passer en français", home: "StraitDrive, top of the page" },
   hero: {
     label: "The Tangier corniche: the passing cars are the menu",
     kicker: "Car rental · Tangier",
@@ -263,32 +235,6 @@ const en: Dict = {
     by: "by",
     license: "Licence",
     book: "Book this car",
-  },
-  trips: {
-    kick: "Road trips from Tangier",
-    title: "Where to go with your car?",
-    lead: "Scroll: the car moves from stop to stop. Approximate distances and times from the centre of Tangier.",
-    leadTouch: "Five stops, from the coast to the Rif. Approximate distances and times from the centre of Tangier.",
-    coast: "Strait, Atlantic and Rif mountains",
-    step: (n: number, total: number) => `Stop ${String(n).padStart(2, "0")} / ${String(total).padStart(2, "0")}`,
-    goTo: (name: string) => `Go to ${name}`,
-    distance: "Distance",
-    drive: "Drive",
-    approx: "≈",
-    km: (n: number) => `${n.toLocaleString("en-US")} km`,
-    time: (min: number) => (min === 0 ? "—" : min < 60 ? `${min} min` : `${Math.floor(min / 60)} h${min % 60 ? ` ${min % 60}` : ""}`),
-    car: "Recommended car",
-    allCars: "All our cars",
-    days: "3 days:",
-    book: "Book this road trip",
-    yourCar: "Your car",
-    stops: {
-      tanger: { name: "Tangier", desc: "Starting point: pick up your car where you arrive, we take care of the rest.", why: "Pick-up at the airport, the port, the station or in town." },
-      spartel: { name: "Cap Spartel", desc: "The lighthouse where the Mediterranean meets the Atlantic. Best at sunset.", why: "A short, easy road: a city car is enough." },
-      hercule: { name: "Caves of Hercules", desc: "The caves facing the ocean, just past the cape, with Robinson and Achakar beaches.", why: "Easy parking, ideal in a city car." },
-      asilah: { name: "Asilah", desc: "The white medina and its murals, on the Atlantic. Perfect for a day.", why: "Comfortable on the motorway, automatic gearbox." },
-      chefchaouen: { name: "Chefchaouen", desc: "The blue city of the Rif. Leave early, and stay at least one night.", why: "Mountain roads: an SUV is more at ease." },
-    },
   },
   detail: {
     close: "Close",

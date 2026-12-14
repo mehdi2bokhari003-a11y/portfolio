@@ -77,12 +77,11 @@ export const projects: Project[] = [
     title: "StraitDrive",
     category: "Car rental platform · Concept project",
     description:
-      "A booking site for a fictional car rental agency in Tangier: coastal road hero, time-of-day sky, cars as the menu, 3D models, road trips. Stop a passing car, turn it around in 3D, then book it with a live price and a pre-filled WhatsApp message.",
+      "A booking site for a fictional car rental agency in Tangier: coastal road hero, time-of-day sky, cars as the menu, 3D models. Stop a passing car, turn it around in 3D, then book it with a live price and a pre-filled WhatsApp message.",
     features: [
       "Coastal road hero: the sky follows the chosen pick-up time (morning, afternoon, sunset, night)",
       "Cars as the menu: click a passing car to stop it and see its card",
       "3D models with colour swatches and augmented reality",
-      "Road trips from Tangier, with the recommended car and its 3-day price",
       "Live price calculator and booking on WhatsApp, French / English",
     ],
     tags: ["Next.js", "TypeScript", "TailwindCSS", "SVG", "3D / model-viewer"],

@@ -1,6 +1,6 @@
 /**
  * StraitDrive — FICTITIOUS car rental agency in Tangier. Single source of truth for the fleet:
- * the cars driving on the corniche, the "All our cars" list, the road trips' prices and the
+ * the cars driving on the corniche, the "All our cars" list and the
  * 3D models all come from here.
  * Sample data: models common in Morocco, prices per day in dirhams in line with the Tangier
  * market (city cars cheapest, prestige cars most expensive; prestige prices are examples).
