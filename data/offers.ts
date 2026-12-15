@@ -76,7 +76,7 @@ const source = {
   ] as { label: L; values: [boolean | L, boolean | L] }[],
 
   maintenance: {
-    title: { en: "Monthly care: 300 DH/month", fr: "Suivi mensuel : 300 DH/mois" },
+    title: { en: "Monthly care: from 300 DH/month", fr: "Suivi mensuel : à partir de 300 DH/mois" },
     text: { en: "Small changes, backups and monitoring of your website.", fr: "Petites modifications, sauvegardes et surveillance de votre site." },
   },
 
