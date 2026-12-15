@@ -20,7 +20,7 @@ export const site = {
   /** Legal status, shown in the legal notice (no ICE yet). */
   legalStatus: "Self-employed, registration in progress",
   openToWork: true,
-  email: "mehdi.bokhari.dev@gmail.com",
+  email: "mehdibokhari1@outlook.com",
   /** WhatsApp number, international format without "+" or spaces. */
   whatsapp: "212608143788",
   /** Online booking link (e.g. cal.com). null = not available yet, hidden. */
