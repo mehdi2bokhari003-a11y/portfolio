@@ -4,11 +4,14 @@
  * and with the browser otherwise. Keyboard focus moves to the target section.
  */
 import { useRouter } from "next/navigation";
+import { useLang } from "@/components/providers/LangProvider";
 import { useLenis } from "@/components/providers/SmoothScroll";
+import { paths } from "@/lib/lang";
 
 type Props = React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: `#${string}` };
 
 export function AnchorLink({ href, onClick, children, ...rest }: Props) {
+  const lang = useLang();
   const lenis = useLenis();
   const router = useRouter();
 
@@ -18,7 +21,7 @@ export function AnchorLink({ href, onClick, children, ...rest }: Props) {
     e.preventDefault();
     if (!target) {
       // Section not on this page (e.g. from /legal): go to it on the home page
-      router.push(`/${href}`);
+      router.push(`${paths.home[lang]}${href}`);
       return;
     }
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;

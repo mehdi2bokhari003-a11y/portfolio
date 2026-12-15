@@ -16,7 +16,9 @@
  */
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { useLang } from "@/components/providers/LangProvider";
 import type { Project } from "@/data/projects";
+import { ui } from "@/data/ui";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { isTodo } from "@/lib/todo";
@@ -37,6 +39,7 @@ type Props = {
 };
 
 export function ProjectPreview({ project, address, action = false, playing, live, frameRef }: Props) {
+  const t = ui[useLang()].work;
   const { preview } = project;
 
   return (
@@ -53,7 +56,7 @@ export function ProjectPreview({ project, address, action = false, playing, live
         ) : preview?.kind === "live" ? (
           <LivePreview url={preview.url} poster={preview.poster} live={live} />
         ) : isTodo(project.image) ? (
-          <Placeholder label="Visual coming soon" />
+          <Placeholder label={t.visualSoon} />
         ) : (
           <Image
             src={project.image.src}
@@ -155,6 +158,7 @@ function VideoPreview({ preview, playing }: { preview: Extract<NonNullable<Proje
 }
 
 function LivePreview({ url, poster, live }: { url: string; poster?: string; live: boolean }) {
+  const t = ui[useLang()].work;
   const reduced = useReducedMotion();
   const phone = useMediaQuery("(max-width: 767px)"); // phones get the poster only, never the live iframe
   const box = useRef<HTMLDivElement>(null);
@@ -173,7 +177,7 @@ function LivePreview({ url, poster, live }: { url: string; poster?: string; live
       {poster ? (
         <Image src={poster} alt="" fill sizes="(min-width: 1024px) 62vw, 100vw" className="object-cover object-left-top" />
       ) : (
-        <Placeholder label="Live preview" />
+        <Placeholder label={t.livePreview} />
       )}
       {/* Unmounted when not live: the page is unloaded and its ready state starts over */}
       {live && !reduced && !phone && size.w > 0 && <ScaledFrame url={url} width={size.w} height={size.h} />}

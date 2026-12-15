@@ -10,23 +10,27 @@
  * Tablet / desktop: unchanged grid + comparison table.
  */
 import { useEffect, useRef, useState } from "react";
-import { comparison, hosting, maintenance, offers, pricingNote, type Cell } from "@/data/offers";
-import { site } from "@/data/site";
+import { useLang } from "@/components/providers/LangProvider";
+import { type Cell, getOffers } from "@/data/offers";
+import { ui } from "@/data/ui";
 import { whatsappLink } from "@/lib/whatsapp";
 
 const cell = (v: Cell) => (v === true ? "✓" : v === false ? "—" : v);
-const cellLabel = (v: Cell) => (v === true ? "Included" : v === false ? "Not included" : v);
 /** Column of the comparison table for an offer (the redesign has none). */
 const column = { "one-page": 0, complete: 1 } as const;
 
 function CompareTable({ className = "" }: { className?: string }) {
+  const lang = useLang();
+  const t = ui[lang].services;
+  const { comparison, offers } = getOffers(lang);
+  const cellLabel = (v: Cell) => (v === true ? t.included : v === false ? t.notIncluded : v);
   return (
     <table className={`w-full border-collapse text-left ${className}`}>
-      <caption className="mb-4 text-left font-mono text-xs tracking-[0.2em] text-ink/65 uppercase">What&apos;s included</caption>
+      <caption className="mb-4 text-left font-mono text-xs tracking-[0.2em] text-ink/65 uppercase">{t.whatsIncluded}</caption>
       <thead>
         <tr className="border-b border-ink/20 font-mono text-xs tracking-[0.12em] uppercase">
           <th scope="col" className="py-3 font-normal">
-            <span className="sr-only">Feature</span>
+            <span className="sr-only">{t.feature}</span>
           </th>
           <th scope="col" className="w-24 py-3 text-center md:w-48">
             {offers[0].name}
@@ -56,6 +60,9 @@ function CompareTable({ className = "" }: { className?: string }) {
 }
 
 export function Services() {
+  const lang = useLang();
+  const t = ui[lang].services;
+  const { comparison, hosting, maintenance, offers, pricingNote } = getOffers(lang);
   const scroller = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
 
@@ -96,14 +103,15 @@ export function Services() {
       <div className="mx-auto max-w-[1800px]">
         <div className="grid gap-5 md:grid-cols-12 md:items-end md:gap-6">
           <div className="md:col-span-7">
-            <p className="sec-num font-mono text-xs tracking-[0.2em] uppercase">Services &amp; pricing</p>
-            <h2 id="services-title" className="mt-4 font-display text-5xl leading-[0.9] uppercase sm:text-6xl md:text-8xl">
-              Websites for <span className="text-accent">businesses</span>
+            <p className="sec-num font-mono text-xs tracking-[0.2em] uppercase">{t.kicker}</p>
+            <h2 id="services-title" className="mt-4 font-display text-5xl leading-[0.9] uppercase sm:text-6xl md:text-[9vw] lg:text-8xl">
+              {t.title[0]}
+              <span className="text-accent">{t.title[1]}</span>
             </h2>
           </div>
           <p className="max-w-xl text-ink/75 md:col-span-5 md:text-lg">
-            A fast website that brings you customers, built and followed up by one person based in Tangier.
-            <span className="hidden md:inline"> Serving {site.serviceArea}.</span>
+            {t.intro}
+            <span className="hidden md:inline"> {t.area}</span>
           </p>
         </div>
 
@@ -112,7 +120,7 @@ export function Services() {
           ref={scroller}
           role="region"
           aria-roledescription="carousel"
-          aria-label="Offers"
+          aria-label={t.offers}
           tabIndex={0}
           className="-mx-5 mt-8 snap-x snap-mandatory scroll-px-5 overflow-x-auto px-5 pb-1 [scrollbar-width:none] md:mx-0 md:mt-20 md:overflow-visible md:px-0 md:pb-0 [&::-webkit-scrollbar]:hidden"
         >
@@ -124,10 +132,10 @@ export function Services() {
                 <li
                   key={o.id}
                   data-offer
-                  aria-label={`Offer ${i + 1} of ${offers.length}: ${o.name}`}
+                  aria-label={`${t.offer} ${i + 1} ${t.of} ${offers.length}: ${o.name}`}
                   className={`flex w-[85%] shrink-0 snap-start flex-col rounded-3xl border p-5 md:w-auto md:p-9 ${o.featured ? "border-ink bg-ink text-cream" : "border-ink/15 bg-white/40"}`}
                 >
-                  {o.featured && <p className="mb-3 self-start md:mb-4 rounded-full bg-accent px-3 py-1 font-mono text-xs tracking-[0.12em] text-ink uppercase">Most requested</p>}
+                  {o.featured && <p className="mb-3 self-start md:mb-4 rounded-full bg-accent px-3 py-1 font-mono text-xs tracking-[0.12em] text-ink uppercase">{t.mostRequested}</p>}
                   <h3 className="font-display text-3xl uppercase md:text-4xl">{o.name}</h3>
                   <p className={`mt-2 text-[15px] md:mt-3 md:text-base ${o.featured ? "text-cream/75" : "text-ink/70"}`}>{o.description}</p>
                   <p className="mt-4 md:mt-8">
@@ -136,7 +144,7 @@ export function Services() {
                   </p>
                   {col !== null && (
                     // Phone: only what this offer includes (the table is behind "Compare plans")
-                    <ul className={`mt-4 space-y-1 text-sm md:hidden ${o.featured ? "text-cream/80" : "text-ink/75"}`} aria-label="Included">
+                    <ul className={`mt-4 space-y-1 text-sm md:hidden ${o.featured ? "text-cream/80" : "text-ink/75"}`} aria-label={t.included}>
                       {comparison
                         .filter((row) => row.values[col] !== false)
                         .map((row) => (
@@ -158,9 +166,9 @@ export function Services() {
                     href={whatsappLink(o.whatsappMessage)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={`inline-flex min-h-12 items-center justify-center rounded-full px-6 font-semibold transition-colors md:mt-8 ${o.featured ? "bg-cream text-ink hover:bg-accent" : "bg-ink text-cream hover:bg-accent hover:text-ink"}`}
+                    className={`inline-flex min-h-12 items-center justify-center rounded-full px-4 font-semibold transition-colors md:mt-8 md:px-6 ${o.featured ? "bg-cream text-ink hover:bg-accent" : "bg-ink text-cream hover:bg-accent hover:text-ink"}`}
                   >
-                    Ask on WhatsApp <span aria-hidden="true">&nbsp;↗</span>
+                    {t.ask} <span aria-hidden="true">&nbsp;↗</span>
                   </a>
                 </li>
               );
@@ -169,13 +177,13 @@ export function Services() {
         </div>
 
         {/* Pagination dots (phone): 44 px tap targets around 8 px dots */}
-        <div className="mt-2 flex justify-center md:hidden" role="group" aria-label="Choose an offer">
+        <div className="mt-2 flex justify-center md:hidden" role="group" aria-label={t.chooseOffer}>
           {offers.map((o, i) => (
             <button
               key={o.id}
               type="button"
               onClick={() => goTo(i)}
-              aria-label={`Show offer ${i + 1}: ${o.name}`}
+              aria-label={`${t.showOffer} ${i + 1}: ${o.name}`}
               aria-current={active === i ? "true" : undefined}
               className="grid size-11 place-items-center"
             >
@@ -187,7 +195,7 @@ export function Services() {
         {/* Full comparison: accordion on phones, table on tablet / desktop */}
         <details className="group mt-4 rounded-2xl border border-ink/15 md:hidden">
           <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-5 font-semibold [&::-webkit-details-marker]:hidden">
-            Compare plans
+            {t.compare}
             <span aria-hidden="true" className="font-mono text-xl text-accent transition-transform group-open:rotate-45">
               +
             </span>

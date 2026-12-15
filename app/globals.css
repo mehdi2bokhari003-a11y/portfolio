@@ -196,6 +196,12 @@ html:not([data-mode="recruiter"]) .for-recruiter,
 html[data-mode="recruiter"] .for-client {
   display: none !important;
 }
+/* Phone menu, client view: no room for Contact next to Services and the language button */
+@media (max-width: 639px) {
+  html:not([data-mode="recruiter"]) .nav-contact {
+    display: none;
+  }
+}
 /* Section numbers count only the sections that are shown */
 main {
   counter-reset: section;

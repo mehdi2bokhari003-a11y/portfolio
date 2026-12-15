@@ -29,8 +29,8 @@ export function SplitText({ text, mode, className = "", inlineLines = false, acc
           {text.split("\n").map((line, i) => (
             <span
               key={i}
-              // pb/-mb: room for descenders inside the mask without changing the layout
-              className={`reveal-line overflow-hidden pb-[0.06em] -mb-[0.06em] align-bottom ${inlineLines ? "block md:inline-block md:me-[0.22em]" : "block"}`}
+              // pt/-mt, pb/-mb: room for accents (É) and descenders inside the mask without changing the layout
+              className={`reveal-line overflow-hidden -mt-[0.22em] pt-[0.22em] pb-[0.06em] -mb-[0.06em] align-bottom ${inlineLines ? "block md:inline-block md:me-[0.22em]" : "block"}`}
             >
               <span style={{ "--i": i } as React.CSSProperties} className={accentLines.includes(i) ? "text-accent" : undefined}>
                 {line}

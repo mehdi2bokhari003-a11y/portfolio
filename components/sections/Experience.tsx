@@ -8,12 +8,17 @@
  * Shown in the recruiter view (see lib/mode.ts).
  */
 import { useRef } from "react";
-import { experience, shortHash } from "@/data/experience";
+import { useLang } from "@/components/providers/LangProvider";
+import { getExperience } from "@/data/experience";
 import { site } from "@/data/site";
+import { ui } from "@/data/ui";
 import { gsap, MQ, useGSAP } from "@/lib/gsap";
 
 export function Experience({ hasCv }: { hasCv: boolean }) {
   const ref = useRef<HTMLElement>(null);
+  const lang = useLang();
+  const t = ui[lang].experience;
+  const experience = getExperience(lang);
 
   useGSAP(
     () => {
@@ -66,11 +71,12 @@ export function Experience({ hasCv }: { hasCv: boolean }) {
     <section ref={ref} id="experience" aria-labelledby="experience-title" className="px-5 py-24 md:px-10 md:py-40">
       <div className="mx-auto grid max-w-[1800px] gap-12 md:grid-cols-12">
         <div className="md:col-span-4">
-          <p className="sec-num font-mono text-xs tracking-[0.2em] text-cream/65 uppercase">Path</p>
+          <p className="sec-num font-mono text-xs tracking-[0.2em] text-cream/65 uppercase">{t.kicker}</p>
           <h2 id="experience-title" className="mt-4 font-display text-6xl leading-none uppercase md:text-8xl">
-            Experi<span className="text-accent">ence</span>
+            {t.title[0]}
+            <span className="text-accent">{t.title[1]}</span>
           </h2>
-          <p className="mt-6 max-w-sm text-cream/70">My path as a commit history: every internship, freelance client and degree, newest first.</p>
+          <p className="mt-6 max-w-sm text-cream/70">{t.intro}</p>
         </div>
 
         <div className="md:col-span-8">
@@ -100,7 +106,7 @@ export function Experience({ hasCv }: { hasCv: boolean }) {
                       className={`absolute top-1.5 left-0 size-[11px] rounded-full border-2 border-accent ${i === 0 ? "bg-accent" : "bg-[#111]"}`}
                     />
                     <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-1">
-                      <span className="text-[#febc2e]">commit {shortHash(c)}</span>
+                      <span className="text-[#febc2e]">commit {c.hash}</span>
                       {i === 0 && (
                         <span className="text-[#febc2e]">
                           (<span className="text-[#5ccfe6]">HEAD -&gt; </span>
@@ -110,11 +116,11 @@ export function Experience({ hasCv }: { hasCv: boolean }) {
                       {c.kind === "education" && i < experience.length - 1 && <span className="text-[#febc2e]">(tag: v1.0-engineer)</span>}
                     </p>
                     <p className="m-0 text-cream/55">
-                      <span className="inline-block w-14">Date:</span>
+                      <span className="inline-block w-14">{t.date}</span>
                       {c.period}
                     </p>
                     <p className="m-0 text-cream/55">
-                      <span className="inline-block w-14">At:</span>
+                      <span className="inline-block w-14">{t.at}</span>
                       <span className="text-cream/85">{c.organization}</span> · {c.role}
                     </p>
                     <h3 className="m-0 mt-3 font-sans text-lg leading-snug font-semibold tracking-tight text-cream md:text-xl">{c.message}</h3>
@@ -144,7 +150,7 @@ export function Experience({ hasCv }: { hasCv: boolean }) {
                   >
                     cv.pdf <span aria-hidden="true">↓</span>
                   </a>
-                  <span className="text-cream/45">— the full CV, one page (PDF, French)</span>
+                  <span className="text-cream/45">{t.cvNote}</span>
                 </p>
               )}
             </div>

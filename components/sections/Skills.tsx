@@ -6,7 +6,9 @@
  * Hover slows it down (timeScale → SLOW). Static, wrapped list with reduced motion.
  */
 import { useRef } from "react";
+import { useLang } from "@/components/providers/LangProvider";
 import { skills } from "@/data/skills";
+import { ui } from "@/data/ui";
 import { gsap, MQ, useGSAP } from "@/lib/gsap";
 
 const SECONDS = 40; // time for one full loop (higher = slower)
@@ -38,6 +40,7 @@ function Row({ items, reverse }: { items: string[]; reverse?: boolean }) {
 }
 
 export function Skills() {
+  const t = ui[useLang()].skills;
   const ref = useRef<HTMLElement>(null);
 
   useGSAP(
@@ -66,9 +69,9 @@ export function Skills() {
   return (
     <section ref={ref} aria-labelledby="skills-title" className="border-y border-cream/10 py-16 md:py-24">
       <div className="mb-10 px-5 md:px-10">
-        <p className="sec-num font-mono text-xs tracking-[0.2em] text-cream/65 uppercase">Toolbox</p>
+        <p className="sec-num font-mono text-xs tracking-[0.2em] text-cream/65 uppercase">{t.kicker}</p>
         <h2 id="skills-title" className="mt-3 font-display text-4xl uppercase md:text-5xl">
-          Skills &amp; technologies
+          {t.title}
         </h2>
       </div>
       <Row items={skills.rowA} />

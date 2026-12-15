@@ -1,5 +1,5 @@
 /**
- * One project card: number, category, title, description, features, tech tags,
+ * One project card: number, category, title, case study, tech tags,
  * the dynamic preview in its browser frame and the rotating badge.
  *
  * With a liveUrl, the whole card, the badge and the "Try it live" button open the site:
@@ -8,8 +8,11 @@
  * Badge: "VIEW PROJECT" (client) / "LIVE DEMO" (concept), "COMING SOON" without a URL.
  * Concept projects say so in their category ("… · Concept project").
  */
+import { useLang } from "@/components/providers/LangProvider";
 import type { Project } from "@/data/projects";
+import { ui } from "@/data/ui";
 import { isTodo } from "@/lib/todo";
+import { CaseStudy } from "./CaseStudy";
 import { ProjectPreview } from "./ProjectPreview";
 import { RotatingBadge } from "./RotatingBadge";
 
@@ -32,13 +35,14 @@ export const projectTitle = (p: Project) => (isTodo(p.title) ? p.category.split(
 /** The site opened on click, or null. */
 export const projectLink = (p: Project) => (typeof p.liveUrl === "string" && !isTodo(p.liveUrl) ? p.liveUrl : null);
 /** Address bar text: "unitefighterstangier.com", or the path of a demo hosted by the portfolio itself. */
-export const addressOf = (url: string | null) => (!url ? "coming soon" : url.startsWith("/") ? url : new URL(url).hostname.replace(/^www\./, ""));
+export const addressOf = (url: string | null, soon: string) => (!url ? soon : url.startsWith("/") ? url : new URL(url).hostname.replace(/^www\./, ""));
 
 export function ProjectCard({ project, index, total, embeddable, playing, live, onOpen, frameRef }: Props) {
+  const t = ui[useLang()].work;
   const title = projectTitle(project);
   const concept = project.type === "concept";
   const link = projectLink(project);
-  const badge = !link ? "COMING SOON" : concept ? "LIVE DEMO" : "VIEW PROJECT";
+  const badge = !link ? t.badgeSoon : concept ? t.badgeDemo : t.badgeClient;
 
   const open = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; // let the browser open a tab
@@ -69,25 +73,10 @@ export function ProjectCard({ project, index, total, embeddable, playing, live, 
         </div>
 
         <div>
-          <h3 className="font-display text-4xl leading-[0.95] uppercase md:text-6xl lg:text-[5vw]">{title}</h3>
-          {/* Phone: 3 lines max, features and tags only from tablet up (keeps the section short) */}
-          <p className="mt-3 line-clamp-3 max-w-md text-cream/75 md:mt-4 md:line-clamp-none">
-            {isTodo(project.description) ? "Description coming soon." : project.description}
-          </p>
-          {project.features && project.features.length > 0 && (
-            <ul className="mt-4 hidden max-w-md space-y-1 text-sm leading-snug text-cream/65 md:block" aria-label="Key features">
-              {project.features.map((feature) => (
-                <li key={feature} className="flex gap-2">
-                  <span aria-hidden="true" className="text-accent">
-                    —
-                  </span>
-                  {feature}
-                </li>
-              ))}
-            </ul>
-          )}
+          <h3 className="font-display text-4xl leading-[0.95] uppercase md:text-6xl lg:text-[min(5vw,7svh)]">{title}</h3>
+          <CaseStudy project={project} />
           {project.tags.length > 0 && (
-            <ul className="mt-6 hidden flex-wrap gap-2 md:flex" aria-label="Technologies">
+            <ul className="mt-6 hidden flex-wrap gap-2 md:flex lg:[@media(max-height:740px)]:hidden lg:max-xl:[@media(max-height:820px)]:hidden" aria-label={t.technologies}>
               {project.tags.map((tag) => (
                 <li key={tag} className="rounded-full border border-cream/20 px-3 py-1 font-mono text-xs tracking-[0.1em] text-cream/80 uppercase">
                   {tag}
@@ -101,7 +90,7 @@ export function ProjectCard({ project, index, total, embeddable, playing, live, 
               {...linkProps}
               className="relative z-20 mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-cream px-5 text-sm font-semibold text-ink transition-colors hover:bg-accent md:hidden"
             >
-              {concept ? "Try the live demo" : "View the site"} <span aria-hidden="true">↗</span>
+              {concept ? t.tryDemo : t.viewSite} <span aria-hidden="true">↗</span>
               <span className="sr-only"> — {title}</span>
             </a>
           )}
@@ -120,7 +109,7 @@ export function ProjectCard({ project, index, total, embeddable, playing, live, 
       </div>
 
       <div className="relative md:min-h-0 md:flex-1 lg:order-2 lg:h-full">
-        <ProjectPreview project={project} address={addressOf(link)} action={!!link} playing={playing} live={live} frameRef={frameRef} />
+        <ProjectPreview project={project} address={addressOf(link, t.comingSoon)} action={!!link} playing={playing} live={live} frameRef={frameRef} />
         {linkProps && (
           // Sits in the frame's address bar, above the card-wide link
           // Left of the rotating badge, which sits on the frame's top-right corner
@@ -129,7 +118,7 @@ export function ProjectCard({ project, index, total, embeddable, playing, live, 
               {...linkProps}
               className="rounded-md bg-cream px-2.5 py-0.5 font-mono text-xs font-bold tracking-[0.08em] text-ink uppercase transition-colors hover:bg-accent focus-visible:bg-accent"
             >
-              Try it live <span aria-hidden="true">↗</span>
+              {t.tryLive} <span aria-hidden="true">↗</span>
               <span className="sr-only"> — {title}</span>
             </a>
           </div>

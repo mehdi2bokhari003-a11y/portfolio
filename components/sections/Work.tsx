@@ -12,10 +12,12 @@
  * card covered by the next one still "intersects" the viewport. So each card's visible
  * band is computed from the cards' positions in the flow, once per frame while scrolling.
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { addressOf, ProjectCard, projectLink, projectTitle } from "@/components/ui/ProjectCard";
 import { ProjectDialog } from "@/components/ui/ProjectDialog";
-import { projects } from "@/data/projects";
+import { useLang } from "@/components/providers/LangProvider";
+import { getProjects } from "@/data/projects";
+import { ui } from "@/data/ui";
 import { gsap, MQ, useGSAP } from "@/lib/gsap";
 
 const SCALE = 0.9;
@@ -27,6 +29,9 @@ type View = { visible: boolean[]; live: number | null };
 
 export function Work({ embeddable }: { embeddable: Record<string, boolean> }) {
   const ref = useRef<HTMLElement>(null);
+  const lang = useLang();
+  const t = ui[lang].work;
+  const projects = useMemo(() => getProjects(lang), [lang]);
   const list = useRef<HTMLDivElement>(null);
   const frames = useRef<(HTMLDivElement | null)[]>([]);
   const [view, setView] = useState<View>({ visible: [], live: null });
@@ -131,7 +136,7 @@ export function Work({ embeddable }: { embeddable: Record<string, boolean> }) {
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
     };
-  }, []);
+  }, [projects]);
 
   const current = open !== null ? projects[open] : null;
   const currentLink = current ? projectLink(current) : null;
@@ -140,11 +145,12 @@ export function Work({ embeddable }: { embeddable: Record<string, boolean> }) {
     <section ref={ref} id="work" aria-labelledby="work-title" className="relative px-5 pt-16 md:px-10 md:pt-40">
       <div className="relative mx-auto max-w-[1800px]">
         <span aria-hidden="true" className="text-outline pointer-events-none absolute -top-[4vw] left-0 font-display text-[18vw] leading-none uppercase select-none">
-          Selected
+          {t.backdrop}
         </span>
-        <p className="sec-num relative font-mono text-xs tracking-[0.2em] text-cream/65 uppercase">Selected projects</p>
+        <p className="sec-num relative font-mono text-xs tracking-[0.2em] text-cream/65 uppercase">{t.kicker}</p>
         <h2 id="work-title" className="relative mt-4 font-display text-[18vw] leading-[0.85] uppercase md:text-[12vw]">
-          My <span className="text-accent">work</span>
+          {t.title[0]}
+          <span className="text-accent">{t.title[1]}</span>
         </h2>
       </div>
 
@@ -172,7 +178,7 @@ export function Work({ embeddable }: { embeddable: Record<string, boolean> }) {
         project={current}
         title={current ? projectTitle(current) : ""}
         url={currentLink ?? ""}
-        address={addressOf(currentLink)}
+        address={addressOf(currentLink, t.comingSoon)}
         getOrigin={() => (open !== null ? frames.current[open] : null)}
         onClosed={() => setOpen(null)}
       />

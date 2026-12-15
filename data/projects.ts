@@ -9,33 +9,38 @@
  *             into public/previews/<slug>/ (mobile is used under 768 px)
  *           - { kind: "live", url }: the real site in a scaled-down iframe (demo URL with ?attract=1)
  * image:    static fallback when there is no preview: file in public/projects/ + alt text, or TODO.
- * features: optional short list of key features, shown on the card.
+ * caseStudy: shown under the name, in three tabs: need, what I built, result. Facts only: no figure
+ *           or quote that the client has not confirmed. Concept projects say they are fictional.
+ * Values written { en, fr } exist in both languages; getProjects(lang) returns one language.
  */
+import { type L, type Lang, type Localized, localize } from "@/lib/lang";
 import type { Todo } from "@/lib/todo";
 
 export type VideoSource = { mp4: string; webm: string; poster: string };
 
-export type Preview =
+type PreviewSource =
   | { kind: "video"; desktop: VideoSource; mobile?: VideoSource }
-  | { kind: "live"; url: string; /** Image shown until the iframe is ready. */ poster?: string };
+  | { kind: "live"; url: string | L; /** Image shown until the iframe is ready. */ poster?: string };
 
-export type Project = {
+type ProjectSource = {
   slug: string;
   type: "client" | "concept";
   /** TODO → the card shows the first part of `category` instead. */
   title: string;
-  category: string;
-  description: string;
+  category: L;
+  caseStudy: { need: L; built: L<string[]>; result: L };
   tags: string[];
-  features?: string[];
   liveUrl: string | null;
-  preview?: Preview;
-  image: { src: string; alt: string; width: number; height: number } | Todo;
+  preview?: PreviewSource;
+  image: { src: string; alt: L; width: number; height: number } | Todo;
   /** Small caption on the visual (e.g. to state that data is fictitious). */
-  note?: string;
+  note?: L;
   /** Second link on the card (e.g. the demo's admin), opened in a new tab. */
-  extraLink?: { label: string; href: string };
+  extraLink?: { label: L; href: string };
 };
+
+/** A project in one language, as used by the components. */
+export type Project = Localized<ProjectSource>;
 
 /** Paths of the files written by scripts/record-previews.ts. */
 const recorded = (slug: string, variant: "desktop" | "mobile"): VideoSource => ({
@@ -44,16 +49,44 @@ const recorded = (slug: string, variant: "desktop" | "mobile"): VideoSource => (
   poster: `/previews/${slug}/${variant}.webp`,
 });
 
-export const projects: Project[] = [
+const source: ProjectSource[] = [
   {
     slug: "unite-fighters-tangier",
     type: "client",
     title: "Northern Fighters Tangier",
-    category: "Combat sports club · Website + admin",
-    description: "Public website and admin back office for a combat sports club in Tangier.",
-    tags: ["Next.js", "Admin dashboard", "Responsive"],
+    category: { en: "Combat sports club · Website + admin", fr: "Club de sports de combat · Site + admin" },
+    caseStudy: {
+      need: {
+        en: "A combat sports club with two gyms in Tangier needed one place to present its disciplines, receive registrations and sell its gear, and to keep all of it up to date without a developer.",
+        fr: "Un club de sports de combat, avec deux salles à Tanger, avait besoin d'un seul endroit pour présenter ses disciplines, recevoir les inscriptions et vendre ses articles, et pour tout mettre à jour sans développeur.",
+      },
+      built: {
+        en: [
+          "Public website in English and Arabic: clubs, disciplines, free-trial registration",
+          "Online shop with a page for each product",
+          "Separate back office: registrations, orders, products, clubs, messages, page content",
+          "Two Next.js apps sharing one Supabase database, online on the club's own domain",
+        ],
+        fr: [
+          "Site public en anglais et en arabe : clubs, disciplines, inscription à l'essai gratuit",
+          "Boutique en ligne avec une page par article",
+          "Espace admin à part : inscriptions, commandes, articles, clubs, messages, contenu des pages",
+          "Deux applications Next.js sur une seule base Supabase, en ligne sur le domaine du club",
+        ],
+      },
+      result: {
+        en: "The site is online on the club's own domain. What a visitor sends from the website reaches the back office, and the club changes its content there itself.",
+        fr: "Le site est en ligne sur le domaine du club. Ce qu'un visiteur envoie depuis le site arrive dans l'espace admin, et le club y modifie lui-même son contenu.",
+      },
+    },
+    tags: ["Next.js", "Supabase", "Vercel"],
     // Real screenshot of the live homepage (captured from the public site).
-    image: { src: "/projects/uft.webp", alt: "Homepage of the Northern Fighters Tangier website", width: 1280, height: 800 },
+    image: {
+      src: "/projects/uft.webp",
+      alt: { en: "Homepage of the Northern Fighters Tangier website", fr: "Page d'accueil du site Northern Fighters Tangier" },
+      width: 1280,
+      height: 800,
+    },
     liveUrl: "https://www.unitefighterstangier.com",
     preview: { kind: "video", desktop: recorded("unite-fighters-tangier", "desktop"), mobile: recorded("unite-fighters-tangier", "mobile") },
   },
@@ -61,10 +94,38 @@ export const projects: Project[] = [
     slug: "kinedoc",
     type: "client",
     title: "KINEDOC",
-    category: "Physiotherapy clinic · Full-stack app",
-    description: "Full-stack application for a physiotherapy clinic in Tangier.",
-    tags: ["Full-stack", "Dashboard"],
-    image: { src: "/previews/kinedoc/desktop.webp", alt: "Homepage of the KINEDOC physiotherapy clinic website", width: 1440, height: 900 },
+    category: { en: "Physiotherapy clinic · Full-stack app", fr: "Cabinet de kinésithérapie · Application full-stack" },
+    caseStudy: {
+      need: {
+        en: "A physiotherapy clinic in Tangier needed a website that helps patients find the right treatment and ask for an appointment, and a single tool to run the clinic day to day.",
+        fr: "Un cabinet de kinésithérapie à Tanger avait besoin d'un site qui aide les patients à trouver le bon soin et à demander un rendez-vous, et d'un seul outil pour gérer le cabinet au quotidien.",
+      },
+      built: {
+        en: [
+          "Website with an interactive body map (“Where does it hurt?”) and a 3-step appointment request",
+          "Dashboard: patients and records, calendar, sessions, invoices, statistics",
+          "Calendar that warns when two appointments overlap",
+          "Secure API with NestJS, Prisma and PostgreSQL, each clinic's data kept separate",
+        ],
+        fr: [
+          "Site avec une silhouette interactive (« Où avez-vous mal ? ») et une demande de rendez-vous en 3 étapes",
+          "Tableau de bord : patients et dossiers, agenda, séances, factures, statistiques",
+          "Agenda qui prévient quand deux rendez-vous se chevauchent",
+          "API sécurisée avec NestJS, Prisma et PostgreSQL, données séparées pour chaque cabinet",
+        ],
+      },
+      result: {
+        en: "One path from the first click to the invoice: a request from the website becomes an appointment, then a session, then an invoice, without typing the patient's details again.",
+        fr: "Un seul parcours, du premier clic à la facture : une demande du site devient un rendez-vous, puis une séance, puis une facture, sans ressaisir les informations du patient.",
+      },
+    },
+    tags: ["Next.js", "NestJS", "Prisma", "PostgreSQL"],
+    image: {
+      src: "/previews/kinedoc/desktop.webp",
+      alt: { en: "Homepage of the KINEDOC physiotherapy clinic website", fr: "Page d'accueil du site du cabinet de kinésithérapie KINEDOC" },
+      width: 1440,
+      height: 900,
+    },
     // Temporary Vercel address: replace it with the domain once bought, then run
     // `npm run record-previews -- kinedoc` (after updating the URL in scripts/record-previews.ts)
     liveUrl: "https://kinedoc-demo.vercel.app/",
@@ -75,42 +136,93 @@ export const projects: Project[] = [
     type: "concept",
     // Fictitious agency (no real "StraitDrive" / "Strait Drive" rental agency found in Tangier)
     title: "StraitDrive",
-    category: "Car rental platform · Concept project",
-    description:
-      "A booking site for a fictional car rental agency in Tangier: a night photo hero with the search form, categories in photos, 3D models. Pick a car, turn it around in 3D, then book it with a live price and a pre-filled WhatsApp message.",
-    features: [
-      "Full-screen night photos behind the search form, its own logo",
-      "Categories in photos with their lowest price, filtering the list of cars",
-      "3D models with colour swatches and augmented reality",
-      "Live price calculator and booking on WhatsApp, French / English",
-    ],
-    tags: ["Next.js", "TypeScript", "TailwindCSS", "SVG", "3D / model-viewer"],
-    image: { src: "/projects/straitdrive.webp", alt: "StraitDrive website: a car at night behind the car search form", width: 1600, height: 1000 },
+    category: { en: "Car rental platform · Concept project", fr: "Location de voitures · Projet concept" },
+    caseStudy: {
+      need: {
+        en: "A fictional car rental agency in Tangier. The goal: a customer sees the car properly, knows the price and books in a few taps, without calling to ask “how much?”.",
+        fr: "Une agence de location fictive à Tanger. Le but : le client voit vraiment la voiture, connaît le prix et réserve en quelques gestes, sans appeler pour demander « c'est combien ? ».",
+      },
+      built: {
+        en: [
+          "Full-screen night photos behind the search form, and a logo made for the brand",
+          "Categories in photos with their lowest price, filtering the list of cars",
+          "3D models to turn around, with colours and augmented reality",
+          "Live price calculator and booking on WhatsApp, in French and English",
+        ],
+        fr: [
+          "Photos de nuit en plein écran derrière la recherche, et un logo créé pour la marque",
+          "Catégories en photos avec leur prix le plus bas, qui filtrent la liste des voitures",
+          "Voitures en 3D à faire tourner, avec couleurs et réalité augmentée",
+          "Prix calculé en direct et réservation sur WhatsApp, en français et en anglais",
+        ],
+      },
+      result: {
+        en: "An agency can receive complete requests on WhatsApp, with the car, the dates and the price already written, instead of answering the same questions all day.",
+        fr: "Une agence peut recevoir des demandes complètes sur WhatsApp, avec la voiture, les dates et le prix déjà écrits, au lieu de répondre toute la journée aux mêmes questions.",
+      },
+    },
+    tags: ["Next.js", "TypeScript", "TailwindCSS", "3D / model-viewer"],
+    image: {
+      src: "/projects/straitdrive.webp",
+      alt: { en: "StraitDrive website: a car at night behind the car search form", fr: "Site StraitDrive : une voiture de nuit derrière la recherche" },
+      width: 1600,
+      height: 1000,
+    },
     // A route of this portfolio: app/(demos)/demos/straitdrive
     liveUrl: "/demos/straitdrive",
-    preview: { kind: "live", url: "/demos/straitdrive?attract=1&lang=en", poster: "/projects/straitdrive.webp" },
+    preview: {
+      kind: "live",
+      url: { en: "/demos/straitdrive?attract=1&lang=en", fr: "/demos/straitdrive?attract=1&lang=fr" },
+      poster: "/projects/straitdrive.webp",
+    },
   },
   {
     slug: "real-estate",
     type: "concept",
     // Fictitious residence (no real residence or agency named "Les Voiles" found in Tangier)
     title: "Les Voiles",
-    category: "Real estate website · Concept project",
-    description:
-      "A sales website for a fictional seafront residence in Tangier where the tower itself is the menu: hover a floor to see its apartment, price and status, then zoom into an interactive 3D floor plan.",
-    features: [
-      "Interactive tower: 24 apartments with live status (available, reserved, sold)",
-      "Animated zoom into an isometric 3D floor plan, room by room",
-      "Four price ranges by height, generated from a single data file",
-      "Shareable floor links, full keyboard navigation, French / English",
-      "Viewing request form pre-filled with the chosen floor",
-    ],
+    category: { en: "Real estate website · Concept project", fr: "Site immobilier · Projet concept" },
+    caseStudy: {
+      need: {
+        en: "A fictional seafront residence in Tangier. The goal: replace the PDF brochure with a site where buyers find their apartment by themselves and see at once whether it is still available.",
+        fr: "Une résidence fictive en bord de mer à Tanger. Le but : remplacer la brochure PDF par un site où l'acheteur trouve son appartement tout seul et voit tout de suite s'il est encore disponible.",
+      },
+      built: {
+        en: [
+          "The tower is the menu: 24 apartments with their price and status",
+          "Animated zoom into a 3D floor plan, room by room",
+          "All prices and statuses come from a single data file",
+          "Shareable link for each floor, viewing request pre-filled with the chosen floor",
+        ],
+        fr: [
+          "La tour sert de menu : 24 appartements avec leur prix et leur statut",
+          "Zoom animé dans un plan 3D, pièce par pièce",
+          "Tous les prix et statuts viennent d'un seul fichier de données",
+          "Lien à partager pour chaque étage, demande de visite déjà remplie avec l'étage choisi",
+        ],
+      },
+      result: {
+        en: "A developer can show a whole building before it is built, and receive viewing requests that already say which floor the buyer wants.",
+        fr: "Un promoteur peut montrer tout un immeuble avant sa construction, et recevoir des demandes de visite qui disent déjà quel étage intéresse l'acheteur.",
+      },
+    },
     tags: ["Next.js", "TypeScript", "TailwindCSS", "SVG"],
-    image: { src: "/projects/les-voiles.webp", alt: "Les Voiles website: a glass tower at dusk facing the Strait, each floor clickable", width: 1600, height: 1000 },
+    image: {
+      src: "/projects/les-voiles.webp",
+      alt: {
+        en: "Les Voiles website: a glass tower at dusk facing the Strait, each floor clickable",
+        fr: "Site Les Voiles : une tour de verre au crépuscule face au Détroit, chaque étage est cliquable",
+      },
+      width: 1600,
+      height: 1000,
+    },
     // Built by the les-voiles project (npm run export:portfolio) into public/demos/les-voiles/
     liveUrl: "/demos/les-voiles",
-    // English preview (the portfolio is in English); the demo itself stays French by default
-    preview: { kind: "live", url: "/demos/les-voiles?attract=1&lang=en", poster: "/projects/les-voiles.webp" },
+    preview: {
+      kind: "live",
+      url: { en: "/demos/les-voiles?attract=1&lang=en", fr: "/demos/les-voiles?attract=1&lang=fr" },
+      poster: "/projects/les-voiles.webp",
+    },
   },
   {
     slug: "fashion",
@@ -118,21 +230,46 @@ export const projects: Project[] = [
     // Fictional multi-brand shop (no "BRUME" streetwear shop found in Tangier). Garment photos:
     // a real Tangier shop's pieces, used with its permission (its name and accounts are not shown).
     title: "BRUME",
-    category: "Fashion e-commerce · Concept project",
-    description:
-      "An online shop and its admin for a fictional multi-brand streetwear store in Tangier: best-sellers on a clothing rack, a fitting room to build an outfit, and orders sent on WhatsApp. The owner runs prices, stock, orders and the till from a phone.",
-    features: [
-      "Best-sellers on an interactive clothing rack, product pages with colours and front / back view",
-      "Fitting room: pick a top, trousers and sneakers, turn the outfit around",
-      "Cash-on-delivery checkout on WhatsApp, promo codes, sold-out sizes",
-      "Admin: orders, stock by size, products and photos with background removal, till, promos",
-      "The shop follows the admin live (demo data kept in the browser)",
-    ],
+    category: { en: "Fashion e-commerce · Concept project", fr: "Boutique de mode en ligne · Projet concept" },
+    caseStudy: {
+      need: {
+        en: "A fictional streetwear shop in Tangier that sells through messages. The goal: a real online shop for its customers, and an admin the owner can run from a phone.",
+        fr: "Une boutique de streetwear fictive à Tanger qui vend par messages. Le but : une vraie boutique en ligne pour ses clients, et un espace admin que le gérant utilise depuis son téléphone.",
+      },
+      built: {
+        en: [
+          "Best-sellers on an interactive clothing rack, product pages with front and back view",
+          "Fitting room: build an outfit and turn it around",
+          "Cash-on-delivery orders on WhatsApp, promo codes, sold-out sizes",
+          "Admin: orders, stock by size, products and photos, till, promotions",
+        ],
+        fr: [
+          "Meilleures ventes sur un portant interactif, fiches produit avec vue devant et dos",
+          "Cabine d'essayage : on compose une tenue et on la fait tourner",
+          "Commandes sur WhatsApp avec paiement à la livraison, codes promo, tailles épuisées",
+          "Admin : commandes, stock par taille, articles et photos, caisse, promotions",
+        ],
+      },
+      result: {
+        en: "The shop and its admin work together: a price or a size changed in the admin changes in the shop straight away. In this demo, the data stays in your browser.",
+        fr: "La boutique et l'admin marchent ensemble : un prix ou une taille modifiés dans l'admin changent aussitôt dans la boutique. Dans cette démo, les données restent dans votre navigateur.",
+      },
+    },
     tags: ["Next.js", "TypeScript", "TailwindCSS", "PWA"],
-    image: { src: "/projects/brume.webp", alt: "BRUME website: best-sellers hanging on a clothing rack, hoodies and t-shirts", width: 1600, height: 1000 },
+    image: {
+      src: "/projects/brume.webp",
+      alt: {
+        en: "BRUME website: best-sellers hanging on a clothing rack, hoodies and t-shirts",
+        fr: "Site BRUME : les meilleures ventes sur un portant, sweats et t-shirts",
+      },
+      width: 1600,
+      height: 1000,
+    },
     // Routes of this portfolio: app/(demos)/demos/brume and app/(demos)/demos/brume-admin
     liveUrl: "/demos/brume",
-    extraLink: { label: "Open the admin", href: "/demos/brume-admin" },
+    extraLink: { label: { en: "Open the admin", fr: "Ouvrir l'admin" }, href: "/demos/brume-admin" },
     preview: { kind: "live", url: "/demos/brume?attract=1", poster: "/projects/brume.webp" },
   },
 ];
+
+export const getProjects = (lang: Lang): Project[] => localize(source, lang);

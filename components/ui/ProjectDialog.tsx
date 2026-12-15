@@ -14,7 +14,9 @@
 import Image from "next/image";
 import { useLayoutEffect, useRef, useState } from "react";
 import { useLenis } from "@/components/providers/SmoothScroll";
+import { useLang } from "@/components/providers/LangProvider";
 import type { Project } from "@/data/projects";
+import { ui } from "@/data/ui";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { isTodo } from "@/lib/todo";
@@ -36,6 +38,7 @@ type Props = {
 };
 
 export function ProjectDialog({ project, title, url, address, getOrigin, onClosed }: Props) {
+  const t = ui[useLang()].work;
   const dialog = useRef<HTMLDialogElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const shade = useRef<HTMLDivElement>(null);
@@ -135,7 +138,7 @@ export function ProjectDialog({ project, title, url, address, getOrigin, onClose
                     rel="noopener noreferrer"
                     className="rounded-full border border-cream/30 px-4 py-2 font-mono text-xs tracking-[0.1em] uppercase transition-colors hover:border-cream"
                   >
-                    Open in new tab ↗
+                    {t.openTab} ↗
                   </a>
                   <button
                     ref={closeButton}
@@ -143,7 +146,7 @@ export function ProjectDialog({ project, title, url, address, getOrigin, onClose
                     onClick={close}
                     className="rounded-full bg-cream px-4 py-2 font-mono text-xs font-bold tracking-[0.1em] text-ink uppercase transition-colors hover:bg-accent"
                   >
-                    Close ✕
+                    {t.close} ✕
                   </button>
                 </div>
               </div>
@@ -160,6 +163,7 @@ export function ProjectDialog({ project, title, url, address, getOrigin, onClose
 
 /** The real site, interactive. The poster stays underneath until it has loaded. */
 function LiveSite({ project, url, title }: { project: Project; url: string; title: string }) {
+  const t = ui[useLang()].work;
   const [ready, setReady] = useState(false);
   const poster =
     project.preview?.kind === "video"
@@ -172,10 +176,10 @@ function LiveSite({ project, url, title }: { project: Project; url: string; titl
 
   return (
     <>
-      {poster ? <Image src={poster} alt="" fill sizes="100vw" className="object-cover object-left-top" /> : <Placeholder label="Loading…" />}
+      {poster ? <Image src={poster} alt="" fill sizes="100vw" className="object-cover object-left-top" /> : <Placeholder label={t.loading} />}
       <iframe
         src={url}
-        title={`${title} — live site`}
+        title={`${title} — ${t.liveSite}`}
         // No top navigation: the embedded site cannot take over the portfolio's tab
         sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads"
         referrerPolicy="strict-origin-when-cross-origin"

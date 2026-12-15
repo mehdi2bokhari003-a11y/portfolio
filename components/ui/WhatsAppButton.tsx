@@ -4,6 +4,8 @@
  * It fades out while a section that already has a WhatsApp button is on screen.
  */
 import { useEffect, useState } from "react";
+import { useLang } from "@/components/providers/LangProvider";
+import { ui } from "@/data/ui";
 import { whatsappLink } from "@/lib/whatsapp";
 
 export function WhatsAppIcon({ className = "size-6" }: { className?: string }) {
@@ -18,6 +20,7 @@ export function WhatsAppIcon({ className = "size-6" }: { className?: string }) {
 const SECTIONS_WITH_WHATSAPP = ["top", "services", "contact"];
 
 export function WhatsAppButton() {
+  const t = ui[useLang()];
   const [hidden, setHidden] = useState(true); // hidden until we know (the page opens on the hero)
 
   useEffect(() => {
@@ -44,10 +47,10 @@ export function WhatsAppButton() {
 
   return (
     <a
-      href={whatsappLink("Hello Mehdi, I'd like to talk about a website.")}
+      href={whatsappLink(t.whatsappHello)}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="Chat on WhatsApp (opens in a new tab)"
+      aria-label={`${t.chatWhatsapp} ${t.newTab}`}
       aria-hidden={hidden || undefined}
       tabIndex={hidden ? -1 : undefined}
       // Bottom / right respect the phone's safe areas (home indicator, rounded corners)

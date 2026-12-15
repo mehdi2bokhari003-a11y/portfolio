@@ -6,12 +6,15 @@
 import { useState } from "react";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppButton";
+import { useLang } from "@/components/providers/LangProvider";
 import { site } from "@/data/site";
-import { isTodo } from "@/lib/todo";
+import { ui } from "@/data/ui";
 import { whatsappDisplay, whatsappLink } from "@/lib/whatsapp";
 
 /** hasCv: the CV PDF exists in public/ (checked on the server by app/page.tsx). */
 export function Contact({ hasCv }: { hasCv: boolean }) {
+  const lang = useLang();
+  const t = ui[lang];
   const [copied, setCopied] = useState(false);
 
   async function copy() {
@@ -24,38 +27,35 @@ export function Contact({ hasCv }: { hasCv: boolean }) {
     }
   }
 
-  // Links still marked TODO in data/site.ts are not displayed
-  const socials = [
-    { label: "GitHub", href: site.links.github },
-    { label: "LinkedIn", href: site.links.linkedin },
-  ].filter((s) => !isTodo(s.href));
+  const socials = [{ label: "LinkedIn", href: site.links.linkedin }];
 
   return (
     <section id="contact" aria-labelledby="contact-title" className="relative overflow-hidden bg-cream px-5 pt-24 pb-16 text-ink md:px-10 md:pt-40">
       <div className="mx-auto max-w-[1800px]">
-        <p className="sec-num font-mono text-xs tracking-[0.2em] uppercase">Contact</p>
+        <p className="sec-num font-mono text-xs tracking-[0.2em] uppercase">{t.contact.kicker}</p>
         <h2 id="contact-title" className="mt-6 font-display text-[17vw] leading-[0.85] uppercase md:text-[12.5vw]">
-          Let&apos;s work <span className="text-accent">together</span>
+          {t.contact.title[0]}
+          <span className="text-accent">{t.contact.title[1]}</span>
         </h2>
 
         <div className="mt-10 flex flex-col gap-5 md:mt-14 md:flex-row md:items-center">
           <MagneticButton>
             <a
-              href={whatsappLink("Hello Mehdi, I'd like to talk about a website.")}
+              href={whatsappLink(t.whatsappHello)}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex min-h-14 items-center gap-3 rounded-full bg-[#25D366] px-8 text-lg font-semibold text-ink transition-colors hover:bg-ink hover:text-cream"
             >
-              <WhatsAppIcon /> Chat on WhatsApp
+              <WhatsAppIcon /> {t.chatWhatsapp}
             </a>
           </MagneticButton>
           <p className="text-ink/75">
-            {whatsappDisplay()} · {site.location}
+            {whatsappDisplay()} · {site.location[lang]}
             {site.booking && (
               <>
                 {" · "}
                 <a href={site.booking} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
-                  Book a call
+                  {t.contact.bookCall}
                 </a>
               </>
             )}
@@ -64,7 +64,7 @@ export function Contact({ hasCv }: { hasCv: boolean }) {
 
         <div className="mt-14 grid gap-12 md:mt-20 md:grid-cols-2 md:items-end">
           <div>
-            <p className="font-mono text-xs tracking-[0.2em] text-ink/65 uppercase">Email</p>
+            <p className="font-mono text-xs tracking-[0.2em] text-ink/65 uppercase">{t.contact.email}</p>
             <div className="mt-3 flex flex-wrap items-center gap-4">
               <a
                 href={`mailto:${site.email}`}
@@ -75,12 +75,12 @@ export function Contact({ hasCv }: { hasCv: boolean }) {
               {/* 44 px tap area around the same-looking pill */}
               <button type="button" onClick={copy} className="group/copy inline-flex min-h-11 items-center">
                 <span className="rounded-full border border-ink/30 px-4 py-2 font-mono text-xs tracking-[0.12em] uppercase transition-colors group-hover/copy:bg-ink group-hover/copy:text-cream">
-                  {copied ? "Copied ✓" : "Copy"}
+                  {copied ? `${t.contact.copied} ✓` : t.contact.copy}
                 </span>
               </button>
               {/* Announces "copied" to screen-reader users */}
               <span role="status" className="sr-only">
-                {copied ? "Email address copied to clipboard" : ""}
+                {copied ? t.contact.copiedStatus : ""}
               </span>
             </div>
           </div>
@@ -104,7 +104,7 @@ export function Contact({ hasCv }: { hasCv: boolean }) {
                 download
                 className="inline-flex items-center gap-3 rounded-full bg-ink px-7 py-4 font-semibold text-cream transition-colors hover:bg-accent hover:text-ink"
               >
-                Download CV <span aria-hidden="true">↓</span>
+                {t.downloadCv} <span aria-hidden="true">↓</span>
               </a>
             </MagneticButton>
             )}

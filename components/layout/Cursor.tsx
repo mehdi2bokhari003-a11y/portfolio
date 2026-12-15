@@ -7,6 +7,8 @@
  * never on touch screens or with reduced motion.
  */
 import { useRef } from "react";
+import { useLang } from "@/components/providers/LangProvider";
+import { ui } from "@/data/ui";
 import { useIsTouch } from "@/hooks/useIsTouch";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { gsap, useGSAP } from "@/lib/gsap";
@@ -22,6 +24,7 @@ export function Cursor() {
 
 function CursorDot() {
   const dot = useRef<HTMLDivElement>(null);
+  const t = ui[useLang()];
   const label = useRef<HTMLSpanElement>(null);
 
   useGSAP(() => {
@@ -69,7 +72,7 @@ function CursorDot() {
       className="pointer-events-none fixed top-0 left-0 z-[90] grid size-4 place-items-center rounded-full bg-cream mix-blend-difference"
     >
       <span ref={label} className="font-mono text-[3px] font-bold tracking-[0.1em] text-ink opacity-0">
-        VIEW
+        {t.cursorView}
       </span>
     </div>
   );
