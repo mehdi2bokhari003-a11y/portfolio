@@ -29,7 +29,7 @@ export function ogImage(lang: Lang) {
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 26, color: "rgba(242,239,233,0.75)" }}>
           <span>{site.name}</span>
-          <span>{site.location[lang]}</span>
+          <span>{site.serviceArea[lang]}</span>
         </div>
       </div>
     ),

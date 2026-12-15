@@ -50,7 +50,7 @@ export function Contact({ hasCv }: { hasCv: boolean }) {
             </a>
           </MagneticButton>
           <p className="text-ink/75">
-            {whatsappDisplay()} · {site.location[lang]}
+            {whatsappDisplay()} · {site.serviceArea[lang]}
             {site.booking && (
               <>
                 {" · "}

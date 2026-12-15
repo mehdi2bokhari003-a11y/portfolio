@@ -12,8 +12,8 @@ export const legalMetadata = (lang: Lang): Metadata => ({
   title: lang === "fr" ? `Mentions légales — ${site.brand}` : `Legal notice — ${site.brand}`,
   description:
     lang === "fr"
-      ? `Mentions légales du site ${site.brand}, développement web freelance à Tanger.`
-      : `Legal notice of the ${site.brand} website, freelance web development in Tangier.`,
+      ? `Mentions légales du site ${site.brand}, développement web freelance.`
+      : `Legal notice of the ${site.brand} website, freelance web development.`,
   alternates: alternates(paths.legal, lang),
 });
 

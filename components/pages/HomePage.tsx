@@ -21,7 +21,7 @@ import { join } from "node:path";
 
 /**
  * Structured data: the person (for recruiters) and the freelance service (for local search:
- * "website design Tangier"), linked together.
+ * "website design Morocco"), linked together.
  */
 const person = {
   "@type": "Person",
@@ -45,13 +45,13 @@ const person = {
 const service = (lang: Lang) => ({
   "@type": "ProfessionalService",
   name: site.brand,
-  alternateName: lang === "fr" ? `${site.brand} — Développeur web à Tanger` : `${site.brand} — Web developer in Tangier`,
+  alternateName: lang === "fr" ? `${site.brand} — Développeur web au Maroc` : `${site.brand} — Web developer in Morocco`,
   url: `${siteUrl}${paths.home[lang]}`,
   email: site.email,
   telephone: `+${site.whatsapp}`,
   description: site.seo[lang].description,
   address: { "@type": "PostalAddress", addressLocality: "Tangier", addressCountry: "MA" },
-  areaServed: ["Tangier", "Tetouan", "M'diq", "Asilah", "Morocco"].map((name) => ({ "@type": "Place", name })),
+  areaServed: { "@type": "Country", name: "Morocco" },
   priceRange: lang === "fr" ? "À partir de 3 500 DH" : "From 3,500 DH",
   founder: { "@id": `${siteUrl}/#person` },
 });

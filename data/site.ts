@@ -13,11 +13,12 @@ export const site = {
   degree: { en: "State Engineer in Computer Science", fr: "Ingénieur d'État en informatique" },
   school: "ENSI Tanger",
   graduationYear: 2026,
+  /** Where I live: "About" (recruiter view) and the legal pages only, so that clients do not think I work in one city. */
   location: { en: "Tangier, Morocco", fr: "Tanger, Maroc" },
   /** Shown to clients (services, footer, structured data). */
   serviceArea: {
-    en: "Tangier, Tetouan, M'diq, Asilah — and remotely across Morocco",
-    fr: "Tanger, Tétouan, M'diq, Asilah — et à distance partout au Maroc",
+    en: "Anywhere in Morocco, and remotely",
+    fr: "Partout au Maroc, et à distance",
   },
   /** Legal status, shown in the legal notice (no ICE yet). */
   legalStatus: { en: "Self-employed, registration in progress", fr: "Auto-entrepreneur, inscription en cours" },
@@ -39,14 +40,14 @@ export const site = {
 
   seo: {
     en: {
-      title: "Novaline Studio — Web developer in Tangier · Websites & web apps for businesses",
+      title: "Novaline Studio — Web developer in Morocco · Websites & web apps for businesses",
       description:
-        "Website design in Tangier: State Engineer in Computer Science (ENSI Tanger, 2026), I build fast websites and web applications for businesses in Tangier and across Morocco. Free mockup, one-page sites from 3,500 DH.",
+        "Website design in Morocco: State Engineer in Computer Science (ENSI Tanger, 2026), I build fast websites and web applications for businesses across Morocco. Free mockup, one-page sites from 3,500 DH.",
     },
     fr: {
-      title: "Novaline Studio — Création de sites internet à Tanger",
+      title: "Novaline Studio — Création de sites internet au Maroc",
       description:
-        "Création site internet Tanger : ingénieur d'État en informatique (ENSI Tanger, 2026), je crée des sites et des applications web rapides pour les entreprises de Tanger et du Maroc. Maquette gratuite, site 1 page à partir de 3 500 DH.",
+        "Création de site internet au Maroc : ingénieur d'État en informatique (ENSI Tanger, 2026), je crée des sites et des applications web rapides pour les entreprises partout au Maroc. Maquette gratuite, site 1 page à partir de 3 500 DH.",
     },
   },
 };

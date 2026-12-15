@@ -20,7 +20,7 @@ type CommitSource = {
 
 const source: CommitSource[] = [
   {
-    organization: { en: "Wafa Assurance agency, Tangier", fr: "Agence Wafa Assurance, Tanger" },
+    organization: { en: "Wafa Assurance agency", fr: "Agence Wafa Assurance" },
     role: { en: "Full-stack developer (freelance)", fr: "Développeur full-stack (freelance)" },
     period: { en: "Jul 2026 — now", fr: "Juil. 2026 — aujourd'hui" },
     kind: "freelance",
@@ -44,7 +44,7 @@ const source: CommitSource[] = [
     ],
   },
   {
-    organization: { en: "KINEDOC physiotherapy clinic, Tangier", fr: "Cabinet de kinésithérapie KINEDOC, Tanger" },
+    organization: { en: "KINEDOC physiotherapy clinic", fr: "Cabinet de kinésithérapie KINEDOC" },
     role: { en: "Full-stack developer (freelance)", fr: "Développeur full-stack (freelance)" },
     period: { en: "Jun 2026 — now", fr: "Juin 2026 — aujourd'hui" },
     kind: "freelance",
@@ -57,7 +57,7 @@ const source: CommitSource[] = [
     ],
   },
   {
-    organization: { en: "DATATIKA, Tangier", fr: "DATATIKA, Tanger" },
+    organization: "DATATIKA",
     role: { en: "Full-stack developer — final-year engineering project", fr: "Développeur full-stack — projet de fin d'études" },
     period: { en: "Mar 2026 — Jul 2026", fr: "Mars 2026 — juil. 2026" },
     kind: "work",

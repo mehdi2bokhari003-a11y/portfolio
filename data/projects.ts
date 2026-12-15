@@ -57,8 +57,8 @@ const source: ProjectSource[] = [
     category: { en: "Combat sports club · Website + admin", fr: "Club de sports de combat · Site + admin" },
     caseStudy: {
       need: {
-        en: "A combat sports club with two gyms in Tangier needed one place to present its disciplines, receive registrations and sell its gear, and to keep all of it up to date without a developer.",
-        fr: "Un club de sports de combat, avec deux salles à Tanger, avait besoin d'un seul endroit pour présenter ses disciplines, recevoir les inscriptions et vendre ses articles, et pour tout mettre à jour sans développeur.",
+        en: "A combat sports club with two gyms needed one place to present its disciplines, receive registrations and sell its gear, and to keep all of it up to date without a developer.",
+        fr: "Un club de sports de combat, avec deux salles, avait besoin d'un seul endroit pour présenter ses disciplines, recevoir les inscriptions et vendre ses articles, et pour tout mettre à jour sans développeur.",
       },
       built: {
         en: [
@@ -97,8 +97,8 @@ const source: ProjectSource[] = [
     category: { en: "Physiotherapy clinic · Full-stack app", fr: "Cabinet de kinésithérapie · Application full-stack" },
     caseStudy: {
       need: {
-        en: "A physiotherapy clinic in Tangier needed a website that helps patients find the right treatment and ask for an appointment, and a single tool to run the clinic day to day.",
-        fr: "Un cabinet de kinésithérapie à Tanger avait besoin d'un site qui aide les patients à trouver le bon soin et à demander un rendez-vous, et d'un seul outil pour gérer le cabinet au quotidien.",
+        en: "A physiotherapy clinic needed a website that helps patients find the right treatment and ask for an appointment, and a single tool to run the clinic day to day.",
+        fr: "Un cabinet de kinésithérapie avait besoin d'un site qui aide les patients à trouver le bon soin et à demander un rendez-vous, et d'un seul outil pour gérer le cabinet au quotidien.",
       },
       built: {
         en: [
@@ -139,8 +139,8 @@ const source: ProjectSource[] = [
     category: { en: "Car rental platform · Concept project", fr: "Location de voitures · Projet concept" },
     caseStudy: {
       need: {
-        en: "A fictional car rental agency in Tangier. The goal: a customer sees the car properly, knows the price and books in a few taps, without calling to ask “how much?”.",
-        fr: "Une agence de location fictive à Tanger. Le but : le client voit vraiment la voiture, connaît le prix et réserve en quelques gestes, sans appeler pour demander « c'est combien ? ».",
+        en: "A fictional car rental agency. The goal: a customer sees the car properly, knows the price and books in a few taps, without calling to ask “how much?”.",
+        fr: "Une agence de location fictive. Le but : le client voit vraiment la voiture, connaît le prix et réserve en quelques gestes, sans appeler pour demander « c'est combien ? ».",
       },
       built: {
         en: [
@@ -184,8 +184,8 @@ const source: ProjectSource[] = [
     category: { en: "Real estate website · Concept project", fr: "Site immobilier · Projet concept" },
     caseStudy: {
       need: {
-        en: "A fictional seafront residence in Tangier. The goal: replace the PDF brochure with a site where buyers find their apartment by themselves and see at once whether it is still available.",
-        fr: "Une résidence fictive en bord de mer à Tanger. Le but : remplacer la brochure PDF par un site où l'acheteur trouve son appartement tout seul et voit tout de suite s'il est encore disponible.",
+        en: "A fictional seafront residence. The goal: replace the PDF brochure with a site where buyers find their apartment by themselves and see at once whether it is still available.",
+        fr: "Une résidence fictive en bord de mer. Le but : remplacer la brochure PDF par un site où l'acheteur trouve son appartement tout seul et voit tout de suite s'il est encore disponible.",
       },
       built: {
         en: [
@@ -233,8 +233,8 @@ const source: ProjectSource[] = [
     category: { en: "Fashion e-commerce · Concept project", fr: "Boutique de mode en ligne · Projet concept" },
     caseStudy: {
       need: {
-        en: "A fictional streetwear shop in Tangier that sells through messages. The goal: a real online shop for its customers, and an admin the owner can run from a phone.",
-        fr: "Une boutique de streetwear fictive à Tanger qui vend par messages. Le but : une vraie boutique en ligne pour ses clients, et un espace admin que le gérant utilise depuis son téléphone.",
+        en: "A fictional streetwear shop that sells through messages. The goal: a real online shop for its customers, and an admin the owner can run from a phone.",
+        fr: "Une boutique de streetwear fictive qui vend par messages. Le but : une vraie boutique en ligne pour ses clients, et un espace admin que le gérant utilise depuis son téléphone.",
       },
       built: {
         en: [

@@ -19,7 +19,9 @@ export function About() {
   const lang = useLang();
   const t = ui[lang].about;
   const facts = [
-    { label: t.basedIn, value: site.location[lang] },
+    // Clients see where I work, recruiters where I live
+    { label: t.worksIn, value: site.serviceArea[lang], for: "for-client" },
+    { label: t.basedIn, value: site.location[lang], for: "for-recruiter" },
     { label: t.degree, value: `${site.degree[lang]} — ${site.school}, ${site.graduationYear}` },
     { label: t.stack, value: "Next.js · NestJS · PostgreSQL · Prisma / Drizzle · TailwindCSS · JWT · Socket.io" },
     { label: t.status, value: site.openToWork ? t.available : t.unavailable },
@@ -70,7 +72,7 @@ export function About() {
 
           <dl className="mt-16 grid gap-x-10 gap-y-6 border-t border-ink/15 pt-8 sm:grid-cols-2">
             {facts.map((f) => (
-              <div key={f.label}>
+              <div key={f.label} className={f.for}>
                 <dt className="font-mono text-xs tracking-[0.2em] text-ink/65 uppercase">{f.label}</dt>
                 <dd className="mt-1.5 text-lg">{f.value}</dd>
               </div>
