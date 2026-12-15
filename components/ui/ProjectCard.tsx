@@ -5,7 +5,8 @@
  * With a liveUrl, the whole card, the badge and the "Try it live" button open the site:
  * - in the interactive window (≥ 768 px, and only if the site accepts being framed),
  * - otherwise in a new tab (also with Ctrl/⌘/middle click: these are real links).
- * Badge: "VIEW PROJECT" (client) / "LIVE DEMO" (concept), "COMING SOON" without a URL.
+ * Badge: "VIEW PROJECT" (client) / "LIVE DEMO" (concept), "COMING SOON" without a URL,
+ * "PRIVATE TOOL" for a client's internal application (never linked).
  * Concept projects say so in their category ("… · Concept project").
  */
 import { useLang } from "@/components/providers/LangProvider";
@@ -42,7 +43,7 @@ export function ProjectCard({ project, index, total, embeddable, playing, live, 
   const title = projectTitle(project);
   const concept = project.type === "concept";
   const link = projectLink(project);
-  const badge = !link ? t.badgeSoon : concept ? t.badgeDemo : t.badgeClient;
+  const badge = project.internal ? t.badgePrivate : !link ? t.badgeSoon : concept ? t.badgeDemo : t.badgeClient;
 
   const open = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; // let the browser open a tab
@@ -109,7 +110,7 @@ export function ProjectCard({ project, index, total, embeddable, playing, live, 
       </div>
 
       <div className="relative md:min-h-0 md:flex-1 lg:order-2 lg:h-full">
-        <ProjectPreview project={project} address={addressOf(link, t.comingSoon)} action={!!link} playing={playing} live={live} frameRef={frameRef} />
+        <ProjectPreview project={project} address={addressOf(link, project.internal ? t.privateTool : t.comingSoon)} action={!!link} playing={playing} live={live} frameRef={frameRef} />
         {linkProps && (
           // Sits in the frame's address bar, above the card-wide link
           // Left of the rotating badge, which sits on the frame's top-right corner
@@ -126,7 +127,7 @@ export function ProjectCard({ project, index, total, embeddable, playing, live, 
         {/* Badge centred on the frame's top-right corner (half outside), above the preview; hidden on phones */}
         <div className="card-fade pointer-events-none absolute top-0 right-0 z-30 hidden translate-x-1/2 -translate-y-1/2 md:block">
           <div className="scale-75">
-            <RotatingBadge label={badge} />
+            <RotatingBadge label={badge} locked={project.internal} />
           </div>
         </div>
       </div>

@@ -6,9 +6,9 @@
 import { useId, useRef } from "react";
 import { gsap, MQ, useGSAP } from "@/lib/gsap";
 
-type Props = { label: string; className?: string };
+type Props = { label: string; /** Padlock instead of the arrow: nothing to open. */ locked?: boolean; className?: string };
 
-export function RotatingBadge({ label, className = "" }: Props) {
+export function RotatingBadge({ label, locked = false, className = "" }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const ring = useRef<SVGSVGElement>(null);
   const pathId = `badge-${useId().replace(/:/g, "")}`; // unique id: several badges per page
@@ -52,7 +52,14 @@ export function RotatingBadge({ label, className = "" }: Props) {
         </text>
       </svg>
       <span aria-hidden="true" className="text-2xl font-bold">
-        ↗
+        {locked ? (
+          <svg viewBox="0 0 24 24" className="size-7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="5" y="11" width="14" height="9" rx="2" />
+            <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+          </svg>
+        ) : (
+          "↗"
+        )}
       </span>
       <span className="sr-only">{label}</span>
     </div>

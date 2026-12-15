@@ -4,6 +4,7 @@
  * type:     "client" (real client work) or "concept" (self-initiated, fictitious business).
  * liveUrl:  site opened on click (interactive window, or new tab), TODO, or null if not online.
  *           Badge: "VIEW PROJECT" (client) / "LIVE DEMO" (concept), "COMING SOON" without a URL.
+ * internal: the client's internal tool: never a link, badge "PRIVATE TOOL". Show invented data only (say so in `note`).
  * preview:  dynamic visual in the card's browser frame:
  *           - { kind: "video", desktop, mobile? }: files recorded by `npm run record-previews`
  *             into public/previews/<slug>/ (mobile is used under 768 px)
@@ -26,11 +27,12 @@ type ProjectSource = {
   slug: string;
   type: "client" | "concept";
   /** TODO → the card shows the first part of `category` instead. */
-  title: string;
+  title: string | L;
   category: L;
   caseStudy: { need: L; built: L<string[]>; result: L };
   tags: string[];
   liveUrl: string | null;
+  internal?: true;
   preview?: PreviewSource;
   image: { src: string; alt: L; width: number; height: number } | Todo;
   /** Small caption on the visual (e.g. to state that data is fictitious). */
@@ -130,6 +132,49 @@ const source: ProjectSource[] = [
     // `npm run record-previews -- kinedoc` (after updating the URL in scripts/record-previews.ts)
     liveUrl: "https://kinedoc-demo.vercel.app/",
     preview: { kind: "video", desktop: recorded("kinedoc", "desktop"), mobile: recorded("kinedoc", "mobile") },
+  },
+  {
+    slug: "insurance-agency",
+    type: "client",
+    // The agency is not named. Screens recorded on a separate copy filled with invented data:
+    // never replace them with captures of the real application, even blurred.
+    title: { en: "Insurance agency", fr: "Agence d'assurance" },
+    category: { en: "Internal management tool · Web app", fr: "Outil de gestion interne · Application web" },
+    caseStudy: {
+      need: {
+        en: "A car insurance agency kept its clients and contracts in Excel files. It needed one tool to find a file quickly, never miss a renewal and know what has been paid.",
+        fr: "Une agence d'assurance auto suivait ses clients et ses contrats dans des fichiers Excel. Il lui fallait un seul outil pour retrouver vite un dossier, ne pas oublier un renouvellement et savoir ce qui est payé.",
+      },
+      built: {
+        en: [
+          "Clients, contracts, payments and documents in one place, with the Excel data imported",
+          "Renewal alerts sorted by urgency",
+          "Daily and monthly reports, with commissions calculated and PDF export",
+          "Claims followed in 8 steps, from the declaration to the payment",
+        ],
+        fr: [
+          "Clients, contrats, paiements et documents au même endroit, avec les données Excel reprises",
+          "Alertes de renouvellement triées par urgence",
+          "États du jour et du mois, avec commissions calculées et export PDF",
+          "Sinistres suivis en 8 étapes, de la déclaration au règlement",
+        ],
+      },
+      result: {
+        en: "The agency uses it every day. The tool is private: the screens shown here come from a copy filled with invented data.",
+        fr: "L'agence l'utilise chaque jour. L'outil est privé : les écrans montrés ici viennent d'une copie remplie de données inventées.",
+      },
+    },
+    tags: ["Next.js", "NestJS", "Prisma", "PostgreSQL"],
+    image: {
+      src: "/previews/insurance-agency/desktop.webp",
+      alt: { en: "Dashboard of the insurance agency's tool, with sample data", fr: "Tableau de bord de l'outil de l'agence d'assurance, avec des données fictives" },
+      width: 1600,
+      height: 1000,
+    },
+    liveUrl: null,
+    internal: true,
+    preview: { kind: "video", desktop: recorded("insurance-agency", "desktop"), mobile: recorded("insurance-agency", "mobile") },
+    note: { en: "Sample data", fr: "Données fictives" },
   },
   {
     slug: "car-rental",

@@ -43,6 +43,9 @@ const en = {
     title: ["My ", "work"],
     comingSoon: "coming soon",
     badgeSoon: "COMING SOON",
+    /** A client's internal tool: shown, never linked. */
+    privateTool: "private application",
+    badgePrivate: "PRIVATE TOOL",
     badgeDemo: "LIVE DEMO",
     badgeClient: "VIEW PROJECT",
     technologies: "Technologies",
@@ -145,6 +148,8 @@ const fr: typeof en = {
     title: ["Mes ", "projets"],
     comingSoon: "bientôt en ligne",
     badgeSoon: "BIENTÔT",
+    privateTool: "application privée",
+    badgePrivate: "OUTIL PRIVÉ",
     badgeDemo: "DÉMO LIVE",
     badgeClient: "VOIR LE SITE",
     technologies: "Technologies",
