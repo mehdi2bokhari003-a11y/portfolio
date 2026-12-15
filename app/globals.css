@@ -67,7 +67,8 @@ html.lenis body {
    PRELOADER — pure CSS, so it never waits for JavaScript.
    An inline script in <head> sets html[data-preloader="on"]
    only on the first visit of the session (sessionStorage).
-   Timeline (total 1.2 s): counter 0→100 in 0.9 s, curtain up 0.9 → 1.2 s.
+   Timeline (total 1.2 s): counter 0→100, red line and letters in 0.9 s
+   (same easing, so they move together), curtain up 0.9 → 1.2 s.
    ========================================================= */
 @property --count {
   syntax: "<integer>";
@@ -91,6 +92,37 @@ html[data-preloader="on"] .preloader {
 @keyframes count-up {
   to {
     --count: 100;
+  }
+}
+/* The name: dim letters turn cream as the red line passes under them */
+.preloader-name {
+  padding-block: 0.15em 0.3em;
+  color: transparent;
+  background: linear-gradient(90deg, var(--color-cream) 50%, rgb(242 239 233 / 0.18) 50%) 100% 0 / 200% 100% no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: name-light 0.9s cubic-bezier(0.33, 1, 0.68, 1) forwards;
+}
+.preloader-name::after {
+  content: "";
+  position: absolute;
+  right: 0.35em;
+  bottom: 0;
+  left: 0;
+  height: max(2px, 0.05em);
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: line-draw 0.9s cubic-bezier(0.33, 1, 0.68, 1) forwards;
+}
+@keyframes name-light {
+  to {
+    background-position: 0 0;
+  }
+}
+@keyframes line-draw {
+  to {
+    transform: scaleX(1);
   }
 }
 @keyframes curtain-up {
