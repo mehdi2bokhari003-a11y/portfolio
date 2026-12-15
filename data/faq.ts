@@ -42,8 +42,8 @@ export const faq: { q: L; a: L | Todo }[] = [
   {
     q: { en: "What happens after launch?", fr: "Que se passe-t-il après la mise en ligne ?" },
     a: {
-      en: "I stay available. With the monthly care plan (300 DH/month), I take care of small changes, backups and monitoring of your website.",
-      fr: "Je reste disponible. Avec le suivi mensuel (300 DH/mois), je m'occupe des petites modifications, des sauvegardes et de la surveillance de votre site.",
+      en: "I stay available. With the monthly care plan (from 300 DH/month), I take care of small changes, backups and monitoring of your website.",
+      fr: "Je reste disponible. Avec le suivi mensuel (à partir de 300 DH/mois), je m'occupe des petites modifications, des sauvegardes et de la surveillance de votre site.",
     },
   },
 ];
