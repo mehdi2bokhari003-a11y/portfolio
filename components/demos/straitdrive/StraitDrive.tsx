@@ -14,6 +14,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { NovalineSignature } from "@/components/ui/NovalineSignature";
 import { type Car, carBySlug, type Category } from "@/lib/demos/straitdrive/fleet";
 import { formatDH } from "@/lib/demos/straitdrive/pricing";
 import { HOUR_PRESETS, type Sky, skyForHour, tangierHour } from "@/lib/demos/straitdrive/themes";
@@ -123,20 +124,19 @@ function Sections() {
         </div>
       </section>
 
-      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-sd-line px-4 py-4 text-sm text-sd-mute md:px-14">
-        <span className="inline-flex items-center gap-4">
+      <footer className="border-t border-sd-line px-4 py-4 text-sm text-sd-mute md:px-14">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <Logo size={26} className="text-[15px] text-sd-ink" />
-          <span>{t.footer.rights}</span>
-        </span>
-        <Link href="/demos/straitdrive/credits" className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-sd-accent-ink">
-          {t.footer.credits}
-        </Link>
-        <span>
-          {t.footer.credit}{" "}
-          <Link href="/" className="inline-flex min-h-11 min-w-11 items-center justify-center font-semibold text-sd-ink underline underline-offset-4">
-            {t.footer.portfolio}
+          <Link href="/demos/straitdrive/credits" className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-sd-accent-ink">
+            {t.footer.credits}
           </Link>
-        </span>
+        </div>
+        <div className="mt-3 text-center text-[13px] leading-relaxed tracking-[0.08em] uppercase">
+          <p className="text-sd-ink">
+            © {new Date().getFullYear()} <strong>StraitDrive</strong> — {t.footer.rights}
+          </p>
+          <NovalineSignature label={t.footer.credit} href="/" />
+        </div>
       </footer>
     </>
   );

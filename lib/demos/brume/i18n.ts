@@ -161,7 +161,7 @@ export const T = {
     whatsapp: (p: { top: string; shoes: string; bottom: string; url: string }) =>
       `Bonjour ${name}, j'aimerais cette tenue vue dans votre cabine d'essayage :\n• ${p.top}\n• ${p.shoes}\n(avec ${p.bottom})\nEst-ce disponible ? Quel est le prix ?\n${p.url}`,
   },
-  footer: { rights: `© ${name} — boutique fictive`, made: "Site de démonstration réalisé par", portfolio: "Novaline Studio" },
+  footer: { rights: "boutique fictive", made: "Site de démonstration réalisé par" },
 };
 
 export type Dict = typeof T;

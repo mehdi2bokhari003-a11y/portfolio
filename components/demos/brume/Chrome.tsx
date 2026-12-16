@@ -1,6 +1,7 @@
 "use client";
 /** Shared chrome of the shop demo: banner, header (bag), rail, kraft price tag, footer. */
 import Link from "next/link";
+import { NovalineSignature } from "@/components/ui/NovalineSignature";
 import { BASE } from "@/lib/demos/brume/url";
 import { PORTFOLIO_URL, shopName, SITE } from "@/lib/demos/brume/shop";
 import { useShop } from "./Shop";
@@ -167,19 +168,16 @@ export function Footer() {
           )}
         </div>
       )}
-      <div className="mt-6 flex flex-wrap justify-between gap-4 text-xs text-br-mute">
-        <span>{t.footer.rights}</span>
+      <div className="mt-6 text-center text-[13px] leading-relaxed tracking-[0.08em] text-br-mute uppercase">
         {SITE.instagramUrl && (
-          <a href={SITE.instagramUrl} target="_blank" rel="noopener noreferrer" className="text-br-ink">
+          <a href={SITE.instagramUrl} target="_blank" rel="noopener noreferrer" className="mb-2 inline-block text-br-ink">
             Instagram
           </a>
         )}
-        <span>
-          {t.footer.made}{" "}
-          <a href={PORTFOLIO_URL} className="text-br-ink">
-            {t.footer.portfolio}
-          </a>
-        </span>
+        <p className="m-0 text-br-ink">
+          © {new Date().getFullYear()} <strong>{name}</strong> — {t.footer.rights}
+        </p>
+        <NovalineSignature label={t.footer.made} href={PORTFOLIO_URL} />
       </div>
     </footer>
   );
