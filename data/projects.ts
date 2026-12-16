@@ -136,9 +136,9 @@ const source: ProjectSource[] = [
   {
     slug: "insurance-agency",
     type: "client",
-    // The agency is not named. Screens recorded on a separate copy filled with invented data:
+    // Screens recorded on a separate copy filled with invented data:
     // never replace them with captures of the real application, even blurred.
-    title: { en: "Insurance agency", fr: "Agence d'assurance" },
+    title: { en: "Wafa Assurance agency", fr: "Agence Wafa Assurance" },
     category: { en: "Internal management tool · Web app", fr: "Outil de gestion interne · Application web" },
     caseStudy: {
       need: {
@@ -167,7 +167,7 @@ const source: ProjectSource[] = [
     tags: ["Next.js", "NestJS", "Prisma", "PostgreSQL"],
     image: {
       src: "/previews/insurance-agency/desktop.webp",
-      alt: { en: "Dashboard of the insurance agency's tool, with sample data", fr: "Tableau de bord de l'outil de l'agence d'assurance, avec des données fictives" },
+      alt: { en: "Dashboard of the Wafa Assurance agency's tool, with sample data", fr: "Tableau de bord de l'outil de l'agence Wafa Assurance, avec des données fictives" },
       width: 1600,
       height: 1000,
     },
