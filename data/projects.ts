@@ -18,9 +18,9 @@
  * Values written { en, fr } exist in both languages; getProjects(lang) returns one language.
  */
 import { type L, type Lang, type Localized, localize } from "@/lib/lang";
-import type { Todo } from "@/lib/todo";
+import { TODO, type Todo } from "@/lib/todo";
 
-/** Filter order. A category with no project gets no button ("restauration": digital menus to come). */
+/** Filter order. A category with no project gets no button. */
 export const categories = ["restauration", "sante", "sport", "commerce", "immobilier", "gestion"] as const;
 export type Category = (typeof categories)[number];
 export type ProjectKind = "client" | "demo";
@@ -329,6 +329,45 @@ const source: ProjectSource[] = [
     liveUrl: "/demos/brume",
     extraLink: { label: { en: "Open the admin", fr: "Ouvrir l'admin" }, href: "/demos/brume-admin" },
     preview: { kind: "live", url: "/demos/brume?attract=1", poster: "/projects/brume.webp" },
+  },
+  {
+    slug: "digital-menu",
+    kind: "demo",
+    category: "restauration",
+    // Fictitious restaurant (name chosen for the demo). Dish photos: Pexels (free licence).
+    title: "Maison Ambre",
+    categoryLabel: { en: "Restaurant · Digital menu", fr: "Restaurant · Menu digital" },
+    caseStudy: {
+      need: {
+        en: "A fictional grill restaurant in Tangier. The goal: replace the paper menu with a menu the guest opens by scanning the QR code on the table, with photos and prices that are always up to date.",
+        fr: "Un restaurant de grillades fictif à Tanger. Le but : remplacer le menu papier par une carte que le client ouvre en scannant le QR code de sa table, avec des photos et des prix toujours à jour.",
+      },
+      built: {
+        en: [
+          "A turning tray: the dishes of a category stand in a circle, the chosen one comes to the front",
+          "A grid view to see the whole menu at a glance",
+          "The menu in French, English and Arabic, right to left for Arabic",
+          "Manager area: prices to edit and sold-out dishes, shown on the menu straight away",
+        ],
+        fr: [
+          "Un plateau qui tourne : les plats d'une catégorie posés en cercle, le plat choisi vient devant",
+          "Une vue en grille pour voir toute la carte d'un coup d'œil",
+          "La carte en français, en anglais et en arabe, de droite à gauche pour l'arabe",
+          "Espace gérant : prix modifiables et plats épuisés, visibles aussitôt sur la carte",
+        ],
+      },
+      result: {
+        en: "Guests see every dish in a photo, with its price, in their language. The manager changes a price or removes a sold-out dish without reprinting the menu. In this demo, the data stays in your browser.",
+        fr: "Le client voit chaque plat en photo, avec son prix, dans sa langue. Le gérant change un prix ou retire un plat épuisé sans réimprimer la carte. Dans cette démo, les données restent dans votre navigateur.",
+      },
+    },
+    tags: ["Next.js", "TypeScript", "TailwindCSS", "i18n / RTL"],
+    // TODO: screenshot of the demo home (1600×1000) into public/projects/maison-ambre.webp, then use it here and as the poster
+    image: TODO,
+    // Routes of this portfolio: app/(demos)/demos/maison-ambre (manager: /demos/maison-ambre/gerant)
+    liveUrl: "/demos/maison-ambre",
+    extraLink: { label: { en: "Open the manager area", fr: "Ouvrir l'espace gérant" }, href: "/demos/maison-ambre/gerant" },
+    preview: { kind: "live", url: { en: "/demos/maison-ambre?attract=1&lang=en", fr: "/demos/maison-ambre?attract=1&lang=fr" } },
   },
 ];
 

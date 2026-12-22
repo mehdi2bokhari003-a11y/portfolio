@@ -1,0 +1,123 @@
+/* Maison Ambre demo only (loaded by its layout, never by the portfolio).
+   Very dark warm page, ivory text, one amber accent, a soft ember glow behind the dishes. */
+@import "tailwindcss" source(none);
+@source "../../../../components/demos/maison-ambre";
+@source "../../../../lib/demos/maison-ambre";
+@source "./";
+
+@theme {
+  --color-ma-bg: #120d0a;
+  --color-ma-card: #1d1612;
+  --color-ma-line: #3a2d24;
+  --color-ma-ivory: #f5ede3;
+  --color-ma-mute: #c4b5a5; /* 9.6:1 on the page */
+  --color-ma-amber: #f2a83b; /* 9.9:1 on the page */
+}
+@theme inline {
+  /* Arabic glyphs fall back to Noto Kufi Arabic (DM Serif and Inter have none) */
+  --font-ma-display: var(--font-dm-serif), var(--font-kufi), Georgia, serif;
+  --font-ma-sans: var(--font-inter-ma), var(--font-kufi), system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    background: var(--color-ma-bg);
+    color-scheme: dark;
+  }
+  body {
+    margin: 0;
+    background: var(--color-ma-bg);
+    color: var(--color-ma-ivory);
+    font-family: var(--font-ma-sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ma-amber);
+    outline-offset: 3px;
+  }
+  /* Letter-spacing breaks the joined Arabic script */
+  [lang="ar"],
+  [lang="ar"] * {
+    letter-spacing: 0 !important;
+  }
+}
+
+/* ---------- Ember glow behind the dishes ---------- */
+.ma-glow {
+  background: radial-gradient(closest-side, rgb(255 122 38 / 0.55), rgb(242 168 59 / 0.18) 55%, transparent 100%);
+  filter: blur(6px);
+  animation: ma-ember 5s ease-in-out infinite alternate;
+}
+@keyframes ma-ember {
+  from {
+    opacity: 0.75;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+/* ---------- The turning tray (carte) ----------
+   The tray is tilted in 3D and turns around its centre (rotateZ). Each photo stands on it and
+   turns the other way by exactly the same angle, with the same timing: it stays upright. */
+.ma-stage {
+  perspective: 1100px;
+  touch-action: pan-y;
+}
+.ma-tray {
+  transform-style: preserve-3d;
+  transition: transform 750ms cubic-bezier(0.55, 0, 0.25, 1);
+}
+.ma-slot {
+  transform-style: preserve-3d;
+}
+.ma-item {
+  transform-origin: 50% 100%;
+  transition:
+    transform 750ms cubic-bezier(0.55, 0, 0.25, 1),
+    opacity 750ms ease,
+    filter 750ms ease;
+}
+.ma-tray-in {
+  animation: ma-tray-in 600ms ease-out both;
+}
+@keyframes ma-tray-in {
+  from {
+    opacity: 0;
+    scale: 0.92;
+  }
+}
+.ma-fade {
+  animation: ma-fade 450ms ease-out both;
+}
+@keyframes ma-fade {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+/* Attract mode (portfolio card preview): no footer, no scrollbar */
+html.demo-attract {
+  scrollbar-width: none;
+}
+html.demo-attract::-webkit-scrollbar {
+  display: none;
+}
+html.demo-attract .ma-footer {
+  display: none;
+}
+
+/* Reduced motion: the tray jumps to the chosen dish, nothing glows or slides */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
