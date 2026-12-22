@@ -369,6 +369,45 @@ const source: ProjectSource[] = [
     extraLink: { label: { en: "Open the manager area", fr: "Ouvrir l'espace gérant" }, href: "/demos/maison-ambre/gerant" },
     preview: { kind: "live", url: { en: "/demos/maison-ambre?attract=1&lang=en", fr: "/demos/maison-ambre?attract=1&lang=fr" } },
   },
+  {
+    slug: "cafe-noisette",
+    kind: "demo",
+    category: "restauration",
+    // Fictitious coffee shop (name chosen for the demo). Drink photos: Pexels (free licence).
+    title: "Café Noisette",
+    categoryLabel: { en: "Café · Digital menu", fr: "Café · Menu digital" },
+    caseStudy: {
+      need: {
+        en: "A fictional coffee shop in Tangier. The goal: replace the paper menu with a menu the guest opens by scanning the QR code on the table, to see every drink, its price and what is in it. No ordering: the menu is for reading.",
+        fr: "Un café fictif à Tanger. Le but : remplacer le menu papier par une carte que le client ouvre en scannant le QR code de sa table, pour voir chaque boisson, son prix et ce qu'elle contient. Aucune commande : la carte se consulte.",
+      },
+      built: {
+        en: [
+          "A menu by category on 2 columns, with a photo and the price of each drink",
+          "A page per drink: ingredients, sizes and their price, milk alternatives",
+          "The menu in French, English and Arabic, right to left for Arabic",
+          "Manager area: prices, sold-out items and options (oat milk, morning set), shown on the menu straight away",
+        ],
+        fr: [
+          "Une carte par catégorie sur 2 colonnes, avec la photo et le prix de chaque boisson",
+          "Une page par boisson : ingrédients, tailles et leur prix, laits de remplacement",
+          "La carte en français, en anglais et en arabe, de droite à gauche pour l'arabe",
+          "Espace gérant : prix, produits épuisés et options (lait d'avoine, formule du matin), visibles aussitôt sur la carte",
+        ],
+      },
+      result: {
+        en: "Guests read the menu in their language, with up-to-date photos and prices. The manager changes a price or marks a drink as sold out without reprinting anything. In this demo, the data stays in your browser.",
+        fr: "Le client lit la carte dans sa langue, avec des photos et des prix à jour. Le gérant change un prix ou indique qu'une boisson est épuisée sans rien réimprimer. Dans cette démo, les données restent dans votre navigateur.",
+      },
+    },
+    tags: ["Next.js", "TypeScript", "TailwindCSS", "i18n / RTL"],
+    // TODO: screenshot of the demo home (1600×1000) into public/projects/cafe-noisette.webp, then use it here and as the poster
+    image: TODO,
+    // Routes of this portfolio: app/(demos)/demos/cafe-noisette (manager: /demos/cafe-noisette/gerant)
+    liveUrl: "/demos/cafe-noisette",
+    extraLink: { label: { en: "Open the manager area", fr: "Ouvrir l'espace gérant" }, href: "/demos/cafe-noisette/gerant" },
+    preview: { kind: "live", url: { en: "/demos/cafe-noisette?attract=1&lang=en", fr: "/demos/cafe-noisette?attract=1&lang=fr" } },
+  },
 ];
 
 export const getProjects = (lang: Lang): Project[] => localize(source, lang);
