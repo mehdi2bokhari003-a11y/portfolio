@@ -26,6 +26,8 @@ type Props = {
   embeddable: boolean;
   playing: boolean;
   live: boolean;
+  /** This card or a neighbour is on screen in the carousel: load its poster now, not on arrival. */
+  nearby?: boolean;
   onOpen: () => void;
   frameRef: React.Ref<HTMLDivElement>;
 };
@@ -39,7 +41,7 @@ export const projectLink = (p: Project) => (typeof p.liveUrl === "string" && !is
 /** Address bar text: "unitefighterstangier.com", or the path of a demo hosted by the portfolio itself. */
 export const addressOf = (url: string | null, soon: string) => (!url ? soon : url.startsWith("/") ? url : new URL(url).hostname.replace(/^www\./, ""));
 
-export function ProjectCard({ project, index, total, embeddable, playing, live, onOpen, frameRef }: Props) {
+export function ProjectCard({ project, index, total, embeddable, playing, live, nearby = false, onOpen, frameRef }: Props) {
   const t = ui[useLang()].work;
   const title = projectTitle(project);
   const concept = project.kind === "demo";
@@ -57,17 +59,16 @@ export function ProjectCard({ project, index, total, embeddable, playing, live, 
   return (
     <article
       // .group: hover state shared by the preview, the badge and the cursor ("VIEW")
-      // Phone: compact card. Tablet (768–1023 px): text above, visual below. Desktop (≥ 1024 px): two columns.
+      // Phone: compact card, the site preview on top. Tablet (768–1023 px): text above, visual below. Desktop (≥ 1024 px): two columns.
       // md:pt-12 / md:pr-12: room for the badge on the frame's corner, so it never sticks out of the card.
-      className="project-card group relative grid w-full grid-cols-[minmax(0,1fr)] gap-4 rounded-3xl border border-cream/10 bg-[#111] p-5 will-change-transform md:flex md:h-[86svh] md:flex-col md:gap-6 md:p-8 md:pt-12 md:pr-12 lg:grid lg:grid-cols-[1fr_minmax(0,2fr)] lg:gap-10"
+      className="project-card group relative grid w-full grid-cols-[minmax(0,1fr)] content-start gap-4 lg:content-stretch rounded-3xl border border-cream/10 bg-[#111] p-5 md:flex md:h-[min(80svh,860px)] md:min-h-[540px] md:flex-col md:gap-6 md:p-8 md:pt-12 md:pr-12 lg:grid lg:grid-cols-[1fr_minmax(0,2fr)] lg:gap-10"
       data-cursor={link ? "view" : undefined}
     >
       {/* The whole card is clickable; keyboard and screen readers use the visible button instead */}
       {linkProps && <a {...linkProps} aria-hidden="true" tabIndex={-1} className="absolute inset-0 z-10 rounded-3xl" />}
 
-      <div className="flex flex-col justify-between gap-4 md:gap-6 lg:order-1">
-        {/* .card-fade elements disappear when the next card covers this one (Work.tsx) */}
-        <div className="card-head card-fade flex items-start justify-between gap-4 font-mono text-xs tracking-[0.15em] text-cream/65 uppercase">
+      <div className="flex flex-col gap-4 md:justify-between md:gap-6 lg:order-1">
+        <div className="card-head flex items-start justify-between gap-4 font-mono text-xs tracking-[0.1em] text-cream/65 uppercase md:tracking-[0.15em]">
           <span className="shrink-0 whitespace-nowrap">
             <span className="text-accent">{pad(index + 1)}</span> / {pad(total)}
           </span>{" "}
@@ -94,32 +95,37 @@ export function ProjectCard({ project, index, total, embeddable, playing, live, 
               ))}
             </ul>
           )}
-          {linkProps && (
-            // Phone: a real 44 px button (the address-bar button is desktop only)
-            <a
-              {...linkProps}
-              className="relative z-20 mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-cream px-5 text-sm font-semibold text-ink transition-colors hover:bg-accent md:hidden"
-            >
-              {concept ? t.tryDemo : t.viewSite} <span aria-hidden="true">↗</span>
-              <span className="sr-only"> — {title}</span>
-            </a>
-          )}
-          {project.extraLink && (
-            <a
-              href={project.extraLink.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="relative z-20 mt-4 ml-3 inline-flex min-h-11 items-center gap-2 rounded-full border border-cream/30 px-5 text-sm font-semibold text-cream transition-colors hover:border-accent hover:text-accent md:mt-6 md:ml-0"
-            >
-              {project.extraLink.label} <span aria-hidden="true">↗</span>
-              <span className="sr-only"> — {title}</span>
-            </a>
+          {(linkProps || project.extraLink) && (
+            // Wraps on narrow phones instead of pushing the second button out of the card
+            <div className={`mt-4 flex flex-wrap gap-3 md:mt-6 ${project.extraLink ? "" : "md:hidden"}`}>
+              {linkProps && (
+                // Phone: a real 44 px button (the address-bar button is desktop only)
+                <a
+                  {...linkProps}
+                  className="relative z-20 inline-flex min-h-11 items-center gap-2 rounded-full bg-cream px-5 text-sm font-semibold text-ink transition-colors hover:bg-accent md:hidden"
+                >
+                  {concept ? t.tryDemo : t.viewSite} <span aria-hidden="true">↗</span>
+                  <span className="sr-only"> — {title}</span>
+                </a>
+              )}
+              {project.extraLink && (
+                <a
+                  href={project.extraLink.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="relative z-20 inline-flex min-h-11 items-center gap-2 rounded-full border border-cream/30 px-5 text-sm font-semibold text-cream transition-colors hover:border-accent hover:text-accent"
+                >
+                  {project.extraLink.label} <span aria-hidden="true">↗</span>
+                  <span className="sr-only"> — {title}</span>
+                </a>
+              )}
+            </div>
           )}
         </div>
       </div>
 
-      <div className="relative md:min-h-0 md:flex-1 lg:order-2 lg:h-full">
-        <ProjectPreview project={project} address={addressOf(link, project.internal ? t.privateTool : t.comingSoon)} action={!!link} playing={playing} live={live} frameRef={frameRef} />
+      <div className="relative max-md:-order-1 md:min-h-0 md:flex-1 lg:order-2 lg:h-full">
+        <ProjectPreview project={project} address={addressOf(link, project.internal ? t.privateTool : t.comingSoon)} action={!!link} playing={playing} live={live} nearby={nearby} frameRef={frameRef} />
         {linkProps && (
           // Sits in the frame's address bar, above the card-wide link
           // Left of the rotating badge, which sits on the frame's top-right corner
@@ -134,7 +140,7 @@ export function ProjectCard({ project, index, total, embeddable, playing, live, 
           </div>
         )}
         {/* Badge centred on the frame's top-right corner (half outside), above the preview; hidden on phones */}
-        <div className="card-fade pointer-events-none absolute top-0 right-0 z-30 hidden translate-x-1/2 -translate-y-1/2 md:block">
+        <div className="pointer-events-none absolute top-0 right-0 z-30 hidden translate-x-1/2 -translate-y-1/2 md:block">
           <div className="scale-75">
             <RotatingBadge label={badge} locked={project.internal} />
           </div>

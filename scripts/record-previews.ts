@@ -14,23 +14,34 @@
  *      <variant>.mp4 (H.264) and <variant>.webm (VP9), each ≤ 2 MB, + <variant>.webp (poster = first frame).
  * Output: public/previews/<slug>/
  *
+ * Demos hosted by this portfolio (url starting with "/") are recorded from a running copy of it:
+ * PREVIEW_BASE=<origin> (default http://localhost:3100). Use a production server (`npm run build`
+ * then `npx next start -p 3100`): the dev server adds Next's floating indicator to every page.
+ * Sites whose home fits on one screen (the digital menus) play a `journey` instead of the scroll:
+ * home → menu → a few taps → back home, so the loop also starts and ends on the same frame.
+ *
  * Needs: `npx playwright install chromium` once, and ffmpeg on the PATH (or FFMPEG=<path to ffmpeg>).
  */
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readdirSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { chromium, type Page } from "playwright";
+import { chromium, type Locator, type Page } from "playwright";
 
 type Site = {
   slug: string;
-  url: string | null; // null: not online yet, skipped
+  /** null: not online yet, skipped. "/demos/…": a demo of this portfolio, read from PREVIEW_BASE. */
+  url: string | null;
   /** Main call-to-action, hovered on desktop. */
   cta?: string;
   /** Mobile menu buttons. */
   menuOpen?: string;
   menuClose?: string;
+  /** Replaces the scroll scenario (≈ 12.5 s, must end on the first frame). */
+  journey?: (page: Page, mobile: boolean) => Promise<void>;
 };
+
+const BASE = process.env.PREVIEW_BASE || "http://localhost:3100";
 
 const SITES: Site[] = [
   {
@@ -47,6 +58,59 @@ const SITES: Site[] = [
     cta: 'a[href="#rdv"]:has-text("Prendre rendez-vous") >> nth=1', // hero button (nth=0 is in the header)
     menuOpen: 'button[aria-label="Ouvrir le menu"]',
     menuClose: 'button[aria-label="Fermer le menu"]',
+  },
+  {
+    slug: "car-rental",
+    url: "/demos/straitdrive?lang=fr",
+    cta: 'button:has-text("Voir les voitures disponibles")',
+  },
+  {
+    slug: "real-estate",
+    url: "/demos/les-voiles?lang=fr",
+    cta: 'a[href="#contact"]:has-text("Prendre rendez-vous")',
+  },
+  {
+    slug: "fashion",
+    url: "/demos/brume",
+    cta: 'a[href^="/demos/brume/produit/"]',
+  },
+  {
+    slug: "digital-menu",
+    url: "/demos/maison-ambre?lang=fr",
+    // Welcome → "Voir la carte" → the turning tray: next dish twice, another category → back home
+    journey: async (page, mobile) => {
+      await wait(page, 600);
+      await press(page, page.locator('a[href="/demos/maison-ambre/carte"]').first(), mobile);
+      await wait(page, 1500);
+      await press(page, page.locator('button[aria-label="Plat suivant"]').first(), mobile);
+      await wait(page, 1300);
+      await press(page, page.locator('button[aria-label="Plat suivant"]').first(), mobile);
+      await wait(page, 1300);
+      await press(page, page.locator('[role="group"] button:has-text("Tajines")').first(), mobile);
+      await wait(page, 1800);
+      await press(page, page.locator('a[aria-label="Accueil Maison Ambre"]').first(), mobile);
+      await page.mouse.move(VARIANTS.desktop.viewport.width / 2, 10);
+      await wait(page, 1800); // welcome fades back in: first frame again
+    },
+  },
+  {
+    slug: "cafe-noisette",
+    url: "/demos/cafe-noisette?lang=fr",
+    // Welcome → "Voir la carte" → scroll the drinks, another category → back home
+    journey: async (page, mobile) => {
+      await wait(page, 600);
+      await press(page, page.locator('a[href="/demos/cafe-noisette/carte"]').first(), mobile);
+      await wait(page, 1100);
+      const max = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+      await scrollTo(page, Math.min(max, 700), 2200);
+      await wait(page, 400);
+      await scrollTo(page, 0, 1400);
+      await press(page, page.locator('[role="tab"]:has-text("Glacés et jus")').first(), mobile);
+      await wait(page, 1700);
+      await press(page, page.locator('a[aria-label="Accueil Café Noisette"]').first(), mobile);
+      await page.mouse.move(VARIANTS.desktop.viewport.width / 2, 10);
+      await wait(page, 1800);
+    },
   },
 ];
 
@@ -85,8 +149,19 @@ async function scrollTo(page: Page, y: number, ms: number) {
   );
 }
 
+/** Desktop: the pointer glides to the element, rests (hover state), clicks. Phone: a tap. */
+async function press(page: Page, target: Locator, mobile: boolean) {
+  if (mobile) return target.tap();
+  const box = (await target.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 10 });
+  await wait(page, 500);
+  await page.mouse.down();
+  await page.mouse.up();
+}
+
 /** The scenario, ≈ 12.5 s: DURATION seconds are kept, starting 0.3 s in. Few still moments. */
 async function scenario(page: Page, site: Site, mobile: boolean) {
+  if (site.journey) return site.journey(page, mobile);
   const vh = mobile ? VARIANTS.mobile.viewport.height : VARIANTS.desktop.viewport.height;
   const max = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
   const depth = Math.min(max, vh * 2.6);
@@ -153,7 +228,7 @@ async function record(site: Site & { url: string }) {
     const context = await browser.newContext({ ...opts, recordVideo: { dir: tmp, size: opts.viewport } });
     const created = Date.now(); // the video starts (about) now
     const page = await context.newPage();
-    await page.goto(site.url, { waitUntil: "networkidle" });
+    await page.goto(new URL(site.url, BASE).href, { waitUntil: "networkidle" });
     await wait(page, 2500); // let entrance animations finish
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.mouse.move(opts.viewport.width / 2, 10);

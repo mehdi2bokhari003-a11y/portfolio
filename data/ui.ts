@@ -74,6 +74,13 @@ const en = {
     },
     /** Announced to screen readers after a filter is chosen. */
     count: (n: number) => (n === 1 ? "1 project shown" : `${n} projects shown`),
+    /** Carousel: one project at a time. */
+    carousel: "Projects",
+    slide: "project",
+    prev: "Previous project",
+    next: "Next project",
+    goTo: (i: number, title: string) => `Show project ${i}: ${title}`,
+    current: (i: number, n: number, title: string) => `Project ${i} of ${n}: ${title}`,
     /** Pill on each card: real client work vs fictitious demo. */
     kind: { client: "Client", demo: "Demo" },
   },
@@ -192,6 +199,12 @@ const fr: typeof en = {
       gestion: "Gestion",
     },
     count: (n: number) => (n === 1 ? "1 projet affiché" : `${n} projets affichés`),
+    carousel: "Projets",
+    slide: "projet",
+    prev: "Projet précédent",
+    next: "Projet suivant",
+    goTo: (i: number, title: string) => `Afficher le projet ${i} : ${title}`,
+    current: (i: number, n: number, title: string) => `Projet ${i} sur ${n} : ${title}`,
     kind: { client: "Client", demo: "Démo" },
   },
   caseStudy: {

@@ -11,14 +11,15 @@
  * preview:  dynamic visual in the card's browser frame:
  *           - { kind: "video", desktop, mobile? }: files recorded by `npm run record-previews`
  *             into public/previews/<slug>/ (mobile is used under 768 px)
- *           - { kind: "live", url }: the real site in a scaled-down iframe (demo URL with ?attract=1)
+ *           - { kind: "live", url }: the real site in a scaled-down iframe (demo URL with ?attract=1).
+ *             No project uses it any more: every card has a recorded video, demos included.
  * image:    static fallback when there is no preview: file in public/projects/ + alt text, or TODO.
  * caseStudy: shown under the name, in three tabs: need, what I built, result. Facts only: no figure
  *           or quote that the client has not confirmed. Concept projects say they are fictional.
  * Values written { en, fr } exist in both languages; getProjects(lang) returns one language.
  */
 import { type L, type Lang, type Localized, localize } from "@/lib/lang";
-import { TODO, type Todo } from "@/lib/todo";
+import type { Todo } from "@/lib/todo";
 
 /** Filter order. A category with no project gets no button. */
 export const categories = ["restauration", "sante", "sport", "commerce", "immobilier", "gestion"] as const;
@@ -228,11 +229,8 @@ const source: ProjectSource[] = [
     },
     // A route of this portfolio: app/(demos)/demos/straitdrive
     liveUrl: "/demos/straitdrive",
-    preview: {
-      kind: "live",
-      url: { en: "/demos/straitdrive?attract=1&lang=en", fr: "/demos/straitdrive?attract=1&lang=fr" },
-      poster: "/projects/straitdrive.webp",
-    },
+    // Recorded from this portfolio's demo (in French) by `npm run record-previews -- car-rental`
+    preview: { kind: "video", desktop: recorded("car-rental", "desktop"), mobile: recorded("car-rental", "mobile") },
   },
   {
     slug: "real-estate",
@@ -277,11 +275,8 @@ const source: ProjectSource[] = [
     },
     // Built by the les-voiles project (npm run export:portfolio) into public/demos/les-voiles/
     liveUrl: "/demos/les-voiles",
-    preview: {
-      kind: "live",
-      url: { en: "/demos/les-voiles?attract=1&lang=en", fr: "/demos/les-voiles?attract=1&lang=fr" },
-      poster: "/projects/les-voiles.webp",
-    },
+    // Recorded from this portfolio's demo (in French) by `npm run record-previews -- real-estate`
+    preview: { kind: "video", desktop: recorded("real-estate", "desktop"), mobile: recorded("real-estate", "mobile") },
   },
   {
     slug: "fashion",
@@ -328,7 +323,8 @@ const source: ProjectSource[] = [
     // Routes of this portfolio: app/(demos)/demos/brume and app/(demos)/demos/brume-admin
     liveUrl: "/demos/brume",
     extraLink: { label: { en: "Open the admin", fr: "Ouvrir l'admin" }, href: "/demos/brume-admin" },
-    preview: { kind: "live", url: "/demos/brume?attract=1", poster: "/projects/brume.webp" },
+    // Recorded from this portfolio's demo (in French) by `npm run record-previews -- fashion`
+    preview: { kind: "video", desktop: recorded("fashion", "desktop"), mobile: recorded("fashion", "mobile") },
   },
   {
     slug: "digital-menu",
@@ -336,7 +332,7 @@ const source: ProjectSource[] = [
     category: "restauration",
     // Fictitious restaurant (name chosen for the demo). Dish photos: Pexels (free licence).
     title: "Maison Ambre",
-    categoryLabel: { en: "Restaurant · Digital menu", fr: "Restaurant · Menu digital" },
+    categoryLabel: { en: "Restaurant digital menu · Concept project", fr: "Menu digital de restaurant · Projet concept" },
     caseStudy: {
       need: {
         en: "A fictional grill restaurant in Tangier. The goal: replace the paper menu with a menu the guest opens by scanning the QR code on the table, with photos and prices that are always up to date.",
@@ -362,12 +358,20 @@ const source: ProjectSource[] = [
       },
     },
     tags: ["Next.js", "TypeScript", "TailwindCSS", "i18n / RTL"],
-    // TODO: screenshot of the demo home (1600×1000) into public/projects/maison-ambre.webp, then use it here and as the poster
-    image: TODO,
+    image: {
+      src: "/previews/digital-menu/desktop.webp",
+      alt: {
+        en: "Maison Ambre website: the welcome screen opened by the table's QR code, with a photo of the grill",
+        fr: "Site Maison Ambre : l'écran d'accueil ouvert par le QR code de la table, avec une photo de la braise",
+      },
+      width: 1440,
+      height: 900,
+    },
     // Routes of this portfolio: app/(demos)/demos/maison-ambre (manager: /demos/maison-ambre/gerant)
     liveUrl: "/demos/maison-ambre",
     extraLink: { label: { en: "Open the manager area", fr: "Ouvrir l'espace gérant" }, href: "/demos/maison-ambre/gerant" },
-    preview: { kind: "live", url: { en: "/demos/maison-ambre?attract=1&lang=en", fr: "/demos/maison-ambre?attract=1&lang=fr" } },
+    // Recorded from this portfolio's demo (in French) by `npm run record-previews -- digital-menu`
+    preview: { kind: "video", desktop: recorded("digital-menu", "desktop"), mobile: recorded("digital-menu", "mobile") },
   },
   {
     slug: "cafe-noisette",
@@ -375,7 +379,7 @@ const source: ProjectSource[] = [
     category: "restauration",
     // Fictitious coffee shop (name chosen for the demo). Drink photos: Pexels (free licence).
     title: "Café Noisette",
-    categoryLabel: { en: "Café · Digital menu", fr: "Café · Menu digital" },
+    categoryLabel: { en: "Café digital menu · Concept project", fr: "Menu digital de café · Projet concept" },
     caseStudy: {
       need: {
         en: "A fictional coffee shop in Tangier. The goal: replace the paper menu with a menu the guest opens by scanning the QR code on the table, to see every drink, its price and what is in it. No ordering: the menu is for reading.",
@@ -401,12 +405,20 @@ const source: ProjectSource[] = [
       },
     },
     tags: ["Next.js", "TypeScript", "TailwindCSS", "i18n / RTL"],
-    // TODO: screenshot of the demo home (1600×1000) into public/projects/cafe-noisette.webp, then use it here and as the poster
-    image: TODO,
+    image: {
+      src: "/previews/cafe-noisette/desktop.webp",
+      alt: {
+        en: "Café Noisette website: the welcome screen opened by the table's QR code, with a cappuccino and the morning set",
+        fr: "Site Café Noisette : l'écran d'accueil ouvert par le QR code de la table, avec un cappuccino et la formule du matin",
+      },
+      width: 1440,
+      height: 900,
+    },
     // Routes of this portfolio: app/(demos)/demos/cafe-noisette (manager: /demos/cafe-noisette/gerant)
     liveUrl: "/demos/cafe-noisette",
     extraLink: { label: { en: "Open the manager area", fr: "Ouvrir l'espace gérant" }, href: "/demos/cafe-noisette/gerant" },
-    preview: { kind: "live", url: { en: "/demos/cafe-noisette?attract=1&lang=en", fr: "/demos/cafe-noisette?attract=1&lang=fr" } },
+    // Recorded from this portfolio's demo (in French) by `npm run record-previews -- cafe-noisette`
+    preview: { kind: "video", desktop: recorded("cafe-noisette", "desktop"), mobile: recorded("cafe-noisette", "mobile") },
   },
 ];
 

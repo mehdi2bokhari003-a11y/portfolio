@@ -31,7 +31,7 @@ export function ModeSwitch({ className = "" }: { className?: string }) {
           type="button"
           aria-pressed={mode === o}
           onClick={() => pick(o)}
-          className={`min-h-9 rounded-full px-3.5 uppercase transition-colors ${mode === o ? "bg-cream text-ink" : "text-cream hover:bg-cream/10"}`}
+          className={`min-h-11 rounded-full px-3.5 uppercase md:min-h-9 transition-colors ${mode === o ? "bg-cream text-ink" : "text-cream hover:bg-cream/10"}`}
         >
           {t[o]}
         </button>

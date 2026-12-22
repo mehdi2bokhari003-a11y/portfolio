@@ -1,21 +1,24 @@
 "use client";
 /**
- * MY WORK — stacked sticky cards (desktop/tablet ≥ 768 px).
+ * MY WORK — a carousel: one project at a time, so the section is as tall as a single card.
  *
- * Each card wrapper is `position: sticky; top: 0; height: 100svh`.
- * While card N+1 slides up over card N, card N shrinks (scale 1 → SCALE)
- * and fades (opacity 1 → DIM), tied to the scroll (scrub).
- * Under 768 px: no sticky, cards simply fade in and rise a little.
+ * - Previous / next arrows (loop at both ends), one dot per project, ← / → keys anywhere in
+ *   the carousel (except inside a card's case-study tabs, which use them for their own tabs).
+ * - Phone: swipe sideways (touch / pen). `touch-action: pan-y` keeps vertical scrolling native;
+ *   the card follows the finger, and a short or quick swipe goes to the next one. A swipe never
+ *   opens the site (the click that ends it is swallowed).
+ * - Every card stays in the page (text for search engines), side by side on one track that
+ *   slides with a CSS transform. The cards out of view are `inert`: no focus, hidden from
+ *   screen readers. All slides share the height of the tallest one: no jump below the section.
+ * - Reduced motion: the card changes without sliding.
  *
- * Previews: this section decides which card is really visible (video plays) and which
- * card holds the single live iframe. An IntersectionObserver cannot do it here: a sticky
- * card covered by the next one still "intersects" the viewport. So each card's visible
- * band is computed from the cards' positions in the flow, once per frame while scrolling.
+ * Previews: only the card on screen plays its video, and only while the section itself is
+ * visible (IntersectionObserver) and the interactive window is closed. Videos use
+ * preload="none": nothing is downloaded for the cards out of view.
  *
  * Filters: one button per category that has at least one project (data/projects.ts),
- * "All" by default. Filtering happens in place (no reload); the card animations are rebuilt
- * for the new list and every scroll position on the page is recomputed.
- * Phone: the buttons sit on one line that scrolls sideways.
+ * "All" by default. A filter limits the carousel to that category and starts it on its first
+ * card; the counter (01 / 08) on each card follows. Phone: the buttons sit on one line that scrolls sideways.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { addressOf, ProjectCard, projectLink, projectTitle } from "@/components/ui/ProjectCard";
@@ -23,148 +26,135 @@ import { ProjectDialog } from "@/components/ui/ProjectDialog";
 import { useLang } from "@/components/providers/LangProvider";
 import { type Category, categories, getProjects } from "@/data/projects";
 import { ui } from "@/data/ui";
-import { gsap, MQ, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 
-const SCALE = 0.9;
-const DIM = 0.4;
-/** Each sticky card stops a bit lower than the previous one: only its edge shows, never its text. */
-const STEP = 12;
+/** Space between two cards on the track (px). */
+const GAP = 24;
+/** A swipe longer than this share of the width, or faster than VELOCITY, changes card. */
+const DISTANCE = 0.18;
+const VELOCITY = 0.45; // px per ms
 
-type View = { visible: boolean[]; live: number | null };
+const pad = (n: number) => String(n).padStart(2, "0");
 
 export function Work({ embeddable }: { embeddable: Record<string, boolean> }) {
-  const ref = useRef<HTMLElement>(null);
   const lang = useLang();
   const t = ui[lang].work;
+  const reduced = useReducedMotion();
   const all = useMemo(() => getProjects(lang), [lang]);
   const [filter, setFilter] = useState<Category | "all">("all");
   /** Only categories that have a project get a button. */
   const available = useMemo(() => categories.filter((c) => all.some((p) => p.category === c)), [all]);
   const projects = useMemo(() => (filter === "all" ? all : all.filter((p) => p.category === filter)), [all, filter]);
-  const list = useRef<HTMLDivElement>(null);
-  const frames = useRef<(HTMLDivElement | null)[]>([]);
-  const [view, setView] = useState<View>({ visible: [], live: null });
+  const count = projects.length;
+
+  const [index, setIndex] = useState(0);
+  const active = Math.min(index, count - 1);
+  /** Horizontal offset (px) while a finger drags the track, null otherwise. */
+  const [drag, setDrag] = useState<number | null>(null);
+  const [inView, setInView] = useState(false);
   const [open, setOpen] = useState<number | null>(null);
+  /** Text read by screen readers after a change made by the visitor (not on load). */
+  const [announce, setAnnounce] = useState("");
 
-  useGSAP(
-    () => {
-      const wraps = gsap.utils.toArray<HTMLElement>(".card-wrap", ref.current);
-      const cards = gsap.utils.toArray<HTMLElement>(".project-card", ref.current);
-      const mm = gsap.matchMedia();
+  const viewport = useRef<HTMLDivElement>(null);
+  const slides = useRef<(HTMLDivElement | null)[]>([]);
+  const frames = useRef<(HTMLDivElement | null)[]>([]);
+  const focusAfter = useRef(false);
 
-      mm.add(MQ.desktop, () => {
-        cards.forEach((card, i) => {
-          const next = wraps[i + 1];
-          if (!next) return; // the last card stays as is
-          gsap.to(card, {
-            scale: SCALE,
-            opacity: DIM,
-            ease: "none",
-            transformOrigin: "50% 0%",
-            scrollTrigger: {
-              trigger: next,
-              start: "top bottom", // next card starts entering the screen…
-              end: "top top", // …until it fully covers this one
-              scrub: true,
-            },
-          });
-          // Its header (number + category) and its badge, which sticks out above the card,
-          // disappear: stacked cards never show overlapping text
-          gsap.to(card.querySelectorAll(".card-fade"), {
-            opacity: 0,
-            ease: "none",
-            scrollTrigger: { trigger: next, start: "top bottom", end: "top top", scrub: true },
-          });
-        });
-      });
+  const go = (to: number, { focus = false } = {}) => {
+    if (count < 2) return;
+    const next = (to + count) % count;
+    setIndex(next);
+    setAnnounce(t.current(next + 1, count, projectTitle(projects[next])));
+    focusAfter.current = focus;
+  };
 
-      mm.add(MQ.mobile, () => {
-        cards.forEach((card) => {
-          gsap.from(card, {
-            opacity: 0,
-            y: 40,
-            duration: 0.8,
-            ease: "power3.out",
-            scrollTrigger: { trigger: card, start: "top 85%", once: true },
-          });
-        });
-      });
-    },
-    // Rebuilt when the filter changes the list of cards
-    { scope: ref, dependencies: [projects], revertOnUpdate: true },
-  );
+  const choose = (c: Category | "all") => {
+    setFilter(c);
+    setIndex(0);
+    setAnnounce("");
+  };
 
-  // Fewer / more cards: the page height changed, so every scroll position below is recomputed
-  const firstRender = useRef(true);
+  // Keyboard change: focus would be left in a card that just became inert → move it to the new card
   useEffect(() => {
-    if (firstRender.current) {
-      firstRender.current = false;
-      return;
+    if (!focusAfter.current) return;
+    focusAfter.current = false;
+    slides.current[active]?.focus({ preventScroll: true });
+  }, [active]);
+
+  // Is the section on screen? (decides whether the current card's video plays)
+  useEffect(() => {
+    const el = viewport.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.2 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  // ← / → anywhere in the carousel, except in the case-study tabs (they use these keys)
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if ((e.target as HTMLElement).closest('[role="tablist"], input, textarea, select')) return;
+    e.preventDefault();
+    const onSlide = !!(e.target as HTMLElement).closest("[data-slide]");
+    go(active + (e.key === "ArrowRight" ? 1 : -1), { focus: onSlide });
+  };
+
+  // Swipe (touch and pen only: a mouse keeps clicking and selecting text as usual)
+  const swipe = useRef<{ id: number; x: number; y: number; t: number; axis: "x" | "y" | null } | null>(null);
+  const swallowClick = useRef(false);
+
+  const onPointerDown = (e: React.PointerEvent) => {
+    if (e.pointerType === "mouse" || count < 2) return;
+    swipe.current = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, axis: null };
+  };
+  const onPointerMove = (e: React.PointerEvent) => {
+    const s = swipe.current;
+    if (!s || s.id !== e.pointerId) return;
+    const dx = e.clientX - s.x;
+    const dy = e.clientY - s.y;
+    if (!s.axis) {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      s.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+      if (s.axis === "y") return; // vertical: the page scrolls, the carousel stays
+      viewport.current?.setPointerCapture(e.pointerId);
     }
-    frames.current.length = projects.length;
-    const id = requestAnimationFrame(() => ScrollTrigger.refresh());
-    return () => cancelAnimationFrame(id);
-  }, [projects]);
-
-  // Visible band of each card → which videos play, which card gets the live iframe
+    if (s.axis === "x") setDrag(dx);
+  };
+  const onPointerEnd = (e: React.PointerEvent) => {
+    const s = swipe.current;
+    if (!s || s.id !== e.pointerId) return;
+    swipe.current = null;
+    if (s.axis !== "x") return;
+    const dx = e.clientX - s.x;
+    const width = viewport.current?.offsetWidth ?? 1;
+    const fast = Math.abs(dx) / Math.max(1, e.timeStamp - s.t) > VELOCITY;
+    setDrag(null);
+    if (e.type === "pointerup") swallowClick.current = true;
+    if (Math.abs(dx) > width * DISTANCE || (fast && Math.abs(dx) > 30)) go(active + (dx < 0 ? 1 : -1));
+  };
+  const onClickCapture = (e: React.MouseEvent) => {
+    if (!swallowClick.current) return;
+    swallowClick.current = false;
+    e.preventDefault();
+    e.stopPropagation();
+  };
+  // A tap without a swipe must not leave a swallowed click behind
   useEffect(() => {
-    let raf = 0;
-    const measure = () => {
-      raf = 0;
-      const el = list.current;
-      if (!el) return;
-      const wraps = [...el.children] as HTMLElement[];
-      const vh = window.innerHeight;
-      const stacked = window.matchMedia("(min-width: 768px)").matches;
-      const box = el.getBoundingClientRect();
-      const end = box.bottom - parseFloat(getComputedStyle(el).paddingBottom);
-
-      const spans = wraps.map((wrap, i) => {
-        if (!stacked) {
-          const r = wrap.getBoundingClientRect();
-          return [r.top, r.bottom];
-        }
-        // Sticky: slot k starts at box.top + k·H in the flow, sticks at 0, and is pushed out at the end
-        const h = wrap.offsetHeight;
-        const top = (k: number) => Math.min(Math.max(box.top + k * h, k * STEP), end - h);
-        return [top(i), i < wraps.length - 1 ? Math.min(top(i) + h, top(i + 1)) : top(i) + h]; // covered by the next card
-      });
-      const shown = spans.map(([t, b]) => Math.max(0, Math.min(b, vh) - Math.max(t, 0)));
-      const visible = shown.map((px) => px > Math.min(160, vh * 0.2));
-
-      // One live iframe: the most visible live card, or the closest one less than half a screen away
-      let live: number | null = null;
-      let best = -Infinity;
-      projects.forEach((p, i) => {
-        if (p.preview?.kind !== "live" || !spans[i]) return;
-        const [t, b] = spans[i];
-        const score = shown[i] > 0 ? shown[i] : -(t > vh ? t - vh : -b);
-        if (score > -vh / 2 && score > best) {
-          best = score;
-          live = i;
-        }
-      });
-
-      setView((prev) => (prev.live === live && prev.visible.join() === visible.join() ? prev : { visible, live }));
-    };
-    const schedule = () => {
-      if (!raf) raf = requestAnimationFrame(measure);
-    };
-    schedule();
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
-    };
-  }, [projects]);
+    if (drag === null && swallowClick.current) {
+      const id = setTimeout(() => (swallowClick.current = false), 400);
+      return () => clearTimeout(id);
+    }
+  }, [drag]);
 
   const current = open !== null ? projects[open] : null;
   const currentLink = current ? projectLink(current) : null;
+  const arrow =
+    "grid size-12 shrink-0 place-items-center rounded-full border border-cream/25 text-cream transition-colors hover:border-accent hover:bg-accent hover:text-ink focus-visible:border-accent";
 
   return (
-    <section ref={ref} id="work" aria-labelledby="work-title" className="relative px-5 pt-16 md:px-10 md:pt-40">
+    <section id="work" aria-labelledby="work-title" className="relative px-5 pt-16 pb-20 md:px-10 md:pt-40 md:pb-28">
       <div className="relative mx-auto max-w-[1800px]">
         <span aria-hidden="true" className="text-outline pointer-events-none absolute -top-[4vw] left-0 font-display text-[18vw] leading-none uppercase select-none">
           {t.backdrop}
@@ -182,17 +172,17 @@ export function Work({ embeddable }: { embeddable: Record<string, boolean> }) {
           <div
             role="group"
             aria-label={t.filterLabel}
-            className="-mx-5 flex gap-2 overflow-x-auto px-5 py-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0 [&::-webkit-scrollbar]:hidden"
+            className="-mx-5 flex gap-2 overflow-x-auto overscroll-x-contain px-5 py-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0 [&::-webkit-scrollbar]:hidden"
           >
             {(["all", ...available] as const).map((c) => {
-              const active = filter === c;
+              const selected = filter === c;
               return (
                 <button
                   key={c}
                   type="button"
-                  aria-pressed={active}
-                  onClick={() => setFilter(c)}
-                  className={`min-h-11 shrink-0 rounded-full border px-5 font-mono text-xs tracking-[0.15em] whitespace-nowrap uppercase transition-colors ${active ? "border-accent bg-accent text-ink" : "border-cream/25 text-cream/80 hover:border-cream hover:text-cream"}`}
+                  aria-pressed={selected}
+                  onClick={() => choose(c)}
+                  className={`min-h-11 shrink-0 rounded-full border px-5 font-mono text-xs tracking-[0.15em] whitespace-nowrap uppercase transition-colors ${selected ? "border-accent bg-accent text-ink" : "border-cream/25 text-cream/80 hover:border-cream hover:text-cream"}`}
                 >
                   {c === "all" ? t.all : t.categories[c]}
                 </button>
@@ -200,29 +190,110 @@ export function Work({ embeddable }: { embeddable: Record<string, boolean> }) {
             })}
           </div>
           <p role="status" className="sr-only">
-            {filter === "all" ? "" : t.count(projects.length)}
+            {filter === "all" ? "" : t.count(count)}
           </p>
         </div>
       )}
 
-      <div ref={list} className="mx-auto mt-8 flex max-w-[1800px] flex-col gap-6 pb-24 md:mt-10 md:gap-0 md:pb-[10svh]">
-        {projects.map((project, i) => (
-          <div key={project.slug} className="card-wrap md:sticky md:top-[var(--stick)] md:flex md:h-[100svh] md:items-center" style={{ "--stick": `${i * STEP}px` } as React.CSSProperties}>
-            <ProjectCard
-              project={project}
-              index={i}
-              total={projects.length}
-              embeddable={!!embeddable[project.slug]}
-              // Nothing plays or loads behind the interactive window
-              playing={open === null && !!view.visible[i]}
-              live={open === null && view.live === i}
-              onOpen={() => setOpen(i)}
-              frameRef={(el) => {
-                frames.current[i] = el;
-              }}
-            />
+      <div
+        role="region"
+        aria-roledescription="carousel"
+        aria-label={t.carousel}
+        onKeyDown={onKeyDown}
+        className="mx-auto mt-6 max-w-[1800px] md:mt-8"
+      >
+        <div
+          ref={viewport}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerEnd}
+          onPointerCancel={onPointerEnd}
+          onClickCapture={onClickCapture}
+          className="touch-pan-y overflow-hidden"
+        >
+          <div
+            className="flex items-stretch"
+            style={{
+              gap: GAP,
+              transform: `translate3d(calc(${-active * 100}% - ${active * GAP}px + ${drag ?? 0}px), 0, 0)`,
+              transition: drag !== null || reduced ? "none" : "transform 550ms cubic-bezier(0.22, 1, 0.36, 1)",
+            }}
+          >
+            {projects.map((project, i) => (
+              <div
+                key={project.slug}
+                ref={(el) => {
+                  slides.current[i] = el;
+                }}
+                data-slide=""
+                role="group"
+                aria-roledescription={t.slide}
+                aria-label={`${pad(i + 1)} / ${pad(count)} — ${projectTitle(project)}`}
+                tabIndex={-1}
+                inert={i !== active}
+                className="flex w-full shrink-0 outline-none"
+              >
+                <ProjectCard
+                  project={project}
+                  index={i}
+                  total={count}
+                  embeddable={!!embeddable[project.slug]}
+                  // Nothing plays or loads behind the interactive window, or off screen
+                  playing={open === null && inView && i === active}
+                  live={open === null && inView && i === active}
+                  nearby={Math.abs(i - active) <= 1 || Math.abs(i - active) === count - 1}
+                  onOpen={() => setOpen(i)}
+                  frameRef={(el) => {
+                    frames.current[i] = el;
+                  }}
+                />
+              </div>
+            ))}
           </div>
-        ))}
+        </div>
+
+        {count > 1 && (
+          // Centred, so the floating WhatsApp button (bottom right) never covers an arrow.
+          // Phone: arrows + counter on one row, dots on the full width below (8 × 44 px fit in 360 px).
+          // Tablet / desktop: one row, ← dots →.
+          <div className="mt-4 flex flex-col items-center gap-1 md:mt-6 md:flex-row md:justify-center md:gap-4">
+            <div className="flex items-center gap-8 md:contents">
+              <button type="button" onClick={() => go(active - 1)} aria-label={t.prev} className={arrow}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="size-5">
+                  <path d="M19 12H5M11 6l-6 6 6 6" />
+                </svg>
+              </button>
+              <span aria-hidden="true" className="font-mono text-xs tracking-[0.15em] whitespace-nowrap text-cream/65 md:hidden">
+                <span className="text-accent">{pad(active + 1)}</span> / {pad(count)}
+              </span>
+              <button type="button" onClick={() => go(active + 1)} aria-label={t.next} className={`${arrow} md:order-3`}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="size-5">
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
+              </button>
+            </div>
+            <div className="-mx-5 flex justify-center md:order-2 md:mx-0">
+              {projects.map((project, i) => (
+                <button
+                  key={project.slug}
+                  type="button"
+                  onClick={() => go(i)}
+                  aria-label={t.goTo(i + 1, projectTitle(project))}
+                  aria-current={i === active || undefined}
+                  className="group/dot grid size-11 place-items-center"
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`h-2 rounded-full transition-all duration-300 ${i === active ? "w-6 bg-accent" : "w-2 bg-cream/30 group-hover/dot:bg-cream/70"}`}
+                  />
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        <p aria-live="polite" className="sr-only">
+          {announce}
+        </p>
       </div>
 
       <ProjectDialog

@@ -69,13 +69,13 @@ export function CaseStudy({ project }: { project: Project }) {
             aria-selected={active === i}
             tabIndex={active === i ? 0 : -1}
             onClick={() => setActive(i)}
-            className={`-mb-px min-h-11 cursor-pointer border-b-2 text-left text-sm leading-tight font-semibold transition-colors ${active === i ? "border-accent text-cream" : "border-transparent text-cream/60 hover:text-cream"}`}
+            className={`-mb-px min-h-11 min-w-11 cursor-pointer border-b-2 text-left text-sm leading-tight font-semibold transition-colors ${active === i ? "border-accent text-cream" : "border-transparent text-cream/60 hover:text-cream"}`}
           >
             {p.label}
           </button>
         ))}
       </div>
-      <div className="mt-3 grid text-[15px] leading-snug text-cream/75">
+      <div className="mt-3 grid text-sm leading-snug text-cream/75 md:text-[15px]">
         {panels.map((p, i) => (
           <div
             key={p.label}

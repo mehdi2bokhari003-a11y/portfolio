@@ -35,10 +35,13 @@ type Props = {
   playing: boolean;
   /** This card holds the section's single live iframe. */
   live: boolean;
+  /** On screen or next to it in the carousel: posters load eagerly (no empty frame while sliding). */
+  nearby?: boolean;
   frameRef?: React.Ref<HTMLDivElement>;
 };
 
-export function ProjectPreview({ project, address, action = false, playing, live, frameRef }: Props) {
+export function ProjectPreview({ project, address, action = false, playing, live, nearby = false, frameRef }: Props) {
+  const loading = nearby ? "eager" : "lazy";
   const t = ui[useLang()].work;
   const { preview } = project;
 
@@ -52,7 +55,7 @@ export function ProjectPreview({ project, address, action = false, playing, live
       {/* Grayscale by default, color when the card is hovered (always color on touch screens) */}
       <div className="relative min-h-0 flex-1 grayscale transition-[filter] duration-700 group-hover:grayscale-0 [@media(hover:none)]:grayscale-0">
         {preview?.kind === "video" ? (
-          <VideoPreview preview={preview} playing={playing} />
+          <VideoPreview preview={preview} playing={playing} loading={loading} />
         ) : preview?.kind === "live" ? (
           <LivePreview url={preview.url} poster={preview.poster} live={live} />
         ) : isTodo(project.image) ? (
@@ -62,6 +65,7 @@ export function ProjectPreview({ project, address, action = false, playing, live
             src={project.image.src}
             alt={project.image.alt}
             fill
+            loading={loading}
             sizes="(min-width: 1024px) 62vw, 100vw"
             className="object-cover object-left-top"
           />
@@ -98,9 +102,21 @@ export function Placeholder({ label }: { label: string }) {
   );
 }
 
-function VideoPreview({ preview, playing }: { preview: Extract<NonNullable<Project["preview"]>, { kind: "video" }>; playing: boolean }) {
+function VideoPreview({
+  preview,
+  playing,
+  loading,
+}: {
+  preview: Extract<NonNullable<Project["preview"]>, { kind: "video" }>;
+  playing: boolean;
+  loading: "eager" | "lazy";
+}) {
   const reduced = useReducedMotion();
   const phone = useMediaQuery("(max-width: 767px)");
+  // Eager only once the screen size is known (never in the server HTML), and only for the poster
+  // that is displayed: an eager image is downloaded even when hidden by CSS.
+  const client = useMediaQuery("(min-width: 0px)", false);
+  const eager = (mobile: boolean) => (client && loading === "eager" && phone === mobile ? "eager" : "lazy");
   const source = phone && preview.mobile ? preview.mobile : preview.desktop;
   const video = useRef<HTMLVideoElement>(null);
   const [ready, setReady] = useState<string | null>(null); // which source has a frame on screen
@@ -132,10 +148,11 @@ function VideoPreview({ preview, playing }: { preview: Extract<NonNullable<Proje
         src={preview.desktop.poster}
         alt=""
         fill
+        loading={preview.mobile ? eager(false) : loading}
         sizes="(min-width: 1024px) 62vw, 100vw"
         className={`object-cover object-left-top ${preview.mobile ? "max-md:hidden" : ""}`}
       />
-      {preview.mobile && <Image src={preview.mobile.poster} alt="" fill sizes="100vw" className="object-cover object-left-top md:hidden" />}
+      {preview.mobile && <Image src={preview.mobile.poster} alt="" fill loading={eager(true)} sizes="100vw" className="object-cover object-left-top md:hidden" />}
       {!reduced && (
         <video
           key={source.mp4} // new element when switching desktop ↔ mobile

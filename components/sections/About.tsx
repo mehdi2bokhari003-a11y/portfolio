@@ -30,13 +30,16 @@ export function About() {
   ];
 
   useGSAP(
-    (_, contextSafe) => {
+    () => {
       // Two paragraphs (client view / recruiter view): only the displayed one is animated.
       // A hidden one (display: none) would count as already reached and fire at once.
       const texts = [...(ref.current?.querySelectorAll<HTMLElement>(".about-text") ?? [])].filter((p) => p.getClientRects().length > 0);
       if (!texts.length) return;
       const mm = gsap.matchMedia();
-      mm.add(MQ.motionOk, () => {
+      // contextSafe of the matchMedia context (not of useGSAP's): the tween created later belongs to
+      // it, so a change of the motion preference reverts it cleanly (the outer one made GSAP
+      // recurse forever: "Maximum call stack size exceeded")
+      mm.add(MQ.motionOk, (_, contextSafe) => {
         texts.forEach((text) => {
           const words = text.querySelectorAll(".split-word");
           if (!words.length) return;
@@ -46,14 +49,17 @@ export function About() {
             trigger: text,
             start: "top bottom",
             once: true,
-            // contextSafe: the tween created later is still cleaned up when the component unmounts
+            // delayedCall(0): not created inside ScrollTrigger's own update (a fast jump past the
+            // section, e.g. the "Work" link, made it refresh mid-update: "reading 'end'" error)
             onEnter: contextSafe!(() => {
-              gsap.fromTo(
-                words,
-                { opacity: 0.15 },
-                { opacity: 1, ease: "none", stagger: 0.05, scrollTrigger: { trigger: text, start: START, end: END, scrub: true } },
-              );
-            }),
+              gsap.delayedCall(0, () => {
+                gsap.fromTo(
+                  words,
+                  { opacity: 0.15 },
+                  { opacity: 1, ease: "none", stagger: 0.05, scrollTrigger: { trigger: text, start: START, end: END, scrub: true } },
+                );
+              });
+            }) as () => void,
           });
         });
       });
