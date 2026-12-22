@@ -69,7 +69,7 @@ export function ProjectCard({ project, index, total, embeddable, playing, live, 
         <div className="card-head card-fade flex items-start justify-between gap-4 font-mono text-xs tracking-[0.15em] text-cream/65 uppercase">
           <span className="shrink-0 whitespace-nowrap">
             <span className="text-accent">{pad(index + 1)}</span> / {pad(total)}
-          </span>
+          </span>{" "}
           <span className="text-end">{project.category}</span>
         </div>
 

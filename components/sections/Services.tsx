@@ -139,7 +139,7 @@ export function Services() {
                   <h3 className="font-display text-3xl uppercase md:text-4xl">{o.name}</h3>
                   <p className={`mt-2 text-[15px] md:mt-3 md:text-base ${o.featured ? "text-cream/75" : "text-ink/70"}`}>{o.description}</p>
                   <p className="mt-4 md:mt-8">
-                    <span className={`block font-mono text-xs tracking-[0.15em] uppercase ${o.featured ? "text-cream/65" : "text-ink/65"}`}>{o.priceLabel}</span>
+                    <span className={`block font-mono text-xs tracking-[0.15em] uppercase ${o.featured ? "text-cream/65" : "text-ink/65"}`}>{o.priceLabel}</span>{" "}
                     <span className="font-display text-4xl uppercase md:text-5xl">{o.price}</span>
                   </p>
                   {col !== null && (

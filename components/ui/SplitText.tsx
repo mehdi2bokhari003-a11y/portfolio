@@ -35,6 +35,8 @@ export function SplitText({ text, mode, className = "", inlineLines = false, acc
               <span style={{ "--i": i } as React.CSSProperties} className={accentLines.includes(i) ? "text-accent" : undefined}>
                 {line}
               </span>
+              {/* Trailing space: not drawn (end of the line), but keeps "to production" apart in the page text */}
+              {" "}
             </span>
           ))}
         </span>

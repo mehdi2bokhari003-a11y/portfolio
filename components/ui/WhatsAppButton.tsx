@@ -50,13 +50,16 @@ export function WhatsAppButton() {
       href={whatsappLink(t.whatsappHello)}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={`${t.chatWhatsapp} ${t.newTab}`}
       aria-hidden={hidden || undefined}
       tabIndex={hidden ? -1 : undefined}
       // Bottom / right respect the phone's safe areas (home indicator, rounded corners)
       className={`fixed right-[calc(1rem+env(safe-area-inset-right))] bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 grid size-14 place-items-center rounded-full bg-[#25D366] text-ink shadow-[0_10px_30px_rgba(0,0,0,.35)] transition-[opacity,transform] duration-300 hover:scale-105 md:right-[calc(1.5rem+env(safe-area-inset-right))] md:bottom-[calc(1.5rem+env(safe-area-inset-bottom))] ${hidden ? "pointer-events-none translate-y-3 opacity-0" : "opacity-100"}`}
     >
       <WhatsAppIcon className="size-7" />
+      {/* Real (hidden) text instead of aria-label: tools that read the page text show this, not the wa.me address */}
+      <span className="sr-only">
+        {t.chatWhatsapp} {t.newTab}
+      </span>
     </a>
   );
 }

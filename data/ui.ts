@@ -28,7 +28,7 @@ const en = {
   about: {
     kicker: "About",
     title: ["About ", "me"],
-    text: `I'm ${site.name}, a computer engineer, and ${site.brand} is where I build websites and web apps for businesses. A physiotherapy clinic, a combat sports club and an insurance agency already use them every day. Every project starts with a conversation about your needs and a free mockup, so you see your site before any work begins.`,
+    text: "At Novaline Studio, we build websites made for everyday use: booking appointments, managing clients, selling online. We handle everything, from design to launch and ongoing support.",
     worksIn: "Where I work",
     basedIn: "Based in",
     degree: "Degree",
@@ -133,7 +133,7 @@ const fr: typeof en = {
   about: {
     kicker: "À propos",
     title: ["Qui je ", "suis"],
-    text: `Je suis ${site.name}, ingénieur en informatique, et ${site.brand} est l'endroit où je crée des sites et des applications web pour les entreprises. Un cabinet de kinésithérapie, un club de sports de combat et une agence d'assurance les utilisent déjà tous les jours. Chaque projet commence par une discussion sur vos besoins et une maquette gratuite : vous voyez votre site avant que le travail commence.`,
+    text: "Chez Novaline Studio, nous créons des sites pensés pour servir au quotidien : prendre des rendez-vous, gérer des clients, vendre en ligne. Nous nous occupons de tout, de la conception à la mise en ligne, puis du suivi.",
     worksIn: "Je travaille",
     basedIn: "Basé à",
     degree: "Diplôme",
