@@ -1,7 +1,10 @@
 /**
  * Selected projects (MY WORK section), in display order.
  *
- * type:     "client" (real client work) or "concept" (self-initiated, fictitious business).
+ * kind:     "client" (real client work) or "demo" (self-initiated, fictitious business).
+ *           Shown as a small "Client" / "Demo" pill on the card.
+ * category: business sector, used by the filter buttons above the cards (see `categories`).
+ * categoryLabel: the text shown on the card ("Combat sports club · Website + admin").
  * liveUrl:  site opened on click (interactive window, or new tab), TODO, or null if not online.
  *           Badge: "VIEW PROJECT" (client) / "LIVE DEMO" (concept), "COMING SOON" without a URL.
  * internal: the client's internal tool: never a link, badge "PRIVATE TOOL". Show invented data only (say so in `note`).
@@ -17,6 +20,11 @@
 import { type L, type Lang, type Localized, localize } from "@/lib/lang";
 import type { Todo } from "@/lib/todo";
 
+/** Filter order. A category with no project gets no button ("restauration": digital menus to come). */
+export const categories = ["restauration", "sante", "sport", "commerce", "immobilier", "gestion"] as const;
+export type Category = (typeof categories)[number];
+export type ProjectKind = "client" | "demo";
+
 export type VideoSource = { mp4: string; webm: string; poster: string };
 
 type PreviewSource =
@@ -25,10 +33,11 @@ type PreviewSource =
 
 type ProjectSource = {
   slug: string;
-  type: "client" | "concept";
-  /** TODO → the card shows the first part of `category` instead. */
+  kind: ProjectKind;
+  /** TODO → the card shows the first part of `categoryLabel` instead. */
   title: string | L;
-  category: L;
+  category: Category;
+  categoryLabel: L;
   caseStudy: { need: L; built: L<string[]>; result: L };
   tags: string[];
   liveUrl: string | null;
@@ -54,9 +63,10 @@ const recorded = (slug: string, variant: "desktop" | "mobile"): VideoSource => (
 const source: ProjectSource[] = [
   {
     slug: "unite-fighters-tangier",
-    type: "client",
+    kind: "client",
+    category: "sport",
     title: "Northern Fighters Tangier",
-    category: { en: "Combat sports club · Website + admin", fr: "Club de sports de combat · Site + admin" },
+    categoryLabel: { en: "Combat sports club · Website + admin", fr: "Club de sports de combat · Site + admin" },
     caseStudy: {
       need: {
         en: "A combat sports club with two gyms needed one place to present its disciplines, receive registrations and sell its gear, and to keep all of it up to date without a developer.",
@@ -94,9 +104,10 @@ const source: ProjectSource[] = [
   },
   {
     slug: "kinedoc",
-    type: "client",
+    kind: "client",
+    category: "sante",
     title: "KINEDOC",
-    category: { en: "Physiotherapy clinic · Full-stack app", fr: "Cabinet de kinésithérapie · Application full-stack" },
+    categoryLabel: { en: "Physiotherapy clinic · Full-stack app", fr: "Cabinet de kinésithérapie · Application full-stack" },
     caseStudy: {
       need: {
         en: "A physiotherapy clinic needed a website that helps patients find the right treatment and ask for an appointment, and a single tool to run the clinic day to day.",
@@ -135,11 +146,12 @@ const source: ProjectSource[] = [
   },
   {
     slug: "insurance-agency",
-    type: "client",
+    kind: "client",
+    category: "gestion",
     // Screens recorded on a separate copy filled with invented data:
     // never replace them with captures of the real application, even blurred.
     title: { en: "Wafa Assurance agency", fr: "Agence Wafa Assurance" },
-    category: { en: "Internal management tool · Web app", fr: "Outil de gestion interne · Application web" },
+    categoryLabel: { en: "Internal management tool · Web app", fr: "Outil de gestion interne · Application web" },
     caseStudy: {
       need: {
         en: "A car insurance agency kept its clients and contracts in Excel files. It needed one tool to find a file quickly, never miss a renewal and know what has been paid.",
@@ -178,10 +190,11 @@ const source: ProjectSource[] = [
   },
   {
     slug: "car-rental",
-    type: "concept",
+    kind: "demo",
+    category: "commerce",
     // Fictitious agency (no real "StraitDrive" / "Strait Drive" rental agency found in Tangier)
     title: "StraitDrive",
-    category: { en: "Car rental platform · Concept project", fr: "Location de voitures · Projet concept" },
+    categoryLabel: { en: "Car rental platform · Concept project", fr: "Location de voitures · Projet concept" },
     caseStudy: {
       need: {
         en: "A fictional car rental agency. The goal: a customer sees the car properly, knows the price and books in a few taps, without calling to ask “how much?”.",
@@ -223,10 +236,11 @@ const source: ProjectSource[] = [
   },
   {
     slug: "real-estate",
-    type: "concept",
+    kind: "demo",
+    category: "immobilier",
     // Fictitious residence (no real residence or agency named "Les Voiles" found in Tangier)
     title: "Les Voiles",
-    category: { en: "Real estate website · Concept project", fr: "Site immobilier · Projet concept" },
+    categoryLabel: { en: "Real estate website · Concept project", fr: "Site immobilier · Projet concept" },
     caseStudy: {
       need: {
         en: "A fictional seafront residence. The goal: replace the PDF brochure with a site where buyers find their apartment by themselves and see at once whether it is still available.",
@@ -271,11 +285,12 @@ const source: ProjectSource[] = [
   },
   {
     slug: "fashion",
-    type: "concept",
+    kind: "demo",
+    category: "commerce",
     // Fictional multi-brand shop (no "BRUME" streetwear shop found in Tangier). Garment photos:
     // a real Tangier shop's pieces, used with its permission (its name and accounts are not shown).
     title: "BRUME",
-    category: { en: "Fashion e-commerce · Concept project", fr: "Boutique de mode en ligne · Projet concept" },
+    categoryLabel: { en: "Fashion e-commerce · Concept project", fr: "Boutique de mode en ligne · Projet concept" },
     caseStudy: {
       need: {
         en: "A fictional streetwear shop that sells through messages. The goal: a real online shop for its customers, and an admin the owner can run from a phone.",

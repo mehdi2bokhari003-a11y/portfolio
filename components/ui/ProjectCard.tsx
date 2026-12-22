@@ -7,7 +7,8 @@
  * - otherwise in a new tab (also with Ctrl/⌘/middle click: these are real links).
  * Badge: "VIEW PROJECT" (client) / "LIVE DEMO" (concept), "COMING SOON" without a URL,
  * "PRIVATE TOOL" for a client's internal application (never linked).
- * Concept projects say so in their category ("… · Concept project").
+ * Concept projects say so in their category ("… · Concept project"), and every card has a
+ * "Client" / "Demo" pill next to it (project.kind).
  */
 import { useLang } from "@/components/providers/LangProvider";
 import type { Project } from "@/data/projects";
@@ -32,7 +33,7 @@ type Props = {
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /** Name not chosen yet (TODO): first part of the category, e.g. "Car rental platform". */
-export const projectTitle = (p: Project) => (isTodo(p.title) ? p.category.split(" · ")[0] : p.title);
+export const projectTitle = (p: Project) => (isTodo(p.title) ? p.categoryLabel.split(" · ")[0] : p.title);
 /** The site opened on click, or null. */
 export const projectLink = (p: Project) => (typeof p.liveUrl === "string" && !isTodo(p.liveUrl) ? p.liveUrl : null);
 /** Address bar text: "unitefighterstangier.com", or the path of a demo hosted by the portfolio itself. */
@@ -41,7 +42,7 @@ export const addressOf = (url: string | null, soon: string) => (!url ? soon : ur
 export function ProjectCard({ project, index, total, embeddable, playing, live, onOpen, frameRef }: Props) {
   const t = ui[useLang()].work;
   const title = projectTitle(project);
-  const concept = project.type === "concept";
+  const concept = project.kind === "demo";
   const link = projectLink(project);
   const badge = project.internal ? t.badgePrivate : !link ? t.badgeSoon : concept ? t.badgeDemo : t.badgeClient;
 
@@ -70,7 +71,15 @@ export function ProjectCard({ project, index, total, embeddable, playing, live, 
           <span className="shrink-0 whitespace-nowrap">
             <span className="text-accent">{pad(index + 1)}</span> / {pad(total)}
           </span>{" "}
-          <span className="text-end">{project.category}</span>
+          <span className="text-end">
+            {/* Real client (solid) or fictitious demo (outlined): different colour and text */}
+            <span
+              className={`me-2 inline-block rounded-full border px-2 py-0.5 align-[0.1em] text-xs leading-none tracking-[0.12em] ${concept ? "border-dashed border-cream/45 text-cream/80" : "border-cream bg-cream font-bold text-ink"}`}
+            >
+              {t.kind[project.kind]}
+            </span>{" "}
+            {project.categoryLabel}
+          </span>
         </div>
 
         <div>

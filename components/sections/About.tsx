@@ -10,6 +10,7 @@ import { useLang } from "@/components/providers/LangProvider";
 import { site } from "@/data/site";
 import { ui } from "@/data/ui";
 import { gsap, MQ, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { useMode } from "@/lib/mode";
 
 const START = "top 80%"; // when the top of the text reaches 80 % of the screen height
 const END = "bottom 55%"; // fully lit when its bottom reaches 55 %
@@ -18,6 +19,7 @@ export function About() {
   const ref = useRef<HTMLElement>(null);
   const lang = useLang();
   const t = ui[lang].about;
+  const mode = useMode();
   const facts = [
     // Clients see where I work, recruiters where I live
     { label: t.worksIn, value: site.serviceArea[lang], for: "for-client" },
@@ -29,29 +31,35 @@ export function About() {
 
   useGSAP(
     (_, contextSafe) => {
-      const text = ref.current?.querySelector(".about-text");
-      const words = ref.current?.querySelectorAll(".split-word");
-      if (!text || !words?.length) return;
+      // Two paragraphs (client view / recruiter view): only the displayed one is animated.
+      // A hidden one (display: none) would count as already reached and fire at once.
+      const texts = [...(ref.current?.querySelectorAll<HTMLElement>(".about-text") ?? [])].filter((p) => p.getClientRects().length > 0);
+      if (!texts.length) return;
       const mm = gsap.matchMedia();
       mm.add(MQ.motionOk, () => {
-        // The dimmed state (0.15) is applied only when the text reaches the bottom of the
-        // screen, not at page load: words far below stay fully readable (and pass contrast audits).
-        ScrollTrigger.create({
-          trigger: text,
-          start: "top bottom",
-          once: true,
-          // contextSafe: the tween created later is still cleaned up when the component unmounts
-          onEnter: contextSafe!(() => {
-            gsap.fromTo(
-              words,
-              { opacity: 0.15 },
-              { opacity: 1, ease: "none", stagger: 0.05, scrollTrigger: { trigger: text, start: START, end: END, scrub: true } },
-            );
-          }),
+        texts.forEach((text) => {
+          const words = text.querySelectorAll(".split-word");
+          if (!words.length) return;
+          // The dimmed state (0.15) is applied only when the text reaches the bottom of the
+          // screen, not at page load: words far below stay fully readable (and pass contrast audits).
+          ScrollTrigger.create({
+            trigger: text,
+            start: "top bottom",
+            once: true,
+            // contextSafe: the tween created later is still cleaned up when the component unmounts
+            onEnter: contextSafe!(() => {
+              gsap.fromTo(
+                words,
+                { opacity: 0.15 },
+                { opacity: 1, ease: "none", stagger: 0.05, scrollTrigger: { trigger: text, start: START, end: END, scrub: true } },
+              );
+            }),
+          });
         });
       });
     },
-    { scope: ref },
+    // Rebuilt when the visitor switches between the client and recruiter views
+    { scope: ref, dependencies: [mode], revertOnUpdate: true },
   );
 
   return (
@@ -66,8 +74,12 @@ export function About() {
         </div>
 
         <div className="md:col-span-9">
-          <p className="about-text font-sans text-[1.6rem] leading-[1.3] font-medium tracking-tight md:text-[2.6vw] md:leading-[1.25]">
+          {/* Clients read about the studio, recruiters about the person (lib/mode.ts) */}
+          <p className="about-text for-client font-sans text-[1.6rem] leading-[1.3] font-medium tracking-tight md:text-[2.6vw] md:leading-[1.25]">
             <SplitText mode="words" text={t.text} />
+          </p>
+          <p className="about-text for-recruiter font-sans text-[1.6rem] leading-[1.3] font-medium tracking-tight md:text-[2.6vw] md:leading-[1.25]">
+            <SplitText mode="words" text={t.textRecruiter} />
           </p>
 
           <dl className="mt-16 grid gap-x-10 gap-y-6 border-t border-ink/15 pt-8 sm:grid-cols-2">

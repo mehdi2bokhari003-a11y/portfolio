@@ -28,7 +28,10 @@ const en = {
   about: {
     kicker: "About",
     title: ["About ", "me"],
+    /** Client view: the studio. */
     text: "At Novaline Studio, we build websites made for everyday use: booking appointments, managing clients, selling online. We handle everything, from design to launch and ongoing support.",
+    /** Recruiter view: the person (recruiters hire Mehdi, not the studio). */
+    textRecruiter: `I'm ${site.shortName}, a full-stack developer with a State Engineer degree in Computer Science (${site.school}, ${site.graduationYear}). I build web applications end to end, from the database to the interface, with Next.js, NestJS and PostgreSQL. A physiotherapy clinic, a combat sports club and an insurance agency use the applications I built every day.`,
     worksIn: "Where I work",
     basedIn: "Based in",
     degree: "Degree",
@@ -58,6 +61,21 @@ const en = {
     liveSite: "live site",
     openTab: "Open in new tab",
     close: "Close",
+    /** Filter buttons above the cards (one per category, in data/projects.ts order). */
+    filterLabel: "Filter projects by sector",
+    all: "All",
+    categories: {
+      restauration: "Food & drink",
+      sante: "Health",
+      sport: "Sport",
+      commerce: "Retail",
+      immobilier: "Real estate",
+      gestion: "Management",
+    },
+    /** Announced to screen readers after a filter is chosen. */
+    count: (n: number) => (n === 1 ? "1 project shown" : `${n} projects shown`),
+    /** Pill on each card: real client work vs fictitious demo. */
+    kind: { client: "Client", demo: "Demo" },
   },
   caseStudy: {
     title: "Case study",
@@ -134,6 +152,7 @@ const fr: typeof en = {
     kicker: "À propos",
     title: ["Qui je ", "suis"],
     text: "Chez Novaline Studio, nous créons des sites pensés pour servir au quotidien : prendre des rendez-vous, gérer des clients, vendre en ligne. Nous nous occupons de tout, de la conception à la mise en ligne, puis du suivi.",
+    textRecruiter: `Je suis ${site.shortName}, développeur full-stack et ingénieur d'État en informatique (${site.school}, ${site.graduationYear}). Je conçois des applications web de bout en bout, de la base de données à l'interface, avec Next.js, NestJS et PostgreSQL. Un cabinet de kinésithérapie, un club de sports de combat et une agence d'assurance utilisent chaque jour les applications que j'ai développées.`,
     worksIn: "Je travaille",
     basedIn: "Basé à",
     degree: "Diplôme",
@@ -162,6 +181,18 @@ const fr: typeof en = {
     liveSite: "site en direct",
     openTab: "Nouvel onglet",
     close: "Fermer",
+    filterLabel: "Filtrer les projets par secteur",
+    all: "Tous",
+    categories: {
+      restauration: "Restauration",
+      sante: "Santé",
+      sport: "Sport",
+      commerce: "Commerce",
+      immobilier: "Immobilier",
+      gestion: "Gestion",
+    },
+    count: (n: number) => (n === 1 ? "1 projet affiché" : `${n} projets affichés`),
+    kind: { client: "Client", demo: "Démo" },
   },
   caseStudy: {
     title: "Étude de cas",

@@ -11,14 +11,19 @@
  * card holds the single live iframe. An IntersectionObserver cannot do it here: a sticky
  * card covered by the next one still "intersects" the viewport. So each card's visible
  * band is computed from the cards' positions in the flow, once per frame while scrolling.
+ *
+ * Filters: one button per category that has at least one project (data/projects.ts),
+ * "All" by default. Filtering happens in place (no reload); the card animations are rebuilt
+ * for the new list and every scroll position on the page is recomputed.
+ * Phone: the buttons sit on one line that scrolls sideways.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { addressOf, ProjectCard, projectLink, projectTitle } from "@/components/ui/ProjectCard";
 import { ProjectDialog } from "@/components/ui/ProjectDialog";
 import { useLang } from "@/components/providers/LangProvider";
-import { getProjects } from "@/data/projects";
+import { type Category, categories, getProjects } from "@/data/projects";
 import { ui } from "@/data/ui";
-import { gsap, MQ, useGSAP } from "@/lib/gsap";
+import { gsap, MQ, ScrollTrigger, useGSAP } from "@/lib/gsap";
 
 const SCALE = 0.9;
 const DIM = 0.4;
@@ -31,7 +36,11 @@ export function Work({ embeddable }: { embeddable: Record<string, boolean> }) {
   const ref = useRef<HTMLElement>(null);
   const lang = useLang();
   const t = ui[lang].work;
-  const projects = useMemo(() => getProjects(lang), [lang]);
+  const all = useMemo(() => getProjects(lang), [lang]);
+  const [filter, setFilter] = useState<Category | "all">("all");
+  /** Only categories that have a project get a button. */
+  const available = useMemo(() => categories.filter((c) => all.some((p) => p.category === c)), [all]);
+  const projects = useMemo(() => (filter === "all" ? all : all.filter((p) => p.category === filter)), [all, filter]);
   const list = useRef<HTMLDivElement>(null);
   const frames = useRef<(HTMLDivElement | null)[]>([]);
   const [view, setView] = useState<View>({ visible: [], live: null });
@@ -81,8 +90,21 @@ export function Work({ embeddable }: { embeddable: Record<string, boolean> }) {
         });
       });
     },
-    { scope: ref },
+    // Rebuilt when the filter changes the list of cards
+    { scope: ref, dependencies: [projects], revertOnUpdate: true },
   );
+
+  // Fewer / more cards: the page height changed, so every scroll position below is recomputed
+  const firstRender = useRef(true);
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    frames.current.length = projects.length;
+    const id = requestAnimationFrame(() => ScrollTrigger.refresh());
+    return () => cancelAnimationFrame(id);
+  }, [projects]);
 
   // Visible band of each card → which videos play, which card gets the live iframe
   useEffect(() => {
@@ -154,7 +176,36 @@ export function Work({ embeddable }: { embeddable: Record<string, boolean> }) {
         </h2>
       </div>
 
-      <div ref={list} className="mx-auto mt-10 flex max-w-[1800px] flex-col gap-6 pb-24 md:mt-20 md:gap-0 md:pb-[10svh]">
+      {available.length > 1 && (
+        <div className="relative mx-auto mt-8 max-w-[1800px] md:mt-14">
+          {/* Phone: one line that scrolls sideways (py: room for the focus ring) */}
+          <div
+            role="group"
+            aria-label={t.filterLabel}
+            className="-mx-5 flex gap-2 overflow-x-auto px-5 py-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0 [&::-webkit-scrollbar]:hidden"
+          >
+            {(["all", ...available] as const).map((c) => {
+              const active = filter === c;
+              return (
+                <button
+                  key={c}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setFilter(c)}
+                  className={`min-h-11 shrink-0 rounded-full border px-5 font-mono text-xs tracking-[0.15em] whitespace-nowrap uppercase transition-colors ${active ? "border-accent bg-accent text-ink" : "border-cream/25 text-cream/80 hover:border-cream hover:text-cream"}`}
+                >
+                  {c === "all" ? t.all : t.categories[c]}
+                </button>
+              );
+            })}
+          </div>
+          <p role="status" className="sr-only">
+            {filter === "all" ? "" : t.count(projects.length)}
+          </p>
+        </div>
+      )}
+
+      <div ref={list} className="mx-auto mt-8 flex max-w-[1800px] flex-col gap-6 pb-24 md:mt-10 md:gap-0 md:pb-[10svh]">
         {projects.map((project, i) => (
           <div key={project.slug} className="card-wrap md:sticky md:top-[var(--stick)] md:flex md:h-[100svh] md:items-center" style={{ "--stick": `${i * STEP}px` } as React.CSSProperties}>
             <ProjectCard

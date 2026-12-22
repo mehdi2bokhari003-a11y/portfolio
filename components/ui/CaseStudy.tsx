@@ -15,7 +15,7 @@ export function CaseStudy({ project }: { project: Project }) {
   const id = useId();
   const [active, setActive] = useState(0);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
-  const concept = project.type === "concept";
+  const concept = project.kind === "demo";
   const { need, built, result } = project.caseStudy;
 
   const panels = [
