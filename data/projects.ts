@@ -9,8 +9,9 @@
  *           Badge: "VIEW PROJECT" (client) / "LIVE DEMO" (concept), "COMING SOON" without a URL.
  * internal: the client's internal tool: never a link, badge "PRIVATE TOOL". Show invented data only (say so in `note`).
  * preview:  dynamic visual in the card's browser frame:
- *           - { kind: "video", desktop, mobile? }: files recorded by `npm run record-previews`
- *             into public/previews/<slug>/ (mobile is used under 768 px)
+ *           - { kind: "video", desktop, phone? }: files recorded by `npm run record-previews`
+ *             into public/previews/<slug>/. phone = the same recording 720 px wide, used under 768 px
+ *             (the whole page, like on a computer, but lighter to download)
  *           - { kind: "live", url }: the real site in a scaled-down iframe (demo URL with ?attract=1).
  *             No project uses it any more: every card has a recorded video, demos included.
  * image:    static fallback when there is no preview: file in public/projects/ + alt text, or TODO.
@@ -29,7 +30,7 @@ export type ProjectKind = "client" | "demo";
 export type VideoSource = { mp4: string; webm: string; poster: string };
 
 type PreviewSource =
-  | { kind: "video"; desktop: VideoSource; mobile?: VideoSource }
+  | { kind: "video"; desktop: VideoSource; phone?: VideoSource }
   | { kind: "live"; url: string | L; /** Image shown until the iframe is ready. */ poster?: string };
 
 type ProjectSource = {
@@ -55,7 +56,7 @@ type ProjectSource = {
 export type Project = Localized<ProjectSource>;
 
 /** Paths of the files written by scripts/record-previews.ts. */
-const recorded = (slug: string, variant: "desktop" | "mobile"): VideoSource => ({
+const recorded = (slug: string, variant: "desktop" | "phone"): VideoSource => ({
   mp4: `/previews/${slug}/${variant}.mp4`,
   webm: `/previews/${slug}/${variant}.webm`,
   poster: `/previews/${slug}/${variant}.webp`,
@@ -101,7 +102,7 @@ const source: ProjectSource[] = [
       height: 800,
     },
     liveUrl: "https://www.unitefighterstangier.com",
-    preview: { kind: "video", desktop: recorded("unite-fighters-tangier", "desktop"), mobile: recorded("unite-fighters-tangier", "mobile") },
+    preview: { kind: "video", desktop: recorded("unite-fighters-tangier", "desktop"), phone: recorded("unite-fighters-tangier", "phone") },
   },
   {
     slug: "kinedoc",
@@ -143,7 +144,7 @@ const source: ProjectSource[] = [
     // Temporary Vercel address: replace it with the domain once bought, then run
     // `npm run record-previews -- kinedoc` (after updating the URL in scripts/record-previews.ts)
     liveUrl: "https://kinedoc-demo.vercel.app/",
-    preview: { kind: "video", desktop: recorded("kinedoc", "desktop"), mobile: recorded("kinedoc", "mobile") },
+    preview: { kind: "video", desktop: recorded("kinedoc", "desktop"), phone: recorded("kinedoc", "phone") },
   },
   {
     slug: "insurance-agency",
@@ -186,7 +187,7 @@ const source: ProjectSource[] = [
     },
     liveUrl: null,
     internal: true,
-    preview: { kind: "video", desktop: recorded("insurance-agency", "desktop"), mobile: recorded("insurance-agency", "mobile") },
+    preview: { kind: "video", desktop: recorded("insurance-agency", "desktop"), phone: recorded("insurance-agency", "phone") },
     note: { en: "Sample data", fr: "Données fictives" },
   },
   {
@@ -230,7 +231,7 @@ const source: ProjectSource[] = [
     // A route of this portfolio: app/(demos)/demos/straitdrive
     liveUrl: "/demos/straitdrive",
     // Recorded from this portfolio's demo (in French) by `npm run record-previews -- car-rental`
-    preview: { kind: "video", desktop: recorded("car-rental", "desktop"), mobile: recorded("car-rental", "mobile") },
+    preview: { kind: "video", desktop: recorded("car-rental", "desktop"), phone: recorded("car-rental", "phone") },
   },
   {
     slug: "real-estate",
@@ -276,7 +277,7 @@ const source: ProjectSource[] = [
     // Built by the les-voiles project (npm run export:portfolio) into public/demos/les-voiles/
     liveUrl: "/demos/les-voiles",
     // Recorded from this portfolio's demo (in French) by `npm run record-previews -- real-estate`
-    preview: { kind: "video", desktop: recorded("real-estate", "desktop"), mobile: recorded("real-estate", "mobile") },
+    preview: { kind: "video", desktop: recorded("real-estate", "desktop"), phone: recorded("real-estate", "phone") },
   },
   {
     slug: "fashion",
@@ -324,7 +325,7 @@ const source: ProjectSource[] = [
     liveUrl: "/demos/brume",
     extraLink: { label: { en: "Open the admin", fr: "Ouvrir l'admin" }, href: "/demos/brume-admin" },
     // Recorded from this portfolio's demo (in French) by `npm run record-previews -- fashion`
-    preview: { kind: "video", desktop: recorded("fashion", "desktop"), mobile: recorded("fashion", "mobile") },
+    preview: { kind: "video", desktop: recorded("fashion", "desktop"), phone: recorded("fashion", "phone") },
   },
   {
     slug: "digital-menu",
@@ -371,7 +372,7 @@ const source: ProjectSource[] = [
     liveUrl: "/demos/maison-ambre",
     extraLink: { label: { en: "Open the manager area", fr: "Ouvrir l'espace gérant" }, href: "/demos/maison-ambre/gerant" },
     // Recorded from this portfolio's demo (in French) by `npm run record-previews -- digital-menu`
-    preview: { kind: "video", desktop: recorded("digital-menu", "desktop"), mobile: recorded("digital-menu", "mobile") },
+    preview: { kind: "video", desktop: recorded("digital-menu", "desktop"), phone: recorded("digital-menu", "phone") },
   },
   {
     slug: "cafe-noisette",
@@ -418,7 +419,7 @@ const source: ProjectSource[] = [
     liveUrl: "/demos/cafe-noisette",
     extraLink: { label: { en: "Open the manager area", fr: "Ouvrir l'espace gérant" }, href: "/demos/cafe-noisette/gerant" },
     // Recorded from this portfolio's demo (in French) by `npm run record-previews -- cafe-noisette`
-    preview: { kind: "video", desktop: recorded("cafe-noisette", "desktop"), mobile: recorded("cafe-noisette", "mobile") },
+    preview: { kind: "video", desktop: recorded("cafe-noisette", "desktop"), phone: recorded("cafe-noisette", "phone") },
   },
 ];
 

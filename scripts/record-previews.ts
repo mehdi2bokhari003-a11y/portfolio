@@ -3,8 +3,15 @@
  *
  *   npm run record-previews              → every site below that has a URL
  *   npm run record-previews -- kinedoc   → one site only
+ *   npm run record-previews -- --phone   → only re-derive phone.* from every existing desktop.mp4
+ *                                          (also the ones recorded by hand, e.g. insurance-agency)
  *
- * For each site and each viewport (desktop 1440×900, mobile 390×844 touch):
+ * Each site is recorded at desktop size (1440×900). The phone files are the SAME recording,
+ * scaled to 720 px wide: on a phone the card shows the whole page, like on a computer.
+ * (A portrait 390×844 recording, cropped to the card's landscape frame, only showed the site's
+ * header. Add "mobile" to RECORDED to record one again; the scenario still handles it.)
+ *
+ * For each recorded viewport:
  *   1. Playwright records a ~12 s scenario: page loaded at the top, slow scroll down almost
  *      immediately (so the preview visibly moves), back to the top, CTA hover (desktop) or
  *      menu open/close (mobile), short pause at the top.
@@ -12,6 +19,7 @@
  *      so the video loops without a visible jump.
  *   2. ffmpeg trims the page-load part and exports, without sound:
  *      <variant>.mp4 (H.264) and <variant>.webm (VP9), each ≤ 2 MB, + <variant>.webp (poster = first frame).
+ *   3. From desktop.mp4: phone.mp4 / phone.webm (720 px wide, lighter for mobile data) + phone.webp.
  * Output: public/previews/<slug>/
  *
  * Demos hosted by this portfolio (url starting with "/") are recorded from a running copy of it:
@@ -23,7 +31,7 @@
  * Needs: `npx playwright install chromium` once, and ffmpeg on the PATH (or FFMPEG=<path to ffmpeg>).
  */
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readdirSync, rmSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium, type Locator, type Page } from "playwright";
@@ -118,6 +126,10 @@ const VARIANTS = {
   desktop: { viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false },
   mobile: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
 } as const;
+
+/** Viewports actually recorded. */
+const RECORDED: (keyof typeof VARIANTS)[] = ["desktop"];
+const PHONE_WIDTH = 720; // ≈ 2.5× the card's frame width on a 390 px phone
 
 const DURATION = 12; // seconds kept in the final video
 const MAX_BYTES = 2_000_000; // ≤ 2 MB per file
@@ -218,12 +230,28 @@ function encode(raw: string, offset: number, outDir: string, variant: string) {
   }
 }
 
+/** phone.* = desktop.mp4 scaled down (same frames, same loop), for screens under 768 px. */
+function encodePhone(outDir: string) {
+  const size = (f: string) => statSync(f).size;
+  const run = (args: string[]) => execFileSync(FFMPEG, ["-y", "-loglevel", "error", ...args]);
+  const src = join(outDir, "desktop.mp4");
+  const scale = ["-vf", `scale=${PHONE_WIDTH}:-2:flags=lanczos`, "-an"];
+  const mp4 = join(outDir, "phone.mp4");
+  run(["-i", src, ...scale, "-c:v", "libx264", "-preset", "slow", "-crf", "26", "-pix_fmt", "yuv420p", "-movflags", "+faststart", mp4]);
+  const webm = join(outDir, "phone.webm");
+  run(["-i", src, ...scale, "-c:v", "libvpx-vp9", "-b:v", "0", "-crf", "38", "-row-mt", "1", "-deadline", "good", "-cpu-used", "2", webm]);
+  const poster = join(outDir, "phone.webp");
+  run(["-i", mp4, "-frames:v", "1", "-c:v", "libwebp", "-quality", "80", poster]);
+  for (const f of [mp4, webm, poster]) console.log(`  ${f}  ${Math.round(size(f) / 1024)} kB`);
+}
+
 async function record(site: Site & { url: string }) {
   const browser = await chromium.launch();
   const outDir = join("public", "previews", site.slug);
   mkdirSync(outDir, { recursive: true });
 
-  for (const [variant, opts] of Object.entries(VARIANTS)) {
+  for (const variant of RECORDED) {
+    const opts = VARIANTS[variant];
     const tmp = mkdtempSync(join(tmpdir(), "preview-"));
     const context = await browser.newContext({ ...opts, recordVideo: { dir: tmp, size: opts.viewport } });
     const created = Date.now(); // the video starts (about) now
@@ -244,9 +272,20 @@ async function record(site: Site & { url: string }) {
     rmSync(tmp, { recursive: true, force: true });
   }
   await browser.close();
+  console.log(`${site.slug} / phone`);
+  encodePhone(outDir);
 }
 
 const only = process.argv[2];
+if (only === "--phone") {
+  const root = join("public", "previews");
+  for (const slug of readdirSync(root)) {
+    if (!existsSync(join(root, slug, "desktop.mp4"))) continue;
+    console.log(`${slug} / phone`);
+    encodePhone(join(root, slug));
+  }
+  process.exit(0);
+}
 for (const site of SITES) {
   if (only && site.slug !== only) continue;
   if (!site.url) {

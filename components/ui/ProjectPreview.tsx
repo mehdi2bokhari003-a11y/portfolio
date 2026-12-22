@@ -4,7 +4,7 @@
  *
  * - preview.kind "video": muted looping video. Nothing is downloaded until the card is
  *   on screen (`playing`, decided by Work), and it pauses as soon as it is not.
- *   The mobile recording is used under 768 px.
+ *   Under 768 px: the phone file, the same recording 720 px wide (the whole page, lighter).
  * - preview.kind "live": the real site in an <iframe> rendered at 1440×900 and scaled down
  *   to fill the frame (ResizeObserver). Mounted only while `live` is true (Work allows one
  *   at a time), unmounted otherwise. Never interactive: no pointer events, no focus, hidden
@@ -48,12 +48,13 @@ export function ProjectPreview({ project, address, action = false, playing, live
   return (
     <div
       ref={frameRef}
-      // Phone: fixed 16:10 frame (keeps the section short), content anchored top-left. Tablet / desktop: fills the card.
-      className="relative flex aspect-[16/10] flex-col overflow-hidden rounded-2xl border border-cream/10 bg-[#161616] md:aspect-auto md:h-full"
+      // Phone: the visual area is exactly 16:10, the shape of the recordings: the whole page shows, nothing cropped.
+      // Tablet / desktop: fills the card.
+      className="relative flex flex-col overflow-hidden rounded-2xl border border-cream/10 bg-[#161616] md:h-full"
     >
       <BrowserBar address={address} action={action} />
       {/* Grayscale by default, color when the card is hovered (always color on touch screens) */}
-      <div className="relative min-h-0 flex-1 grayscale transition-[filter] duration-700 group-hover:grayscale-0 [@media(hover:none)]:grayscale-0">
+      <div className="relative min-h-0 grayscale max-md:aspect-[16/10] md:flex-1 transition-[filter] duration-700 group-hover:grayscale-0 [@media(hover:none)]:grayscale-0">
         {preview?.kind === "video" ? (
           <VideoPreview preview={preview} playing={playing} loading={loading} />
         ) : preview?.kind === "live" ? (
@@ -116,8 +117,8 @@ function VideoPreview({
   // Eager only once the screen size is known (never in the server HTML), and only for the poster
   // that is displayed: an eager image is downloaded even when hidden by CSS.
   const client = useMediaQuery("(min-width: 0px)", false);
-  const eager = (mobile: boolean) => (client && loading === "eager" && phone === mobile ? "eager" : "lazy");
-  const source = phone && preview.mobile ? preview.mobile : preview.desktop;
+  const eager = (forPhone: boolean) => (client && loading === "eager" && phone === forPhone ? "eager" : "lazy");
+  const source = phone && preview.phone ? preview.phone : preview.desktop;
   const video = useRef<HTMLVideoElement>(null);
   const [ready, setReady] = useState<string | null>(null); // which source has a frame on screen
 
@@ -148,14 +149,14 @@ function VideoPreview({
         src={preview.desktop.poster}
         alt=""
         fill
-        loading={preview.mobile ? eager(false) : loading}
+        loading={preview.phone ? eager(false) : loading}
         sizes="(min-width: 1024px) 62vw, 100vw"
-        className={`object-cover object-left-top ${preview.mobile ? "max-md:hidden" : ""}`}
+        className={`object-cover object-left-top ${preview.phone ? "max-md:hidden" : ""}`}
       />
-      {preview.mobile && <Image src={preview.mobile.poster} alt="" fill loading={eager(true)} sizes="100vw" className="object-cover object-left-top md:hidden" />}
+      {preview.phone && <Image src={preview.phone.poster} alt="" fill loading={eager(true)} sizes="100vw" className="object-cover object-left-top md:hidden" />}
       {!reduced && (
         <video
-          key={source.mp4} // new element when switching desktop ↔ mobile
+          key={source.mp4} // new element when switching desktop ↔ phone
           ref={video}
           muted
           loop
