@@ -10,7 +10,14 @@ export const metadata: Metadata = {
   title: "BRUME Admin — gestion de la boutique",
   description: "Démo : gestion du site, du stock, des commandes et de la caisse de la boutique fictive BRUME.",
   manifest: "/demos/brume-admin/manifest.webmanifest",
-  icons: { icon: "/demos/brume-admin/icon-192.png", apple: "/demos/brume-admin/icon-192.png" },
+  icons: {
+    icon: [
+      // Real 32px file: without it, browsers prefer the portfolio's app/favicon.ico
+      { url: "/demos/brume-admin/icon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/demos/brume-admin/icon-192.png", sizes: "192x192", type: "image/png" },
+    ],
+    apple: "/demos/brume-admin/icon-192.png",
+  },
   appleWebApp: { capable: true, title: "BRUME Admin", statusBarStyle: "black" },
 };
 export const viewport: Viewport = { themeColor: "#111111" };
