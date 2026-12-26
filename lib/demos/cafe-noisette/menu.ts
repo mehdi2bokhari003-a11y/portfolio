@@ -145,17 +145,13 @@ export const ITEMS: Item[] = [
       ar: "كلاسيكية المقاهي المغربية: نصف قهوة ونصف حليب، يُقدَّم في كأس.",
     },
     ingredients: [ESPRESSO, MILK],
-    photo: photo(
-      "nosnos",
-      800,
-      1179,
-      {
-        fr: "Verre de café au lait sur sa soucoupe, à côté d'un msemen, sur une table en bois",
-        en: "Glass of coffee with milk on its saucer, next to a msemen, on a wooden table",
-        ar: "كأس قهوة بالحليب على صحنها بجانب مسمن، فوق طاولة خشبية",
-      },
-      "45% 72%",
-    ),
+    // Photo: Esra Afşar, Pexels (free licence), cropped.
+    // https://www.pexels.com/photo/elegant-cortado-on-marble-table-in-istanbul-cafe-33669195/
+    photo: photo("nosnos-verre", 800, 1200, {
+      fr: "Verre de café au lait sur une soucoupe blanche, posé sur une table en marbre",
+      en: "Glass of coffee with milk on a white saucer, on a marble table",
+      ar: "كأس قهوة بالحليب على صحن أبيض فوق طاولة من الرخام",
+    }),
   },
   {
     slug: "chocolat",
